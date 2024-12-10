@@ -23,7 +23,7 @@ def handel_connection(sid):
     print(f"un nouveau joueur est connecte, nombre de joueurs est {players_connected}")
     if (players_connected== MAX_PLAYERS):
         l=ListeLettre(7)
-        emit('Debutjeu', {f'la partie commence , ton liste des lettre est {l}'},brodcast=True)
+        emit('Debutjeu', {'message':f'la partie commence  ton liste des lettre est {l}','lettres':l},broadcast=True)
         print("la partie commence")
 
         
@@ -56,7 +56,6 @@ def LettreAleatoire():
     for i in range(len(valeurLettre) - 1):
         if nombreAleatoire < valeurLettre[0]:
             return alphabet[0]
-    for i in range(len(valeurLettre) - 1):
         if nombreAleatoire >= valeurLettre[i] and nombreAleatoire <= valeurLettre[i + 1]:
             return alphabet[i]
     if nombreAleatoire == valeurLettre[-1]:
