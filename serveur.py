@@ -44,7 +44,7 @@ def handleMessage(msg):
 if __name__ == '__main__':
     socketio.run(app, debug=True)
 
-probabilteLettre = list(range(101))
+probabilteLettre = list(range(101)) # 0 a 100
 random.shuffle(probabilteLettre)  
 
 
@@ -58,7 +58,7 @@ def LettreAleatoire():
     for i in range(len(valeurLettre) - 1):
         if nombreAleatoire >= valeurLettre[i] and nombreAleatoire <= valeurLettre[i + 1]:
             return alphabet[i]
-    if nombreAleatoire == valeurLettre[-1]:
+    if nombreAleatoire == valeurLettre[-1]: # si nombreAleatoire = 101 lettre Z est renvoyer car probabilteLettre vas de 0 a 100
         return alphabet[-1]
 
 
