@@ -22,7 +22,8 @@ def handel_connection(sid):
     players_connected+=1
     print(f"un nouveau joueur est connecte, nombre de joueurs est {players_connected}")
     if (players_connected== MAX_PLAYERS):
-        emit('Debutjeu', {'message': 'la Partie commence'},brodcast=True)
+        l=ListeLettre(7)
+        emit('Debutjeu', {f'la partie commence , ton liste des lettre est {l}'},brodcast=True)
         print("la partie commence")
 
         
@@ -64,4 +65,6 @@ def ListeLettre(nbLettre):
         if lettre is not None:  
             listeFinale.append(lettre)
     return listeFinale
+
+
 
