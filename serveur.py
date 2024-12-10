@@ -73,3 +73,5 @@ def ListeLettre(nbLettre):
 
 
 
+FichierDictionnaire = "projetproggroupe35/dictionnaire.txt" 
+
