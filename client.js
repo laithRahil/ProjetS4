@@ -25,6 +25,11 @@ function envoyer() {
         document.getElementById("mot").value = "";  // Réinitialise le champ de texte
     }
 }
+socket.on('Debutjeu', function(data) {
+    console.log(data.message);  // Affiche le message
+    console.log(data.lettres);  // Affiche la liste des lettres
+});
+
 
 // Écoute le bouton pour envoyer un message
 document.getElementById("envoyer").addEventListener("click", envoyer);
