@@ -27,7 +27,7 @@ random.shuffle(probabilteLettre)
 def LettreAleatoire():
     nombreAleatoire = random.choices(probabilteLettre)[0] 
     valeurLettre = [9, 11, 13, 16, 31, 33, 35, 37, 45, 46, 47, 52, 55, 61, 67, 69, 70, 76, 82, 88, 94, 96, 97, 98, 99, 101]
-    alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
+    alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T',     'U', 'V', 'W', 'X', 'Y', 'Z']
     
     for i in range(len(valeurLettre) - 1):
         if nombreAleatoire >= valeurLettre[i] and nombreAleatoire <= valeurLettre[i + 1]:
