@@ -35,3 +35,5 @@ socket.on('Debutjeu', function(data) {
 document.getElementById("envoyer").addEventListener("click", envoyer);
 
 
+
+
