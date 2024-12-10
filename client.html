@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat</title>
+</head>
+<body>
+    <input type="text" id="messageInput" placeholder="Enter message">
+    <button onclick="sendMessage()">Send</button>
+    <ul id="messages"></ul>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
+    <script type="text/javascript">
+        var socket = io();  // Connexion au serveur SocketIO
+        function sendMessage() {
+            var message = document.getElementById('messageInput').value;
+            socket.send(message);  // Envoie le message via le WebSocket
+            document.getElementById('messageInput').value = '';  // Efface l'input après envoi
+        }
+
+        // Écoute les messages envoyés par le serveur
+        socket.on('message', function(msg) {
+            var item = document.createElement('li');
+            item.textContent = msg;  // Ajoute le message à la liste
+            document.getElementById('messages').appendChild(item);
+        });
+    </script>
+</body>
+</html>
