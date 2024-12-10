@@ -13,13 +13,15 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
     <script type="text/javascript">
         var socket = io();  // Connexion au serveur SocketIO
+
+        // Fonction pour envoyer un message
         function sendMessage() {
             var message = document.getElementById('messageInput').value;
-            socket.send(message);  // Envoie le message via le WebSocket
+            socket.emit("new_message", message);  // Envoie le message via le WebSocket
             document.getElementById('messageInput').value = '';  // Efface l'input après envoi
         }
 
-        // Écoute les messages envoyés par le serveur
+        // Écoute les messages envoyés par le serveur sous l'événement 'message'
         socket.on('message', function(msg) {
             var item = document.createElement('li');
             item.textContent = msg;  // Ajoute le message à la liste

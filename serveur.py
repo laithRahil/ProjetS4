@@ -1,5 +1,5 @@
 from flask import Flask, render_template
-from flask_socketio import SocketIO, send
+from flask_socketio import SocketIO, emit
 import random
 
 
@@ -9,12 +9,13 @@ socketio = SocketIO(app)
 
 @app.route('/')
 def index():
-    return render_template('index.html')  # Nous allons servir un fichier HTML séparé
+    return render_template('index.html')  # Sert un fichier HTML séparé
 
-@socketio.on('message')
+# Écoute l'événement 'new_message' envoyé par le client
+@socketio.on('new_message')
 def handleMessage(msg):
     print('Message: ' + msg)
-    send(msg, broadcast=True)  # Envoie le message à tous les clients
+    emit('message', msg, broadcast=True)  # Envoie le message à tous les clients
 
 if __name__ == '__main__':
     socketio.run(app, debug=True)
