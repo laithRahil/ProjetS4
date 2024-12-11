@@ -6,10 +6,11 @@
     <title>Chat</title>
 </head>
 <body>
+    <div id='afficherLettres'> </div>
     <input type="text" id="messageInput" placeholder="Enter message">
     <button onclick="sendMessage()">Send</button>
     <ul id="messages"></ul>
-    <div id='afficherLettres'> </div>
+    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
     <script type="text/javascript">
         var socket = io();  // Connexion au serveur SocketIO
