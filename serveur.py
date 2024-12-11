@@ -1,6 +1,15 @@
+from dis import disco
+from doctest import debug
 from flask import Flask, render_template
 from flask_socketio import SocketIO, emit
 import random
+import os
+
+# Détermine le chemin absolu du répertoire où se trouve le script
+script_dir = os.path.dirname(os.path.abspath(__file__))
+
+# Construit le chemin absolu du fichier dictionnaire
+FichierDictionnaire = os.path.join(script_dir, "dictionnaire.txt")
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'secret!'
@@ -86,7 +95,7 @@ def genererMots(l,taille):
 
         for mots in plus_court_mots:
             for lettre in l:
-                    nouveauMot=mots+Lettre
+                    nouveauMot=mots+lettre
                     if (dansDictionnaire(nouveauMot)):
                         mots.append(nouveauMot)
                         return mots
@@ -118,6 +127,46 @@ emit('motsPlusLong',{'plusLongMot':plusLongMots(ListeLettre(7))},broadcast=True)
 
 
 FichierDictionnaire = "projetproggroupe35/dictionnaire.txt" 
+
+
+def charger_donnees(fichier):
+    liste_donnees = []
+    with open(fichier, 'r') as file:
+        for line in file:
+            liste_donnees.append(line.strip())
+    return liste_donnees
+
+dicoListe = charger_donnees(FichierDictionnaire)
+
+
+def recherche_dichotomique(liste, valeur):
+    debut = 0
+    fin = len(liste) - 1
+    while debut <= fin:
+        milieu = (debut + fin) // 2
+        if liste[milieu][0] < valeur:
+            debut = milieu + 1
+        elif liste[milieu][0] > valeur:
+            fin = milieu - 1
+        else:
+            return milieu
+
+
+def dansDictionnaire(mot):
+    index = recherche_dichotomique(dicoListe,mot[0])
+    milieu = index
+    while index < len(dicoListe) and dicoListe[index][0] == mot[0]:
+        if dicoListe[index] == mot:
+            return True
+        index += 1
+    index = milieu - 1
+    while index >= 0 and dicoListe[index][0] == mot[0]:
+        if dicoListe[index] == mot:
+            return True
+        index -= 1
+    
+    return False
+
 
 if __name__ == '__main__':
     socketio.run(app, debug=True)
