@@ -29,7 +29,7 @@
             alert(data.message);
         });
         socket.on("messageCorrect",(data)=>{
-            alert(data.message,data.pluslongMOT);
+            alert(data.message  + data.pluslongMOT);
         });
         // Fonction pour envoyer un message
         function sendMessage() {
