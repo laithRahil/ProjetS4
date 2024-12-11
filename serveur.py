@@ -131,9 +131,9 @@ def genererMots(l,taille):
     else:
         plus_court_mots=genererMots(l,taille-1)
         mots=[]
-        for mots in plus_court_mots:
+        for mot in plus_court_mots:
             for lettre in l:
-                    nouveauMot=mots+lettre
+                    nouveauMot=mot+lettre
                     if (dansDictionnaire(nouveauMot)):
                         mots.append(nouveauMot)
         return mots
