@@ -130,12 +130,15 @@ def genererMots(l,taille):
         return l
     else:
         plus_court_mots=genererMots(l,taille-1)
+        print(f"les mot le plus courts",plus_court_mots)
         mots=[]
         for mot in plus_court_mots:
             for lettre in l:
                     nouveauMot=mot+lettre
+                    print(f"nouveaumot",nouveauMot)
                     if (dansDictionnaire(nouveauMot)):
                         mots.append(nouveauMot)
+                        print(f"test mots ",mots)
         return mots
 
 
@@ -143,9 +146,12 @@ def plusLongMots(l):
     listeMotsPlusLong=[]
     for  i  in range (1 , len(l)+1):
         l=genererMots(l,i)
+        print(f'printdelaliste',l)
         if l:
             listeMotsPlusLong=l
+            print(f'printdelaliste2',listeMotsPlusLong)
     return listeMotsPlusLong
+
 listPlusLongMot=[]
 @socketio.on('ListeDeLettre')
 def initialiseLettre(lettres):
