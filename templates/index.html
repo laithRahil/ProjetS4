@@ -8,6 +8,7 @@
 <body>
     <div id='afficherLettres'> </div>
     <input type="text" id="MotJoueur" placeholder="saisir votre mot">
+    <button onclick="sendWord()"> Send </button>
     <input type="text" id="messageInput" placeholder="Enter message">
     <button onclick="sendMessage()">Send</button>
     <ul id="messages"></ul>
@@ -21,6 +22,9 @@
             socket.emit("motDuJoueur",motJoueur);  //envoie le mot au serveur pour le traiter
             document.getElementById("MotJoueur").value='';
         }
+        socket.on("motInterdit",(data)=>{
+            alert("votre mot n'est pas dans le dictionnaire ! veuillez réessayer ! ")
+         });
         // Fonction pour envoyer un message
         function sendMessage() {
             var message = document.getElementById('messageInput').value;
