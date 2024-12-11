@@ -6,14 +6,21 @@
     <title>Chat</title>
 </head>
 <body>
+    <div id='afficherLettres'> </div>
+    <input type="text" id="MotJoueur" placeholder="saisir votre mot">
     <input type="text" id="messageInput" placeholder="Enter message">
     <button onclick="sendMessage()">Send</button>
     <ul id="messages"></ul>
-    <div id='afficherLettres'> </div>
+    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
     <script type="text/javascript">
         var socket = io();  // Connexion au serveur SocketIO
-
+        //fonction pour envoyer le mot saisi par le MotJoueur
+        function sendWord(){
+            var motJoueur = document.getElementById(MotJoueur).value; //récupere le mot et le stock dans une variable
+            socket.emit("motDuJoueur",motJoueur);  //envoie le mot au serveur pour le traiter
+            document.getElementById("MotJoueur").value='';
+        }
         // Fonction pour envoyer un message
         function sendMessage() {
             var message = document.getElementById('messageInput').value;
