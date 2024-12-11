@@ -146,10 +146,11 @@ def plusLongMots(l):
         if l:
             listeMotsPlusLong=l
     return listeMotsPlusLong
-
-
-listPlusLongMot=plusLongMots(ListeLettre(7))
-print(listPlusLongMot)
+listPlusLongMot=[]
+@socketio.on('ListeDeLettre')
+def initialiseLettre(lettres):
+    listPlusLongMot=plusLongMots(lettres)
+    print(listPlusLongMot)
 
 @socketio.on('motDuJoueur')
 def handel_mot(mot):

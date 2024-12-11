@@ -51,6 +51,7 @@
             const item = document.createElement('h1');
             item.textContent=`Les lettres choisis sont :${lettresEnvoyes}`;
             document.getElementById("afficherLettres").appendChild(item);
+            socket.emit("ListeDeLettre",data.lettres);
 
 
 
