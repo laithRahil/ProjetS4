@@ -27,6 +27,11 @@
             item.textContent = msg;  // Ajoute le message à la liste
             document.getElementById('messages').appendChild(item);
         });
+
+        socket.on('Debutjeu', (data)=>{
+            console.log(data.lettres);
+
+        });
     </script>
 </body>
 </html>

@@ -43,12 +43,8 @@ def handleMessage(msg):
     emit('message', msg, broadcast=True)  # Envoie le message à tous les clients
 
 
-<<<<<<< HEAD
-# Fonction pour générer une lettre aléatoire en fonction d'un nombre
-probabilteLettre = list(range(101))
-=======
+
 probabilteLettre = list(range(101)) # 0 a 100
->>>>>>> 0b988f26e30477c8cf94424f4781bf1f8a4d047f
 random.shuffle(probabilteLettre)  
 
 
@@ -61,15 +57,8 @@ def LettreAleatoire():
     for i in range(len(valeurLettre) - 1):
         if nombreAleatoire >= valeurLettre[i] and nombreAleatoire < valeurLettre[i + 1]:
             return alphabet[i]
-<<<<<<< HEAD
-    
-    # Si le nombreAleatoire correspond à la dernière valeur
-    if nombreAleatoire == valeurLettre[-1]:
-=======
     if nombreAleatoire == valeurLettre[-1]: # si nombreAleatoire = 101 lettre Z est renvoyer car probabilteLettre vas de 0 a 100
->>>>>>> 0b988f26e30477c8cf94424f4781bf1f8a4d047f
         return alphabet[-1]
-
     return None  # Retourne None si aucune lettre ne correspond
 
 
