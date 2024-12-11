@@ -18,7 +18,7 @@
         var socket = io();  // Connexion au serveur SocketIO
         //fonction pour envoyer le mot saisi par le MotJoueur
         function sendWord(){
-            var motJoueur = document.getElementById(MotJoueur).value; //récupere le mot et le stock dans une variable
+            var motJoueur = document.getElementById("MotJoueur").value; //récupere le mot et le stock dans une variable
             socket.emit("motDuJoueur",motJoueur);  //envoie le mot au serveur pour le traiter
             document.getElementById("MotJoueur").value='';
         }
