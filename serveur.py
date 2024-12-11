@@ -103,7 +103,8 @@ def plusLongMots(l):
 
 
 
-                    
+emit('motsPlusLong',{'plusLongMot':plusLongMots(ListeLettre(7))},broadcast=True)
+
 
 
 
