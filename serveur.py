@@ -85,39 +85,6 @@ def ListeLettre(nbLettre):
             listeFinale.append(lettre)  
     return listeFinale
 
-
-def genererMots(l,taille):
-    if (taille==1):
-        return l
-    else:
-        plus_court_mots=genererMots(l,taille-1)
-        mots=[]
-        for mots in plus_court_mots:
-            for lettre in l:
-                    nouveauMot=mots+lettre
-                    if (dansDictionnaire(nouveauMot)):
-                        mots.append(nouveauMot)
-                        return mots
-                
-
-
-def plusLongMots(l):
-    listeMotsPlusLong=[]
-    for  i  in range (1 , len(l)):
-        l=genererMots(l,i)
-        if len(l)!=0:
-            listeMotsPlusLong=l
-    return listeMotsPlusLong
-
-
-
-emit('motsPlusLong',{'plusLongMot':plusLongMots(ListeLettre(7))},broadcast=True)
-
-
-
-FichierDictionnaire = "projetproggroupe35/dictionnaire.txt" 
-
-
 def charger_donnees(fichier):
     liste_donnees = []
     with open(fichier, 'r') as file:
@@ -155,6 +122,55 @@ def dansDictionnaire(mot):
         index -= 1
     
     return False
+
+
+
+def genererMots(l,taille):
+    if (taille==1):
+        return l
+    else:
+        plus_court_mots=genererMots(l,taille-1)
+        mots=[]
+        for mots in plus_court_mots:
+            for lettre in l:
+                    nouveauMot=mots+lettre
+                    if (dansDictionnaire(nouveauMot)):
+                        mots.append(nouveauMot)
+                        return mots
+                
+
+
+def plusLongMots(l):
+    listeMotsPlusLong=[]
+    for  i  in range (1 , len(l)):
+        l=genererMots(l,i)
+        if len(l)!=0:
+            listeMotsPlusLong=l
+    return listeMotsPlusLong
+
+
+listPlusLongMot=plusLongMots(ListeLettre(7))
+
+@socketio.on('motDuJoueur')
+def handel_mot(mot):
+    if (not dansDictionnaire(mot)):
+        emit('motInterdit',{'message':'mots Introuve'}, broadcast=True)
+    else:
+        if (mot in plusLongMots(ListeLettre(7))):
+            emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, broadcast=True)
+        else:
+            emit('messageCorrect', {'message':'bravoo vous avez trouvez un mot mias pas  le plus long ','pluslongMOT':listPlusLongMot})
+
+        
+
+    
+
+emit('motsPlusLong',{'plusLongMot':listPlusLongMot},broadcast=True)
+
+
+
+
+
 
 
 if __name__ == '__main__':
