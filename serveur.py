@@ -136,8 +136,7 @@ def genererMots(l,taille):
                     nouveauMot=mots+lettre
                     if (dansDictionnaire(nouveauMot)):
                         mots.append(nouveauMot)
-                        return mots
-                
+        return mots
 
 
 def plusLongMots(l):
@@ -156,7 +155,7 @@ def handel_mot(mot):
     if (not dansDictionnaire(mot)):
         emit('motInterdit',{'message':'mots Introuve'}, broadcast=True)
     else:
-        if (mot in plusLongMots(ListeLettre(7))):
+        if (mot in listPlusLongMot):
             emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, broadcast=True)
         else:
             emit('messageCorrect', {'message':'bravoo vous avez trouvez un mot mias pas  le plus long ','pluslongMOT':listPlusLongMot})
@@ -165,7 +164,7 @@ def handel_mot(mot):
 
     
 
-emit('motsPlusLong',{'plusLongMot':listPlusLongMot},broadcast=True)
+
 
 
 

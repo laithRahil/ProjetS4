@@ -23,7 +23,13 @@
             document.getElementById("MotJoueur").value='';
         }
         socket.on("motInterdit",(data)=>{
-            alert("votre mot n'est pas dans le dictionnaire ! veuillez réessayer ! ")
+            alert(data.message)
+         });
+        socket.on("messageMax",(data)=>{
+            alert(data.message);
+        });
+        socket.on("messageCorrect",(data)=>{
+            alert(data.message,data.pluslongMOT);
         });
         // Fonction pour envoyer un message
         function sendMessage() {
