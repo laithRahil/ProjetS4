@@ -141,14 +141,15 @@ def genererMots(l,taille):
 
 def plusLongMots(l):
     listeMotsPlusLong=[]
-    for  i  in range (1 , len(l)):
+    for  i  in range (1 , len(l)+1):
         l=genererMots(l,i)
-        if len(l)!=0:
+        if l:
             listeMotsPlusLong=l
     return listeMotsPlusLong
 
 
 listPlusLongMot=plusLongMots(ListeLettre(7))
+print(listPlusLongMot)
 
 @socketio.on('motDuJoueur')
 def handel_mot(mot):
