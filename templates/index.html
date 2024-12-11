@@ -9,7 +9,7 @@
     <input type="text" id="messageInput" placeholder="Enter message">
     <button onclick="sendMessage()">Send</button>
     <ul id="messages"></ul>
-
+    <div id='afficherLettres'> </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
     <script type="text/javascript">
         var socket = io();  // Connexion au serveur SocketIO
@@ -27,6 +27,23 @@
             item.textContent = msg;  // Ajoute le message à la liste
             document.getElementById('messages').appendChild(item);
         });
+
+        socket.on('Debutjeu', (data)=>{
+            console.log(data.lettres);
+            const lettresEnvoyes = data.lettres;
+            const item = document.createElement('h1');
+            item.textContent=`Les lettres choisis sont :${lettresEnvoyes}`;
+            document.getElementById("afficherLettres").appendChild(item);
+
+
+
+        });
+
+        socket.on('motsPlusLong', (data)=>{
+            console.log(data.PlusLongMot)
+
+        });
+        
     </script>
 </body>
 </html>

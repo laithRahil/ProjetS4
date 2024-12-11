@@ -66,6 +66,7 @@ def LettreAleatoire():
             return alphabet[i]
     if nombreAleatoire == valeurLettre[-1]: # si nombreAleatoire = 101 lettre Z est renvoyer car probabilteLettre vas de 0 a 100
         return alphabet[-1]
+    return None  # Retourne None si aucune lettre ne correspond
 
 
 # Fonction pour générer une liste de lettres aléatoires
@@ -83,6 +84,44 @@ def ListeLettre(nbLettre):
         if lettre is not None:
             listeFinale.append(lettre)  
     return listeFinale
+
+
+def genererMots(l,taille):
+    if (taille==1):
+        return l
+    else:
+        plus_court_mots=genererMots(l,taille-1)
+        mots=[]
+
+        for mots in plus_court_mots:
+            for lettre in l:
+                    nouveauMot=mots+Lettre
+                    if (dansDictionnaire(nouveauMot)):
+                        mots.append(nouveauMot)
+                        return mots
+                
+
+
+def plusLongMots(l):
+    listeMotsPlusLong=[]
+    for  i  in range (1 , len(l)):
+        l=genererMots(l,i)
+        if len(l)!=0:
+            listeMotsPlusLong=l
+    return listeMotsPlusLong
+
+
+
+                    
+
+
+
+
+
+
+
+
+
 
 
 
@@ -130,4 +169,5 @@ def dansDictionnaire(mot):
 
 if __name__ == '__main__':
     socketio.run(app, debug=True)
+
 
