@@ -77,9 +77,48 @@ def ListeLettre(nbLettre):
     return listeFinale
 
 
+def genererMots(l,taille):
+    if (taille==1):
+        return l
+    else:
+        plus_court_mots=genererMots(l,taille-1)
+        mots=[]
+
+        for mots in plus_court_mots:
+            for lettre in l:
+                    nouveauMot=mots+Lettre
+                    if (dansDictionnaire(nouveauMot)):
+                        mots.append(nouveauMot)
+                        return mots
+                
+
+
+def plusLongMots(l):
+    listeMotsPlusLong=[]
+    for  i  in range (1 , len(l)):
+        l=genererMots(l,i)
+        if len(l)!=0:
+            listeMotsPlusLong=l
+    return listeMotsPlusLong
+
+
+
+                    
+
+
+
+
+
+
+
+
+
+
+
 
 FichierDictionnaire = "projetproggroupe35/dictionnaire.txt" 
 
 if __name__ == '__main__':
     socketio.run(app, debug=True)
+
 
