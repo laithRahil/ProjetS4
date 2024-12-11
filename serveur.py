@@ -92,10 +92,9 @@ def genererMots(l,taille):
     else:
         plus_court_mots=genererMots(l,taille-1)
         mots=[]
-
         for mots in plus_court_mots:
             for lettre in l:
-                    nouveauMot=mots+Lettre
+                    nouveauMot=mots+lettre
                     if (dansDictionnaire(nouveauMot)):
                         mots.append(nouveauMot)
                         return mots
@@ -112,16 +111,7 @@ def plusLongMots(l):
 
 
 
-                    
-
-
-
-
-
-
-
-
-
+emit('motsPlusLong',{'plusLongMot':plusLongMots(ListeLettre(7))},broadcast=True)
 
 
 
