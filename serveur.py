@@ -161,6 +161,7 @@ def plusLongMots(l):
         if l:
             listeMotsPlusLong=l
             print(f'printdelaliste2',listeMotsPlusLong)
+    print(listPlusLongMot)
     return listeMotsPlusLong
 
 listPlusLongMot=[]
@@ -178,6 +179,7 @@ def handel_mot(mot):
             emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, broadcast=True)
         else:
             emit('messageCorrect', {'message':'bravoo vous avez trouvez un mot mias pas  le plus long ','pluslongMOT':listPlusLongMot})
+            print(f"le plus long mot est {listPlusLongMot}")
 
 
 if __name__ == '__main__':
