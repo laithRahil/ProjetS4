@@ -4,7 +4,6 @@ from flask import Flask, render_template
 from flask_socketio import SocketIO, emit
 import random
 import os
-import itertools
 
 # Détermine le chemin absolu du répertoire où se trouve le script
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -40,10 +39,10 @@ def handle_connection(sid):
 
 
 @socketio.on('disconnect')
-def handle_disconnect(sid):  
+def handle_disconnect(sid):
     global players_connected
-    players_connected -= 1  # Décrémente correctement le nombre de joueurs
-    print(f"Un joueur déconnecté, nombre de joueurs est {players_connected}")
+    players_connected -= 1
+    print(f"Un joueur déconnecté, nombre de joueurs est {players_connected}, SID: {sid}")
 
 
 # Écoute l'événement 'new_message' envoyé par le client
@@ -69,8 +68,6 @@ def LettreAleatoire():
             return alphabet[i]
     if nombreAleatoire == valeurLettre[-1]: # si nombreAleatoire = 101 lettre Z est renvoyer car probabilteLettre vas de 0 a 100
         return alphabet[-1]
-    return None  # Retourne None si aucune lettre ne correspond
-
 
 # Fonction pour générer une liste de lettres aléatoires
 def ListeLettre(nbLettre):
@@ -84,7 +81,7 @@ def ListeLettre(nbLettre):
             break
     while len(listeFinale) < nbLettre:
         lettre = LettreAleatoire()
-        if lettre is not None:
+        if lettre:
             listeFinale.append(lettre)  
     return listeFinale
 
@@ -160,6 +157,7 @@ listPlusLongMot=plusLongMots(LISTE_DE_LETTRES,len(LISTE_DE_LETTRES))
 
 @socketio.on('ListeDeLettre')
 def initialiseLettre(lettres):
+    global listPlusLongMot
     listPlusLongMot=plusLongMots(lettres)
     print(listPlusLongMot)
 
