@@ -172,7 +172,7 @@ def handel_mot(mot):
     if (not dansDictionnaire(mot)):
         emit('motInterdit',{'message':'mots Introuve'}, broadcast=True)
     else:
-        if (mot in listPlusLongMot and tailleMot == tailleMaxMot):
+        if (mot in listPlusLongMot and tailleMot >= tailleMaxMot):
             emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, broadcast=True)
         else:
             emit('messageCorrect', {'message':'bravoo vous avez trouvez un mot mias pas  le plus long ','pluslongMOT':listPlusLongMot})
