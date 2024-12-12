@@ -126,13 +126,7 @@ def dansDictionnaire(mot):
     return False
 
 
-def generer_mots(alphabet, n):
-    # Utiliser itertools.product pour créer toutes les combinaisons possibles de longueur n
-    # avec répétition des caractères de l'alphabet
-    combinaisons = itertools.product(alphabet, repeat=n)
-    # Convertir les tuples en mots (strings)
-    mots = [''.join(combinaison) for combinaison in combinaisons]
-    return mots
+
 
 
 def genererMots(l, taille_max):
@@ -151,18 +145,6 @@ def genererMots(l, taille_max):
         tous_les_mots.extend(nouveaux_mots)  # Ajoute les nouveaux mots à la liste de tous les mots
         mots_actuels = nouveaux_mots  # Met à jour la liste des mots actuels pour la prochaine taille
     return list(set(tous_les_mots))   #renvoi la liste sans doublons
-
-def plusLongMots(l):
-    listeMotsPlusLong=[]
-    for  i  in range (1 , len(l)+1):
-        list22=[]
-        list22=generer_mots(l,i)
-        print(f'printdelaliste',l)
-        if l:
-            listeMotsPlusLong=l
-            print(f'printdelaliste2',listeMotsPlusLong)
-    print(listPlusLongMot)
-    return listeMotsPlusLong
 
 
 
