@@ -62,6 +62,8 @@ def LettreAleatoire():
     alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
     # Boucle pour vérifier où le nombre aléatoire se situe dans les intervalles de valeurLettre
     for i in range(len(valeurLettre) - 1):
+        if nombreAleatoire < valeurLettre[0]:
+            return alphabet[0]
         if nombreAleatoire >= valeurLettre[i] and nombreAleatoire < valeurLettre[i + 1]:
             return alphabet[i]
     if nombreAleatoire == valeurLettre[-1]: # si nombreAleatoire = 101 lettre Z est renvoyer car probabilteLettre vas de 0 a 100
@@ -159,17 +161,6 @@ def handel_mot(mot):
             emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, broadcast=True)
         else:
             emit('messageCorrect', {'message':'bravoo vous avez trouvez un mot mias pas  le plus long ','pluslongMOT':listPlusLongMot})
-
-        
-
-    
-
-
-
-
-
-
-
 
 
 if __name__ == '__main__':
