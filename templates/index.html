@@ -18,7 +18,7 @@
         var socket = io();  // Connexion au serveur SocketIO
         //fonction pour envoyer le mot saisi par le MotJoueur
         function sendWord(){
-            var motJoueur = document.getElementById(MotJoueur).value; //récupere le mot et le stock dans une variable
+            var motJoueur = document.getElementById("MotJoueur").value; //récupere le mot et le stock dans une variable
             socket.emit("motDuJoueur",motJoueur);  //envoie le mot au serveur pour le traiter
             document.getElementById("MotJoueur").value='';
         }
@@ -29,7 +29,7 @@
             alert(data.message);
         });
         socket.on("messageCorrect",(data)=>{
-            alert(data.message,data.pluslongMOT);
+            alert(data.message  + data.pluslongMOT);
         });
         // Fonction pour envoyer un message
         function sendMessage() {
@@ -51,6 +51,7 @@
             const item = document.createElement('h1');
             item.textContent=`Les lettres choisis sont :${lettresEnvoyes}`;
             document.getElementById("afficherLettres").appendChild(item);
+            socket.emit("ListeDeLettre",data.lettres);
 
 
 
