@@ -131,7 +131,7 @@ def dansDictionnaire(mot):
 def genererMots(l, taille_max):
     print(f"Génération de mots jusqu'à la taille {taille_max}...")
     mots_actuels = l[:]  # Commence avec les lettres individuelles
-    tous_les_mots = mots_actuels[:]  # Copie initiale pour stocker tous les mots générés
+    tous_les_mots = list(set(mots_actuels)) # Copie initiale pour stocker tous les mots générés sans doublons
     
     for taille in range(2, taille_max + 1):
         nouveaux_mots = []
@@ -143,7 +143,7 @@ def genererMots(l, taille_max):
                     print(f"Mot {nouveauMot} ajouté.")      
         tous_les_mots.extend(nouveaux_mots)  # Ajoute les nouveaux mots à la liste de tous les mots
         mots_actuels = nouveaux_mots  # Met à jour la liste des mots actuels pour la prochaine taille
-    return tous_les_mots
+    return list(set(tous_les_mots))   #renvoi la liste sans doublons
 
 def plusLongMots(lettres, taille_max):
     print("Recherche des mots les plus longs jusqu'à la taille maximale spécifiée...")
@@ -167,10 +167,12 @@ def initialiseLettre(lettres):
 
 @socketio.on('motDuJoueur')
 def handel_mot(mot):
+    tailleMot = len(mot)
+    tailleMaxMot=len(listPlusLongMot[0])
     if (not dansDictionnaire(mot)):
         emit('motInterdit',{'message':'mots Introuve'}, broadcast=True)
     else:
-        if (mot in listPlusLongMot):
+        if (mot in listPlusLongMot and tailleMot == tailleMaxMot):
             emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, broadcast=True)
         else:
             emit('messageCorrect', {'message':'bravoo vous avez trouvez un mot mias pas  le plus long ','pluslongMOT':listPlusLongMot})
