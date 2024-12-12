@@ -34,13 +34,14 @@
                 document.getElementById("nomJoueur").value = '';
             }
         }
-
         //si le nombre de joueurs n'est pas satisfaisant afficher un message
         socket.on('attenteJoueur', (data) => {
             var emplacementAttente = document.getElementById("attente");
             var att = document.createElement("p");
             att.textContent = data.message;
             emplacementAttente.appendChild(att);
+
+        ce19a5a9728b270d9d2e61d5376b4be2b2d8b1a6
         });
 
         // Redirection vers la "page de jeu"

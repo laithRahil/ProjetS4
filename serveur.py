@@ -4,7 +4,6 @@ from flask import Flask, render_template,request
 from flask_socketio import SocketIO, emit
 import random
 import os
-import itertools
 
 # Détermine le chemin absolu du répertoire où se trouve le script
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -63,7 +62,7 @@ def handle_New_Player(data):
 @socketio.on('disconnect')
 def handle_disconnect():  
     global players_connected
-    players_connected -= 1  # Décrémente correctement le nombre de joueurs
+    players_connected -= 1
     print(f"Un joueur déconnecté, nombre de joueurs est {players_connected}")
 
 
@@ -84,14 +83,12 @@ def LettreAleatoire():
     alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
     # Boucle pour vérifier où le nombre aléatoire se situe dans les intervalles de valeurLettre
     for i in range(len(valeurLettre) - 1):
-        if nombreAleatoire < valeurLettre[0]:
+        if nombreAleatoire <= valeurLettre[0]:
             return alphabet[0]
         if nombreAleatoire >= valeurLettre[i] and nombreAleatoire < valeurLettre[i + 1]:
             return alphabet[i]
     if nombreAleatoire == valeurLettre[-1]: # si nombreAleatoire = 101 lettre Z est renvoyer car probabilteLettre vas de 0 a 100
         return alphabet[-1]
-    return None  # Retourne None si aucune lettre ne correspond
-
 
 # Fonction pour générer une liste de lettres aléatoires
 def ListeLettre(nbLettre):
@@ -105,7 +102,7 @@ def ListeLettre(nbLettre):
             break
     while len(listeFinale) < nbLettre:
         lettre = LettreAleatoire()
-        if lettre is not None:
+        if lettre:
             listeFinale.append(lettre)  
     return listeFinale
 
@@ -180,7 +177,6 @@ def plusLongMots(lettres, taille_max):
 def initialiseLettre(lettres):
     global listPlusLongMot
     listPlusLongMot=plusLongMots(lettres,len(lettres))
-    
 
 @socketio.on('motDuJoueur')
 def handle_mot(mot):
