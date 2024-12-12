@@ -127,38 +127,28 @@ def dansDictionnaire(mot):
     return False
 
 
+def generer_mots(alphabet, n):
+    # Utiliser itertools.product pour créer toutes les combinaisons possibles de longueur n
+    # avec répétition des caractères de l'alphabet
+    combinaisons = itertools.product(alphabet, repeat=n)
+    # Convertir les tuples en mots (strings)
+    mots = [''.join(combinaison) for combinaison in combinaisons]
+    return mots
 
 
-def genererMots(l, taille_max):
-    print(f"Génération de mots jusqu'à la taille {taille_max}...")
-    mots_actuels = l[:]  # Commence avec les lettres individuelles
-    tous_les_mots = mots_actuels[:]  # Copie initiale pour stocker tous les mots générés
-    
-    for taille in range(2, taille_max + 1):
-        nouveaux_mots = []
-        for mot in mots_actuels:
-            for lettre in l:
-                nouveauMot = mot + lettre
-                if dansDictionnaire(nouveauMot):
-                    nouveaux_mots.append(nouveauMot)
-                    print(f"Mot {nouveauMot} ajouté.")
-        tous_les_mots.extend(nouveaux_mots)  # Ajoute les nouveaux mots à la liste de tous les mots
-        mots_actuels = nouveaux_mots  # Met à jour la liste des mots actuels pour la prochaine taille
-    return tous_les_mots
 
-def plusLongMots(lettres, taille_max):
-    print("Recherche des mots les plus longs jusqu'à la taille maximale spécifiée...")
-    tous_les_mots = genererMots(lettres, taille_max)
-    max_taille = max(len(mot) for mot in tous_les_mots) if tous_les_mots else 0
-    listeMotsPlusLong = [mot for mot in tous_les_mots if len(mot) == max_taille]
-    print(f"Mots les plus longs de taille {max_taille}: {listeMotsPlusLong}")
+def plusLongMots(l):
+    listeMotsPlusLong=[]
+    for  i  in range (1 , len(l)+1):
+        list22=[]
+        list22=generer_mots(l,i)
+        print(f'printdelaliste',l)
+        if l:
+            listeMotsPlusLong=l
+            print(f'printdelaliste2',listeMotsPlusLong)
     return listeMotsPlusLong
 
-
-LISTE_DE_LETTRES = ListeLettre(7)
-listPlusLongMot=plusLongMots(LISTE_DE_LETTRES,len(LISTE_DE_LETTRES))
-
-
+listPlusLongMot=[]
 @socketio.on('ListeDeLettre')
 def initialiseLettre(lettres):
     listPlusLongMot=plusLongMots(lettres)
