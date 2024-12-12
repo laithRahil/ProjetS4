@@ -62,7 +62,7 @@ def LettreAleatoire():
     alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
     # Boucle pour vérifier où le nombre aléatoire se situe dans les intervalles de valeurLettre
     for i in range(len(valeurLettre) - 1):
-        if nombreAleatoire < valeurLettre[0]:
+        if nombreAleatoire <= valeurLettre[0]:
             return alphabet[0]
         if nombreAleatoire >= valeurLettre[i] and nombreAleatoire < valeurLettre[i + 1]:
             return alphabet[i]
