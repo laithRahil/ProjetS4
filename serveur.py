@@ -158,6 +158,7 @@ def plusLongMots(lettres, taille_max):
 def initialiseLettre(lettres):
     global listPlusLongMot
     listPlusLongMot=plusLongMots(lettres,len(lettres))
+    print("laith")
 
 @socketio.on('motDuJoueur')
 def handel_mot(mot):
