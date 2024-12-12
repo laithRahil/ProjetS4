@@ -123,7 +123,6 @@ def dansDictionnaire(mot):
         if dicoListe[index] == mot:
             return True
         index -= 1
-    
     return False
 
 
@@ -141,7 +140,7 @@ def genererMots(l, taille_max):
                 nouveauMot = mot + lettre
                 if dansDictionnaire(nouveauMot):
                     nouveaux_mots.append(nouveauMot)
-                    print(f"Mot {nouveauMot} ajouté.")  
+                    print(f"Mot {nouveauMot} ajouté.")      
         tous_les_mots.extend(nouveaux_mots)  # Ajoute les nouveaux mots à la liste de tous les mots
         mots_actuels = nouveaux_mots  # Met à jour la liste des mots actuels pour la prochaine taille
     return tous_les_mots
@@ -177,4 +176,5 @@ def handel_mot(mot):
 
 if __name__ == '__main__':
     socketio.run(app, debug=True)
+
 
