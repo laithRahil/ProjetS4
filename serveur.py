@@ -4,6 +4,7 @@ from flask import Flask, render_template
 from flask_socketio import SocketIO, emit
 import random
 import os
+import itertools
 
 # Détermine le chemin absolu du répertoire où se trouve le script
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -124,28 +125,20 @@ def dansDictionnaire(mot):
     return False
 
 
+def generer_mots(alphabet, n):
+    # Utiliser itertools.product pour créer toutes les combinaisons possibles de longueur n
+    # avec répétition des caractères de l'alphabet
+    combinaisons = itertools.product(alphabet, repeat=n)
+    # Convertir les tuples en mots (strings)
+    mots = [''.join(combinaison) for combinaison in combinaisons]
+    return mots
 
-def genererMots(l,taille):
-    if (taille==1):
-        return l
-    else:
-        plus_court_mots=genererMots(l,taille-1)
-        print(f"les mot le plus courts",plus_court_mots)
-        mots=[]
-        for mot in plus_court_mots:
-            for lettre in l:
-                    nouveauMot=mot+lettre
-                    print(f"nouveaumot",nouveauMot)
-                    if (dansDictionnaire(nouveauMot)):
-                        mots.append(nouveauMot)
-                        print(f"test mots ",mots)
-        return mots
 
 
 def plusLongMots(l):
     listeMotsPlusLong=[]
     for  i  in range (1 , len(l)+1):
-        l=genererMots(l,i)
+        l=generer_mots(l,i)
         print(f'printdelaliste',l)
         if l:
             listeMotsPlusLong=l
