@@ -47,6 +47,12 @@
 
         socket.on('Debutjeu', (data)=>{
             console.log(data.lettres);
+
+
+
+
+
+
             const lettresEnvoyes = data.lettres;
             const item = document.createElement('h1');
             item.textContent=`Les lettres choisis sont :${lettresEnvoyes}`;
@@ -65,3 +71,4 @@
     </script>
 </body>
 </html>
+
