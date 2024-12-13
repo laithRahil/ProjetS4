@@ -25,7 +25,7 @@ players_connected =0
 ListPlayer=[]
 players_sid = {}
 players_mots={}
-lettres_choisie = [NB_LETTRES]
+lettres_choisie = []
 
 
 @app.route('/')
