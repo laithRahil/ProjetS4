@@ -199,7 +199,9 @@ def handle_mot(mot):
     if (not dansDictionnaire(mot)):
         emit('motInterdit',{'message':'mots Introuve'}, broadcast=True)
     else:
-        players_mots=[sid].append(mot)
+        if sid not in  players_mots:
+            players_mots=[sid]=[]
+        players_mots[sid].append(mot)
         if ((len(players_mots) == MAX_PLAYERS) and all(len(mots) > 0 for mots in players_mots.values())):
 
             
