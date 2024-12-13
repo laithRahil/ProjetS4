@@ -47,6 +47,7 @@ def send_word():
     if mot:
         print("\nEnvoi du mot au serveur...")
         sio.emit("motDuJoueur", mot)  # Envoie le mot au serveur
+        print("\n Mot envoyer.")
     else:
         print("\nVeuillez entrer un mot valide.")
 
