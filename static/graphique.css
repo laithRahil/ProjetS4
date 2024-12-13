@@ -32,6 +32,8 @@ body {
     border: none;
     border-radius: 5px;
     font-size: 1em;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
 }
 
 #pageJeu button {
@@ -48,8 +50,30 @@ body {
 
 #pageJeu button:hover {
     background: #6a11cb;
+    transform: scale(1.05);
 }
 
+#pageAccueuil input[type="text"] {
+    width: calc(100% - 20px);
+    padding: 10px;
+    margin: 15px 0;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1em;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease;
+}
+#pageAccueuil button{
+    width: 100%;
+    padding: 10px;
+    background: #3fc336;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1em;
+    cursor: pointer;
+    transition: background 0.3s;
+}
 #messages {
     margin-top: 20px;
     text-align: left;
