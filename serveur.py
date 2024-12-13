@@ -55,7 +55,6 @@ def handle_New_Player(data):
         players_connected += 1
         players_sid[sid] = nom_joueur
         print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected}")
-        emit('majListeJoueurs', {'liste': ListPlayer}, broadcast=True)
         emit('attenteJoueur', {'message': 'En attente de joueurs...'}, broadcast=True)
     if players_connected == MAX_PLAYERS:
             # Rediriger tous les joueurs vers `index.html`
@@ -65,8 +64,29 @@ def handle_New_Player(data):
             print(l)
             emit('Debutjeu', {'message': 'La partie commence, voici ta liste des lettres :', 'lettres': l}, broadcast=True)
             
+@socketio.on('NouveauJoueurOpti')
+def handle_New_Player(data):
+    global ListPlayer
+    global players_connected
+    nom_joueur = data
+    sid = request.sid
 
+    if sid in players_sid:
+        # Le joueur est déjà dans la liste, ne l'ajoutez pas à nouveau
+        print(f"Le joueur {nom_joueur} est déjà dans la partie.")
+        return
 
+    if players_connected < MAX_PLAYERS:
+        ListPlayer.append(nom_joueur)
+        players_connected += 1
+        players_sid[sid] = nom_joueur
+        print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected}")
+        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, broadcast=True)
+    if players_connected == MAX_PLAYERS:
+            # Rediriger tous les joueurs vers `index.html`
+            emit('redirigerOpti', {'url': '/index'}, broadcast=True)
+            
+           
 
 @socketio.on('disconnect')
 def handle_disconnect():  
