@@ -20,7 +20,7 @@ MAX_PLAYERS = 2
 players_connected =0
 ListPlayer=[]
 players_sid = {}
-
+l=[]
 
 @app.route('/')
 def index():
@@ -201,3 +201,4 @@ if __name__ == '__main__':
     socketio.run(app, debug=True)
 
 
+print(l)
