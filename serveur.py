@@ -199,7 +199,7 @@ def handle_mot(mot):
     if (not dansDictionnaire(mot)):
         emit('motInterdit',{'message':'mots Introuve'}, broadcast=True)
     else:
-        if (len(players_mots==MAX_PLAYERS) and all(len(mot) >0 for mots in players_mots.values() )):
+        if ((len(players_mots)==MAX_PLAYERS) and all(len(mot) >0 for mots in players_mots.values() )):
             players_mots=[sid].append(mot)
             mots_tous_joueurs = [mot for mots in players_mots.values() for mot in mots]
             mot_le_plus_long = max(mots_tous_joueurs, key=len) if mots_tous_joueurs else ""
