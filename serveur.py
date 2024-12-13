@@ -198,25 +198,26 @@ def handle_mot(mot):
     tailleMaxMot=len(listPlusLongMot[0])
     if (not dansDictionnaire(mot)):
         emit('motInterdit',{'message':'mots Introuve'}, broadcast=True)
+        return 
     else:
         if sid not in  players_mots:
             players_mots[sid]=[]
         players_mots[sid].append(mot)
-        if ((len(players_mots) == MAX_PLAYERS) and all(len(mots) > 0 for mots in players_mots.values())):
+        if len(players_mots) == MAX_PLAYERS and all(players_mots.values()):
 
             
             mots_tous_joueurs = [mot for mots in players_mots.values() for mot in mots]
             mot_le_plus_long = max(mots_tous_joueurs, key=len) if mots_tous_joueurs else ""
-            gagnants=[sid for sid , mot in players_mots.items() if mot_le_plus_long in mot]
+            gagnants=[sid for sid , mots in players_mots.items() if mot_le_plus_long in mots]
             for gagnant in gagnants :
                 if players_mots[gagnant] in listPlusLongMot  :
                     emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, to =gagnant)
                 else:
-                    emit('messageCorrect', {'message':'bravoo vous avez trouvez un mot mias pas  le plus long ','pluslongMOT':listPlusLongMot},to=gagnant)
+                    emit('messageCorrect', {'message':'bravoo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
                 if sid not  in gagnants:
-                    emit('messagePerdant', {'message','vous avez perdue '})
+                    emit('messagePerdant', {'message':'vous avez perdue '})
             emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué !'}, broadcast=True)
-            socketio.stop() 
+            
         else :
             emit('enAttente', {'MESSAGE' :'En Attente que les autres jouers passe un mot Merci davoir jouer'} )
 
