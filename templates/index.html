@@ -41,8 +41,6 @@
             var att = document.createElement("p");
             att.textContent = data.message;
             emplacementAttente.appendChild(att);
-
-        ce19a5a9728b270d9d2e61d5376b4be2b2d8b1a6
         });
 
         // Redirection vers la "page de jeu"
@@ -94,6 +92,12 @@
 
         socket.on("messageCorrect", (data) => {
             alert(data.message + data.pluslongMOT);
+        });
+        socket.on("messagePerdant",(data)=>{
+            alert(data.message);
+        });
+        socket.ont("enAttente",(data)=>{
+            alert(data.MESSAGE);
         });
     </script>
 </body>
