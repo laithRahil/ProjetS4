@@ -1,3 +1,4 @@
+from ast import Index
 from dis import disco
 from doctest import debug
 import socket
@@ -19,10 +20,12 @@ socketio = SocketIO(app)
 
 # Changer à 2 ou plus si vous souhaitez tester avec plusieurs joueurs
 MAX_PLAYERS = 2
+NB_LETTRES = 7
 players_connected =0
 ListPlayer=[]
 players_sid = {}
 players_mots={}
+lettres_choisie = [NB_LETTRES]
 
 
 @app.route('/')
@@ -97,20 +100,20 @@ def LettreAleatoire():
         return alphabet[-1]
 
 # Fonction pour générer une liste de lettres aléatoires
-def ListeLettre(nbLettre):
-    listeFinale = []
-    voyelle = ['A', 'E', 'I', 'O', 'U', 'Y']
+# def ListeLettre(nbLettre):
+#     listeFinale = []
+#     voyelle = ['A', 'E', 'I', 'O', 'U', 'Y']
     
-    while True:
-        lettre = LettreAleatoire()
-        if lettre in voyelle:
-            listeFinale.append(lettre)
-            break
-    while len(listeFinale) < nbLettre:
-        lettre = LettreAleatoire()
-        if lettre:
-            listeFinale.append(lettre)  
-    return listeFinale
+#     while True:
+#         lettre = LettreAleatoire()
+#         if lettre in voyelle:
+#             listeFinale.append(lettre)
+#             break
+#     while len(listeFinale) < nbLettre:
+#         lettre = LettreAleatoire()
+#         if lettre:
+#             listeFinale.append(lettre)  
+#     return listeFinale
 
 
 def charger_donnees(fichier):
@@ -138,6 +141,7 @@ def recherche_dichotomique(liste, valeur):
 
 def dansDictionnaire(mot):
     index = recherche_dichotomique(dicoListe,mot[0])
+    # print(type(index))
     milieu = index
     while index < len(dicoListe) and dicoListe[index][0] == mot[0]:
         if dicoListe[index] == mot:
@@ -169,6 +173,22 @@ def genererMots(l, taille_max):
         tous_les_mots.extend(nouveaux_mots)  # Ajoute les nouveaux mots à la liste de tous les mots
         mots_actuels = nouveaux_mots  # Met à jour la liste des mots actuels pour la prochaine taille
     return list(set(tous_les_mots))   #renvoi la liste sans doublons
+
+# def genererMotParChoix():
+@socketio.on('demandeDeVoyelle')
+def randomVoyelle():
+    sid = request.sid
+    voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']
+    lettres_choisie.append(random.choice(voyelles))
+    emit('receptionVoyelle',{'voyelle' : lettres_choisie}, to = sid)
+
+@socketio.on('demandeDeConsonnes')
+def randomConsonnes():
+    consonnes = ['B', 'C', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'W', 'X', 'Z']
+    lettres_choisie.append(random.choice(consonnes))
+
+
+
 
 def plusLongMots(lettres, taille_max):
     print("Recherche des mots les plus longs jusqu'à la taille maximale spécifiée...")
