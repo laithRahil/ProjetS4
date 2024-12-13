@@ -31,6 +31,7 @@ players_mots={}
 
 lettres_choisie = []
 
+TAILLE_MAX_LETTRES=random.randint(5,10)
 
 @app.route('/')
 def index():
@@ -44,7 +45,7 @@ def handle_connection():
 def handle_New_Player(data):
     global ListPlayer_PLM
     global players_connected_PLM
-
+    global TAILLE_MAX_LETTRES
     nom_joueur = data
     sid = request.sid
     
@@ -62,7 +63,7 @@ def handle_New_Player(data):
     if players_connected_PLM == MAX_PLAYERS:
             # Rediriger tous les joueurs vers `index.html`
             emit('rediriger', {'url': '/index'}, broadcast=True)
-            emit('Debutjeu', {'message': 'La partie commence, demande les lettres que tu veux.'}, broadcast=True)
+            emit('Debutjeu', {'message': 'La partie commence, demande les lettres que tu veux',"tailleLettres":TAILLE_MAX_LETTRES}, broadcast=True)
 
 
 @socketio.on('NouveauJoueurOpti')
@@ -197,18 +198,19 @@ def genererMots(l, taille_max):
 
 # def genererMotParChoix():
 @socketio.on('demandeDeVoyelle')
-def randomVoyelle():
+def randomVoyelle(sid):
     global lettres_choisie
-    sid = request.sid
     voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']
     lettres_choisie.append(random.choice(voyelles))
-    emit('receptionVoyelle',{'Voyelle' : lettres_choisie}, to = sid)
+    emit('receptionVoyelle',{'Voyelle' : lettres_choisie}, broadcast=True)
     # print(lettres_choisie)
 
 @socketio.on('demandeDeConsonnes')
-def randomConsonnes():
+def randomConsonnes(sid):
+    global lettres_choisie
     consonnes = ['B', 'C', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'W', 'X', 'Z']
     lettres_choisie.append(random.choice(consonnes))
+    emit("receptionConsonne",{"Consonne":lettres_choisie},broadcast=True)
 
 
 

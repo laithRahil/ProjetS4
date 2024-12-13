@@ -21,8 +21,8 @@
     <div id="pageJeu" style="display:none;">
         <div id="afficherLettres"></div>
         
-        <button onclick="demandeVoyelle">demander une voyelle </button>
-        <button onclick="demandeConsonne">demander une consonne </button>
+        <button onclick="demandeVoyelle()">demander une voyelle </button>
+        <button onclick="demandeConsonne()">demander une consonne </button>
         
         <input type="text" id="MotJoueur" placeholder="Saisir votre mot">
         <button onclick="sendWord()">Envoyer</button>
@@ -64,14 +64,21 @@
             att.textContent = data.message;
             emplacementAttente.appendChild(att);
         });
-        //generer une voyelle
+        // Fonction pour demander une voyelle
         function demandeVoyelle() {
-            socket.emit("demandeDeVoyelle","le_client_demande_une_voyelle")
-            socket.on("receptionVoyelle",(data)=>{
-                const voyelle = data.Voyelle;
-                console.log(voyelle);
-            })
+            socket.emit("demandeDeVoyelle", "le_client_demande_une_voyelle");
+           }
+        socket.on('receptionVoyelle', (data) => {
+             const voyelle = data.Voyelle;
+             console.log(voyelle);
+        });
+        function demandeConsonne(){
+            socket.emit("demandeDeConsonnes","le_client_demande_une_consonne");
         }
+        socket.on("receptionConsonne",(data)=>{
+            const consonne = data.Consonne;
+            console.log(consonne);
+        });
 
         // Redirection vers la "page de jeu"
         socket.on('rediriger', () => {
@@ -112,8 +119,9 @@
             // console.log(data.lettres);
             // const lettresEnvoyes = data.lettres;
             const messageDebutJeu = data.message;
+            const tailllettres = data.tailleLettres;
             const item = document.createElement('h1');
-            item.textContent = messageDebutJeu;
+            item.textContent = `${messageDebutJeu}, vous avez le droit de choisir ${tailllettres} lettres max`;
             document.getElementById("afficherLettres").appendChild(item);
             // socket.emit("ListeDeLettre", data.lettres);
         });
