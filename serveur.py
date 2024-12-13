@@ -200,7 +200,7 @@ def handle_mot(mot):
         emit('motInterdit',{'message':'mots Introuve'}, broadcast=True)
     else:
         if sid not in  players_mots:
-            players_mots=[sid]=[]
+            players_mots[sid]=[]
         players_mots[sid].append(mot)
         if ((len(players_mots) == MAX_PLAYERS) and all(len(mots) > 0 for mots in players_mots.values())):
 
@@ -209,7 +209,7 @@ def handle_mot(mot):
             mot_le_plus_long = max(mots_tous_joueurs, key=len) if mots_tous_joueurs else ""
             gagnants=[sid for sid , mot in players_mots.items() if mot_le_plus_long in mot]
             for gagnant in gagnants :
-                if sid[gagnant] in listPlusLongMot or  tailleMot >= tailleMaxMot:
+                if players_mots[gagnant] in listPlusLongMot  :
                     emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, to =gagnant)
                 else:
                     emit('messageCorrect', {'message':'bravoo vous avez trouvez un mot mias pas  le plus long ','pluslongMOT':listPlusLongMot},to=gagnant)
