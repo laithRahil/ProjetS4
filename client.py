@@ -1,3 +1,4 @@
+import io
 from time import sleep
 from tracemalloc import stop
 import socketio
@@ -14,9 +15,10 @@ def on_connect():
 # Gestion de l'événement 'Debutjeu'
 @sio.on("Debutjeu")
 def on_debut_jeu(data):
-    lettres = data['lettres']
-    print(f"Les lettres choisies sont : {', '.join(lettres)}")
-    sio.emit('ListeDeLettre', lettres)
+    # lettres = data['lettres']
+    # print(lettres)
+    print(f"Les lettres choisies sont : {data['lettres']}")
+    sio.emit('ListeDeLettre', data)
 
 # Gestion de l'événement 'motInterdit'
 @sio.on("motInterdit")
@@ -41,9 +43,10 @@ def send_word():
     if mot:
         print("\nEnvoi du mot au serveur...")
         sio.emit("motDuJoueur", mot)  # Envoie le mot au serveur
-        return mot
     else:
         print("\nVeuillez entrer un mot valide.")
+
+
 
 # Déconnexion propre du jeu
 def stop_game():
@@ -56,22 +59,13 @@ try:
     sio.connect("http://127.0.0.1:5000")
     
     while not fin_de_jeu:
+        nom_joueur = input("\nEntrez votre nom : ")
+        sio.emit('NouveauJoueur',nom_joueur)
         sleep(1)
-        mot = input("\nEntrez votre mot : ").strip()  # Demande un mot au joueur
-        if mot == "quiter":
-            fin_de_jeu = True
-            stop_game()
-        if mot:  # Si le joueur a entré un mot
-            print("\nEnvoi du mot au serveur...")
-            sio.emit("motDuJoueur", mot)  # Envoie le mot au serveur
-        else:
-            print("\nAucun mot saisi. Veuillez entrer un mot valide.")
-
-        # Option pour quitter le jeu
-        
-
+        send_word()
 except Exception as e:
     print(f"Erreur : {e}")
 finally:
     print("\nDéconnexion...")
     sio.disconnect()
+
