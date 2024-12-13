@@ -107,13 +107,12 @@
 
         // Affichage des lettres envoyées par le serveur
         socket.on('Debutjeu', (data) => {
-            // console.log(data.lettres);
-            // const lettresEnvoyes = data.lettres;
-            const messageDebutJeu = data.message;
+            console.log(data.lettres);
+            const lettresEnvoyes = data.lettres;
             const item = document.createElement('h1');
-            item.textContent = messageDebutJeu;
+            item.textContent = `Les lettres choisies sont : ${lettresEnvoyes.join(", ")}`;
             document.getElementById("afficherLettres").appendChild(item);
-            // socket.emit("ListeDeLettre", data.lettres);
+            socket.emit("ListeDeLettre", data.lettres);
         });
 
         // Gestion de la validation du mot du joueur
@@ -136,5 +135,5 @@
         });
     </script>
 </body>
-</html>
+</html> 
 
