@@ -4,6 +4,9 @@ from flask import Flask, render_template,request
 from flask_socketio import SocketIO, emit
 import random
 import os
+from threading import Timer
+game_active = False
+game_timer = None
 
 # Détermine le chemin absolu du répertoire où se trouve le script
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -49,9 +52,16 @@ def handle_New_Player(data):
         print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected}")
         emit('majListeJoueurs', {'liste': ListPlayer}, broadcast=True)
         emit('attenteJoueur', {'message': 'En attente de joueurs...'}, broadcast=True)
-    if players_connected == MAX_PLAYERS:
-            # Rediriger tous les joueurs vers `index.html`
+    if players_connected == MAX_PLAYERS and not game_active:
             emit('rediriger', {'url': '/index'}, broadcast=True)
+            game_active=True
+
+            def endGame():
+                global game_active
+                game_active=False
+                trouvez_result()
+            # Rediriger tous les joueurs vers `index.html`
+            game_timer=Timer(40,endGame)
             
             l = ListeLettre(7)
             print(l)
@@ -203,23 +213,33 @@ def handle_mot(mot):
         if sid not in  players_mots:
             players_mots[sid]=[]
         players_mots[sid].append(mot)
-        if len(players_mots) == MAX_PLAYERS and all(players_mots.values()):
+        if len(players_mots) == MAX_PLAYERS :
 
-            
-            mots_tous_joueurs = [mot for mots in players_mots.values() for mot in mots]
-            mot_le_plus_long = max(mots_tous_joueurs, key=len) if mots_tous_joueurs else ""
-            gagnants=[sid for sid , mots in players_mots.items() if mot_le_plus_long in mots]
-            for gagnant in gagnants :
-                if players_mots[gagnant] in listPlusLongMot  :
-                    emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, to =gagnant)
-                else:
-                    emit('messageCorrect', {'message':'bravoo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
-                if sid not  in gagnants:
-                    emit('messagePerdant', {'message':'vous avez perdue '})
-            emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué !'}, broadcast=True)
+            def trouvez_result():
+                mots_tous_joueurs = [mot for mots in players_mots.values() for mot in mots]
+                mot_le_plus_long = max(mots_tous_joueurs, key=len) if mots_tous_joueurs else ""
+                gagnants=[sid for sid , mots in players_mots.items() if mot_le_plus_long in mots]
+                for gagnant in gagnants :
+                    if players_mots[gagnant] in listPlusLongMot  :
+                        emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, to =gagnant)
+                    else:
+                        emit('messageCorrect', {'message':'bravoo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
+                    if sid not  in gagnants:
+                        emit('messagePerdant', {'message':'vous avez perdue '})
+                emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué !'}, broadcast=True)
             
         else :
             emit('enAttente', {'MESSAGE' :'En Attente que les autres jouers passe un mot Merci davoir jouer'} )
+
+    def reset_game():
+        global players_connected, ListPlayer, players_sid, players_mots, game_active, game_timer
+        players_connected = 0
+        ListPlayer.clear()
+        players_sid.clear()
+        players_mots.clear()
+        game_active = False
+        if game_timer:
+            game_timer.cancel()
 
 if __name__ == '__main__':
     socketio.run(app, debug=True)
