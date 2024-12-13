@@ -6,10 +6,10 @@ import random
 import os
 
 # Détermine le chemin absolu du répertoire où se trouve le script
-script_dir = os.path.dirname(os.path.abspath(__file__))
+dictionnaire_dir = os.path.dirname(os.path.abspath(__file__))
 
 # Construit le chemin absolu du fichier dictionnaire
-FichierDictionnaire = os.path.join(script_dir, "dictionnaire.txt")
+FichierDictionnaire = os.path.join(dictionnaire_dir, "dictionnaire.txt")
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'secret!'
@@ -20,12 +20,8 @@ MAX_PLAYERS = 2
 players_connected =0
 ListPlayer=[]
 players_sid = {}
-<<<<<<< HEAD
-l=[]
-=======
 players_mots={}
 
->>>>>>> 4b3eda03d5f21a1db0bdbf1133759407fc694731
 
 @app.route('/')
 def index():
@@ -172,6 +168,8 @@ def genererMots(l, taille_max):
 def plusLongMots(lettres, taille_max):
     print("Recherche des mots les plus longs jusqu'à la taille maximale spécifiée...")
     tous_les_mots = genererMots(lettres, taille_max)
+    # if not tous_les_mots:  # Vérifier si tous_les_mots est vide
+    #     return []
     max_taille = max(len(mot) for mot in tous_les_mots) if tous_les_mots else 0
     listeMotsPlusLong = [mot for mot in tous_les_mots if len(mot) == max_taille]
     print(f"Mots les plus longs de taille {max_taille}: {listeMotsPlusLong}")
@@ -182,6 +180,8 @@ def plusLongMots(lettres, taille_max):
 def initialiseLettre(lettres):
     global listPlusLongMot
     listPlusLongMot=plusLongMots(lettres,len(lettres))
+    print(f"Lettres initialisées : {lettres}")
+    print(f"Mots les plus longs trouvés : {listPlusLongMot}")
 
 @socketio.on('motDuJoueur')
 def handle_mot(mot):
@@ -225,8 +225,7 @@ def handle_mot(mot):
         else :
             emit('enAttente', {'MESSAGE' :'En Attente que les autres jouers passe un mot Merci davoir jouer'} )
 
-if __name__ == '__main__':
+if __name__ == '__main__':  
     socketio.run(app, debug=True)
 
 
-print(l)
