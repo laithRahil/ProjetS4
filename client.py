@@ -47,12 +47,15 @@ def send_word():
     else:
         print("\nVeuillez entrer un mot valide.")
 
-sio.on('motDuJoueur')
+@sio.on("motDuJoueur")
 def handle_mot_joueur(data):
     if data and 'message' in data:
-        print(f"{data['message']}")  # Affiche le message côté serveur
+        print(f"Réponse du serveur : {data['message']}")
+        stop_game()
     else:
-        print("Aucun message ou données incorrectes reçues")
+        print("Aucune réponse ou données incorrectes reçues du serveur.")
+        stop_game()
+
 
 # Déconnexion propre du jeu
 def stop_game():
