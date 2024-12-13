@@ -66,9 +66,10 @@
         });
         //generer une voyelle
         function demandeVoyelle() {
-            sockemt.emit("demandeDeVoyelle","le_client_demande_une_voyelle")
+            socket.emit("demandeDeVoyelle","le_client_demande_une_voyelle")
             socket.on("receptionVoyelle",(data)=>{
-                var voyelle = data.Voyelle
+                const voyelle = data.Voyelle;
+                console.log(voyelle);
             })
         }
 
@@ -106,12 +107,13 @@
 
         // Affichage des lettres envoyées par le serveur
         socket.on('Debutjeu', (data) => {
-            console.log(data.lettres);
-            const lettresEnvoyes = data.lettres;
+            // console.log(data.lettres);
+            // const lettresEnvoyes = data.lettres;
+            const messageDebutJeu = data.message;
             const item = document.createElement('h1');
-            item.textContent = `Les lettres choisies sont : ${lettresEnvoyes.join(", ")}`;
+            item.textContent = messageDebutJeu;
             document.getElementById("afficherLettres").appendChild(item);
-            socket.emit("ListeDeLettre", data.lettres);
+            // socket.emit("ListeDeLettre", data.lettres);
         });
 
         // Gestion de la validation du mot du joueur
@@ -129,7 +131,7 @@
         socket.on("messagePerdant",(data)=>{
             alert(data.message);
         });
-        socket.ont("enAttente",(data)=>{
+        socket.on("enAttente",(data)=>{
             alert(data.message);
         });
     </script>
