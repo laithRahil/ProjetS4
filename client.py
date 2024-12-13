@@ -36,17 +36,23 @@ def handle_message_max(data):
 @sio.on("messageCorrect")
 def handle_message_correct(data):
     print(f"{data['message']} - Plus long mot : {data['pluslongMOT']}")
+    stop_game() 
 
 # Fonction pour envoyer un mot
 def send_word():
-    mot = input("Entrez votre mot : ").strip()
+    mot = input("\nEntrez votre mot : ").strip()
     if mot:
         print("\nEnvoi du mot au serveur...")
         sio.emit("motDuJoueur", mot)  # Envoie le mot au serveur
     else:
         print("\nVeuillez entrer un mot valide.")
 
-
+sio.on('motDuJoueur')
+def handle_mot_joueur(data):
+    if data and 'message' in data:
+        print(f"{data['message']}")  # Affiche le message côté serveur
+    else:
+        print("Aucun message ou données incorrectes reçues")
 
 # Déconnexion propre du jeu
 def stop_game():
@@ -57,12 +63,11 @@ fin_de_jeu = False
 
 try:
     sio.connect("http://127.0.0.1:5000")
-    
-    while not fin_de_jeu:
-        nom_joueur = input("\nEntrez votre nom : ")
-        sio.emit('NouveauJoueur',nom_joueur)
-        sleep(1)
+    nom_joueur = input("\nEntrez votre nom : ")
+    sio.emit('NouveauJoueur',nom_joueur)
+    if nom_joueur:
         send_word()
+    
 except Exception as e:
     print(f"Erreur : {e}")
 finally:
