@@ -20,10 +20,15 @@ socketio = SocketIO(app)
 
 # Changer à 2 ou plus si vous souhaitez tester avec plusieurs joueurs
 MAX_PLAYERS = 1
-players_connected =0
-ListPlayer=[]
+players_connected_PLM =0
+players_connected_OPM =0
+
+ListPlayer_PLM=[]
+ListPlayer_OPM=[]
+
 players_sid = {}
 players_mots={}
+
 lettres_choisie = []
 
 
@@ -39,7 +44,6 @@ def handle_connection():
 def handle_New_Player(data):
     global ListPlayer_PLM
     global players_connected_PLM
-    global l
 
     nom_joueur = data
     sid = request.sid
