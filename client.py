@@ -23,19 +23,22 @@ def on_debut_jeu(data):
 # Gestion de l'événement 'motInterdit'
 @sio.on("motInterdit")
 def handle_mot_interdit(data):
-    print(f"{data['message']}")
+    print(f"----{data['message']}")
+    print("coucou1")
     stop_game()
 
 # Gestion de l'événement 'messageMax'
 @sio.on("messageMax")
 def handle_message_max(data):
-    print(f"{data['message']}")
+    print(f"+++++{data['message']}")
+    print("coucou2")
     stop_game()
 
 # Gestion de l'événement 'messageCorrect'
 @sio.on("messageCorrect")
 def handle_message_correct(data):
-    print(f"{data['message']} - Plus long mot : {data['pluslongMOT']}")
+    print(f"///////{data['message']} - Plus long mot : {data['pluslongMOT']}")
+    print("coucou3")
     stop_game() 
 
 # Fonction pour envoyer un mot
@@ -44,10 +47,11 @@ def send_word():
     if mot:
         print("\nEnvoi du mot au serveur...")
         sio.emit("motDuJoueur", mot)  # Envoie le mot au serveur
+        print("\n Mot envoyer.")
     else:
         print("\nVeuillez entrer un mot valide.")
 
-@sio.on("motDuJoueur")
+@sio.on('motDuJoueur')
 def handle_mot_joueur(data):
     if data and 'message' in data:
         print(f"Réponse du serveur : {data['message']}")
@@ -60,20 +64,23 @@ def handle_mot_joueur(data):
 # Déconnexion propre du jeu
 def stop_game():
     print("\nFin du jeu. Merci d'avoir joué.")
-    sio.disconnect()
+    sio.disconnect()    
 
-fin_de_jeu = False
+# fin_de_jeu = False
 
-try:
-    sio.connect("http://127.0.0.1:5000")
-    nom_joueur = input("\nEntrez votre nom : ")
-    sio.emit('NouveauJoueur',nom_joueur)
-    if nom_joueur:
-        send_word()
+
+sio.connect("http://127.0.0.1:5000")
+nom_joueur = input("\nEntrez votre nom : ")
+sio.emit('NouveauJoueur',nom_joueur)
+if nom_joueur:
+    send_word()
+
+# try:
     
-except Exception as e:
-    print(f"Erreur : {e}")
-finally:
-    print("\nDéconnexion...")
-    sio.disconnect()
+    
+# except Exception as e:
+#     print(f"Erreur : {e}")
+# finally:
+#     print("\nDéconnexion...")
+#     sio.disconnect()
 
