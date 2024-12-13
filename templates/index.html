@@ -21,11 +21,15 @@
     <div id="pageJeu" style="display:none;">
         <div id="afficherLettres"></div>
         
+        <button onclick="demandeVoyelle">demander une voyelle </button>
+        <button onclick="demandeConsonne">demander une consonne </button>
+        
         <input type="text" id="MotJoueur" placeholder="Saisir votre mot">
         <button onclick="sendWord()">Envoyer</button>
         
         <input type="text" id="messageInput" placeholder="Enter message">
         <button onclick="sendMessage()">Envoyer</button>
+        
         <ul id="messages"></ul>
     </div>
 
@@ -60,6 +64,13 @@
             att.textContent = data.message;
             emplacementAttente.appendChild(att);
         });
+        //generer une voyelle
+        function demandeVoyelle() {
+            sockemt.emit("demandeDeVoyelle","le_client_demande_une_voyelle")
+            socket.on("receptionVoyelle",(data)=>{
+                var voyelle = data.Voyelle
+            })
+        }
 
         // Redirection vers la "page de jeu"
         socket.on('rediriger', () => {
