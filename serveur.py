@@ -19,7 +19,7 @@ app.config['SECRET_KEY'] = 'secret!'
 socketio = SocketIO(app)
 
 # Changer à 2 ou plus si vous souhaitez tester avec plusieurs joueurs
-MAX_PLAYERS = 2
+MAX_PLAYERS = 1
 NB_LETTRES = 7
 players_connected =0
 ListPlayer=[]
@@ -59,11 +59,9 @@ def handle_New_Player(data):
     if players_connected == MAX_PLAYERS:
             # Rediriger tous les joueurs vers `index.html`
             emit('rediriger', {'url': '/index'}, broadcast=True)
-            
-            l = ListeLettre(7)
-            print(l)
-            emit('Debutjeu', {'message': 'La partie commence, voici ta liste des lettres :', 'lettres': l}, broadcast=True)
-            
+            emit('Debutjeu', {'message': 'La partie commence, demande les lettres que tu veux.'}, broadcast=True)
+
+
 @socketio.on('NouveauJoueurOpti')
 def handle_New_Player(data):
     global ListPlayer
@@ -85,8 +83,7 @@ def handle_New_Player(data):
     if players_connected == MAX_PLAYERS:
             # Rediriger tous les joueurs vers `index.html`
             emit('redirigerOpti', {'url': '/index'}, broadcast=True)
-            
-           
+
 
 @socketio.on('disconnect')
 def handle_disconnect():  
@@ -200,7 +197,8 @@ def randomVoyelle():
     sid = request.sid
     voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']
     lettres_choisie.append(random.choice(voyelles))
-    emit('receptionVoyelle',{'voyelle' : lettres_choisie}, to = sid)
+    emit('receptionVoyelle',{'Voyelle' : lettres_choisie}, to = sid)
+    # print(lettres_choisie)
 
 @socketio.on('demandeDeConsonnes')
 def randomConsonnes():
