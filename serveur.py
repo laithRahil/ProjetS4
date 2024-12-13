@@ -19,21 +19,12 @@ app.config['SECRET_KEY'] = 'secret!'
 socketio = SocketIO(app)
 
 # Changer à 2 ou plus si vous souhaitez tester avec plusieurs joueurs
-<<<<<<< HEAD
-MAX_PLAYERS = 2
-players_connected_PLM =0
-players_connected_OPM=0
-ListPlayer_PLM=[]
-ListPlayer_OPM=[]
-=======
 MAX_PLAYERS = 1
-NB_LETTRES = 7
 players_connected =0
 ListPlayer=[]
->>>>>>> e65669b9aba3ee60a4d7b21e862133011398633d
 players_sid = {}
 players_mots={}
-lettres_choisie = [NB_LETTRES]
+lettres_choisie = []
 
 
 @app.route('/')
@@ -203,6 +194,7 @@ def genererMots(l, taille_max):
 # def genererMotParChoix():
 @socketio.on('demandeDeVoyelle')
 def randomVoyelle():
+    global lettres_choisie
     sid = request.sid
     voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']
     lettres_choisie.append(random.choice(voyelles))
