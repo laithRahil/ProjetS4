@@ -1,3 +1,4 @@
+import copy
 from dis import disco
 from doctest import debug
 import socket
@@ -21,10 +22,8 @@ MAX_PLAYERS = 1
 players_connected =0
 ListPlayer=[]
 players_sid = {}
-listPlusLongMot = []
-l = []
 players_mots={}
-
+listPlusLongMot = []
 
 @app.route('/')
 def index():
@@ -42,7 +41,7 @@ def handle_New_Player(data):
 
     nom_joueur = data
     sid = request.sid
-    print(nom_joueur)
+    # print(nom_joueur)
     if sid in players_sid:
         # Le joueur est déjà dans la liste, ne l'ajoutez pas à nouveau
         print(f"Le joueur {nom_joueur} est déjà dans la partie.")
@@ -62,8 +61,7 @@ def handle_New_Player(data):
             l = ListeLettre(7)
             print(l)
             emit('Debutjeu', {'message': 'La partie commence, voici ta liste des lettres :', 'lettres': l}, broadcast=True)
-            # emit('DebutjeuTerminal', {'message': 'La partie commence, voici ta liste des lettres :', 'lettres': l}, broadcast=True)
-
+            
 
 
 
@@ -156,8 +154,9 @@ def dansDictionnaire(mot):
 
 
 def genererMots(l, taille_max):
+    # print(l)
     print(f"Génération de mots jusqu'à la taille {taille_max}...")
-    mots_actuels = l[:]  # Commence avec les lettres individuelles
+    mots_actuels = l.copy()  # Commence avec les lettres individuelles
     tous_les_mots = list(set(mots_actuels)) # Copie initiale pour stocker tous les mots générés sans doublons
     
     for taille in range(2, taille_max + 1):
@@ -202,14 +201,14 @@ def handle_mot(mot):
     #si le joueur saisi un mot en utilisant une ou plusieurs lettre qui ne sont pas dans celles proposées
     for i in range (len(mot)):
         if mot[i] not in l:
-            emit('motInterdit',{'message':'Le mot saisi doit contenir les lettres proposées'}, broadcast=True)
+            emit('motInterdit',{'message':'Le mot saisi doit contenir les lettres proposées'}, to=sid)
             return
 
 
     tailleMot = len(mot)
     tailleMaxMot=len(listPlusLongMot[0])
     if (not dansDictionnaire(mot)):
-        emit('motInterdit',{'message':'mots Introuve'}, broadcast=True)
+        emit('motInterdit',{'message':'mots Introuve'}, to=sid)
         return 
     else:
         if sid not in  players_mots:
@@ -221,20 +220,28 @@ def handle_mot(mot):
             mots_tous_joueurs = [mot for mots in players_mots.values() for mot in mots]
             mot_le_plus_long = max(mots_tous_joueurs, key=len) if mots_tous_joueurs else ""
             gagnants=[sid for sid , mots in players_mots.items() if mot_le_plus_long in mots]
+            
             for gagnant in gagnants :
-                if players_mots[gagnant] in listPlusLongMot  :
-                    emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, to =gagnant)
+                mots_du_gagnant = players_mots[gagnant]
+                a_trouve_long_mot = any(mot in listPlusLongMot for mot in mots_du_gagnant)
+                mot_a_la_bonne_longueur = any(
+                    len(mot) == len(listPlusLongMot[0]) and all(mot.count(lettre) <= l.count(lettre) for lettre in set(mot))
+                        for mot in mots_du_gagnant
+                    )
+                if a_trouve_long_mot  :
+                    emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
+                elif mot_a_la_bonne_longueur:
+                    emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
                 else:
-                    emit('messageCorrect', {'message':'bravoo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
+                    emit('messageCorrect', {'message':'bravo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
                 if sid not  in gagnants:
-                    emit('messagePerdant', {'message':'vous avez perdue '})
+                    emit('messagePerdant', {'message':'vous avez perdue '}, to=sid)
             emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué !'}, broadcast=True)
             
         else :
-            emit('enAttente', {'MESSAGE' :'En Attente que les autres jouers passe un mot Merci davoir jouer'} )
+            emit('enAttente', {'message' :'veuillez patienter, les autres joueurs saisissent leurs mots '},to=sid )
 
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
-
 
 
