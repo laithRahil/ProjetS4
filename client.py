@@ -14,8 +14,8 @@ def on_connect():
 # Gestion de l'événement 'Debutjeu'
 @sio.on("Debutjeu")
 def handle_debutjeu(data):
-    lettres = data.get('lettres', [])
-    # print(f"Les lettres choisies sont : {lettres}")
+    lettres = data
+    print(f"Les lettres choisies sont : {lettres}")
     if lettres:
         print(f"Vous pouvez former des mots avec les lettres : {', '.join(lettres)}")
         sio.emit("ListeDeLettre", lettres) 

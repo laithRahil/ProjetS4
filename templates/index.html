@@ -6,62 +6,94 @@
     <title>Chat</title>
 </head>
 <body>
-    <div id='afficherLettres'> </div>
-    <input type="text" id="MotJoueur" placeholder="saisir votre mot">
-    <button onclick="sendWord()"> Send </button>
-    <input type="text" id="messageInput" placeholder="Enter message">
-    <button onclick="sendMessage()">Send</button>
-    <ul id="messages"></ul>
-    
+    <div id="pageAccueuil">
+        <h1>Bienvenue au jeu Plus Long Mot</h1>
+        <input type="text" id="nomJoueur" placeholder="Saisir votre nom">
+        <button onclick="sendPlayer()">Entrer</button>
+        <div id="attente"></div>
+    </div>
+
+    <div id="pageJeu" style="display:none;">
+        <div id="afficherLettres"></div>
+        <input type="text" id="MotJoueur" placeholder="Saisir votre mot">
+        <button onclick="sendWord()">Envoyer</button>
+        <input type="text" id="messageInput" placeholder="Enter message">
+        <button onclick="sendMessage()">Envoyer</button>
+        <ul id="messages"></ul>
+    </div>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
     <script type="text/javascript">
-        var socket = io();  // Connexion au serveur SocketIO
-        //fonction pour envoyer le mot saisi par le MotJoueur
-        function sendWord(){
-            var motJoueur = document.getElementById("MotJoueur").value; //récupere le mot et le stock dans une variable
-            socket.emit("motDuJoueur",motJoueur);  //envoie le mot au serveur pour le traiter
-            document.getElementById("MotJoueur").value='';
+        var socket = io('http://127.0.0.1:5000');  // Connexion au serveur SocketIO
+        
+        // Fonction pour envoyer le nom du joueur au serveur
+        function sendPlayer() {
+            var nomJoueur = document.getElementById("nomJoueur").value;
+            if (nomJoueur) {
+                socket.emit("NouveauJoueur", nomJoueur);
+                document.getElementById("nomJoueur").value = '';
+            }
         }
-        socket.on("motInterdit",(data)=>{
-            alert(data.message)
+        //si le nombre de joueurs n'est pas satisfaisant afficher un message
+        socket.on('attenteJoueur', (data) => {
+            var emplacementAttente = document.getElementById("attente");
+            var att = document.createElement("p");
+            att.textContent = data.message;
+            emplacementAttente.appendChild(att);
+
+        ce19a5a9728b270d9d2e61d5376b4be2b2d8b1a6
         });
-        socket.on("messageMax",(data)=>{
-            alert(data.message);
+
+        // Redirection vers la "page de jeu"
+        socket.on('rediriger', () => {
+            // Affiche la page de jeu et cache la page d'accueil
+            document.getElementById("pageAccueuil").style.display = "none";
+            document.getElementById("pageJeu").style.display = "block";
         });
-        socket.on("messageCorrect",(data)=>{
-            alert(data.message  + data.pluslongMOT);
-        });
+
+        // Fonction pour envoyer le mot du joueur
+        function sendWord() {
+            var motJoueur = document.getElementById("MotJoueur").value;
+            socket.emit("motDuJoueur", motJoueur);
+            document.getElementById("MotJoueur").value = '';
+        }
+
         // Fonction pour envoyer un message
         function sendMessage() {
             var message = document.getElementById('messageInput').value;
-            socket.emit("new_message", message);  // Envoie le message via le WebSocket
-            document.getElementById('messageInput').value = '';  // Efface l'input après envoi
+            socket.emit("new_message", message);
+            document.getElementById('messageInput').value = '';
         }
 
-        // Écoute les messages envoyés par le serveur sous l'événement 'message'
+        // Écouter les messages envoyés et afficher ces messages
         socket.on('message', function(msg) {
             var item = document.createElement('li');
-            item.textContent = msg;  // Ajoute le message à la liste
+            item.textContent = msg;
             document.getElementById('messages').appendChild(item);
         });
 
-        socket.on('Debutjeu', (data)=>{
+        // Affichage des lettres envoyées par le serveur
+        socket.on('Debutjeu', (data) => {
             console.log(data.lettres);
             const lettresEnvoyes = data.lettres;
             const item = document.createElement('h1');
-            item.textContent=`Les lettres choisis sont :${lettresEnvoyes}`;
+            item.textContent = `Les lettres choisies sont : ${lettresEnvoyes.join(", ")}`;
             document.getElementById("afficherLettres").appendChild(item);
-            socket.emit("ListeDeLettre",data.lettres);
-
-
-
+            socket.emit("ListeDeLettre", data.lettres);
         });
 
-        socket.on('motsPlusLong', (data)=>{
-            console.log(data.PlusLongMot)
-
+        // Gestion de la validation du mot du joueur
+        socket.on("motInterdit", (data) => {
+            alert(data.message);
         });
-        
+
+        socket.on("messageMax", (data) => {
+            alert(data.message);
+        });
+
+        socket.on("messageCorrect", (data) => {
+            alert(data.message + data.pluslongMOT);
+        });
     </script>
 </body>
 </html>
