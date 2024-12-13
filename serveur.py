@@ -6,10 +6,10 @@ import random
 import os
 
 # Détermine le chemin absolu du répertoire où se trouve le script
-script_dir = os.path.dirname(os.path.abspath(__file__))
+dictionnaire_dir = os.path.dirname(os.path.abspath(__file__))
 
 # Construit le chemin absolu du fichier dictionnaire
-FichierDictionnaire = os.path.join(script_dir, "dictionnaire.txt")
+FichierDictionnaire = os.path.join(dictionnaire_dir, "dictionnaire.txt")
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'secret!'
@@ -18,6 +18,7 @@ socketio = SocketIO(app)
 # Changer à 2 ou plus si vous souhaitez tester avec plusieurs joueurs
 MAX_PLAYERS = 1  
 players_connected = 0
+listPlusLongMot = []
 
 @app.route('/')
 def index():
@@ -145,6 +146,8 @@ def genererMots(l, taille_max):
 def plusLongMots(lettres, taille_max):
     print("Recherche des mots les plus longs jusqu'à la taille maximale spécifiée...")
     tous_les_mots = genererMots(lettres, taille_max)
+    # if not tous_les_mots:  # Vérifier si tous_les_mots est vide
+    #     return []
     max_taille = max(len(mot) for mot in tous_les_mots) if tous_les_mots else 0
     listeMotsPlusLong = [mot for mot in tous_les_mots if len(mot) == max_taille]
     print(f"Mots les plus longs de taille {max_taille}: {listeMotsPlusLong}")
@@ -155,21 +158,22 @@ def plusLongMots(lettres, taille_max):
 def initialiseLettre(lettres):
     global listPlusLongMot
     listPlusLongMot=plusLongMots(lettres,len(lettres))
+    print(f"Lettres initialisées : {lettres}")
+    print(f"Mots les plus longs trouvés : {listPlusLongMot}")
 
 @socketio.on('motDuJoueur')
 def handel_mot(mot):
-    tailleMot = len(mot)
-    tailleMaxMot=len(listPlusLongMot[0])
-    if (not dansDictionnaire(mot)):
-        emit('motInterdit',{'message':'mots Introuve'}, broadcast=True)
+    print(f"Mot reçu du joueur : {mot}")
+    if mot in listPlusLongMot:
+        emit('messageMax', {'message': 'Bravo, vous avez trouvé le mot le plus long !'}, broadcast=True)
+    elif not dansDictionnaire(mot):
+        emit('motInterdit', {'message': 'Mot introuvable dans le dictionnaire.'}, broadcast=True)
     else:
-        if (mot in listPlusLongMot or tailleMot >= tailleMaxMot):
-            emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, broadcast=True)
-        else:
-            emit('messageCorrect', {'message':'bravoo vous avez trouvez un mot mias pas  le plus long ','pluslongMOT':listPlusLongMot})
+        emit('messageCorrect', {'message': 'Mot correct, mais pas le plus long.', 'pluslongMOT' : listPlusLongMot}, broadcast=True)
 
 
 if __name__ == '__main__':
     socketio.run(app, debug=True)
+
 
 
