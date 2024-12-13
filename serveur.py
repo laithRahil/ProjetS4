@@ -5,6 +5,7 @@ from flask import Flask, render_template,request
 from flask_socketio import SocketIO, emit
 import random
 import os
+import copy
 
 # Détermine le chemin absolu du répertoire où se trouve le script
 dictionnaire_dir = os.path.dirname(os.path.abspath(__file__))
@@ -154,7 +155,7 @@ def dansDictionnaire(mot):
 
 def genererMots(l, taille_max):
     print(f"Génération de mots jusqu'à la taille {taille_max}...")
-    mots_actuels = l[:]  # Commence avec les lettres individuelles
+    mots_actuels = l.copy()  # Commence avec les lettres individuelles
     tous_les_mots = list(set(mots_actuels)) # Copie initiale pour stocker tous les mots générés sans doublons
     
     for taille in range(2, taille_max + 1):
@@ -237,7 +238,7 @@ def handle_mot(mot):
             emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué !'}, broadcast=True)
             
         else :
-            emit('enAttente', {'MESSAGE' :'veuillez patienter, les autres joueurs saisissent leurs mots '},to=sid )
+            emit('enAttente', {'message' :'veuillez patienter, les autres joueurs saisissent leurs mots '},to=sid )
 
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
