@@ -1,10 +1,9 @@
 from dis import disco
 from doctest import debug
-from flask import Flask, render_template
+from flask import Flask, render_template,request
 from flask_socketio import SocketIO, emit
 import random
 import os
-import itertools
 
 # Détermine le chemin absolu du répertoire où se trouve le script
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -17,32 +16,53 @@ app.config['SECRET_KEY'] = 'secret!'
 socketio = SocketIO(app)
 
 # Changer à 2 ou plus si vous souhaitez tester avec plusieurs joueurs
-MAX_PLAYERS = 1  
-players_connected = 0
+MAX_PLAYERS = 2
+players_connected =0
+ListPlayer=[]
+players_sid = {}
+
 
 @app.route('/')
 def index():
     return render_template('index.html')  # Sert un fichier HTML séparé
 
-
 @socketio.on('connect')
-def handle_connection(sid):  
-    global players_connected
-    players_connected += 1
-    print(f"Un nouveau joueur est connecté, nombre de joueurs est {players_connected}")
-    
+def handle_connection():
+    print("Un joueur s'est connecté")
+
+@socketio.on('NouveauJoueur')
+def handle_New_Player(data):
+    global ListPlayer, players_connected,l
+    nom_joueur = data
+    sid = request.sid
+    print(nom_joueur)
+    if sid in players_sid:
+        # Le joueur est déjà dans la liste, ne l'ajoutez pas à nouveau
+        print(f"Le joueur {nom_joueur} est déjà dans la partie.")
+        return
+
+    if players_connected < MAX_PLAYERS:
+        ListPlayer.append(nom_joueur)
+        players_connected += 1
+        players_sid[sid] = nom_joueur
+        print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected}")
+        emit('majListeJoueurs', {'liste': ListPlayer}, broadcast=True)
+        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, broadcast=True)
     if players_connected == MAX_PLAYERS:
-        # Générer la liste des lettres
-        l = ListeLettre(7)
-        # Envoyer le message au client avec la bonne syntaxe de formatage
-        emit('Debutjeu', {'message': f'La partie commence, voici ta liste des lettres :', 'lettres': l}, broadcast=True)
-        print("La partie commence")
+            # Rediriger tous les joueurs vers `index.html`
+            emit('rediriger', {'url': '/index'}, broadcast=True)
+            
+            l = ListeLettre(7)
+            print(l)
+            emit('Debutjeu', {'message': 'La partie commence, voici ta liste des lettres :', 'lettres': l}, broadcast=True)
+            
+
 
 
 @socketio.on('disconnect')
-def handle_disconnect(sid):  
+def handle_disconnect():  
     global players_connected
-    players_connected -= 1  # Décrémente correctement le nombre de joueurs
+    players_connected -= 1
     print(f"Un joueur déconnecté, nombre de joueurs est {players_connected}")
 
 
@@ -63,14 +83,12 @@ def LettreAleatoire():
     alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
     # Boucle pour vérifier où le nombre aléatoire se situe dans les intervalles de valeurLettre
     for i in range(len(valeurLettre) - 1):
-        if nombreAleatoire < valeurLettre[0]:
+        if nombreAleatoire <= valeurLettre[0]:
             return alphabet[0]
         if nombreAleatoire >= valeurLettre[i] and nombreAleatoire < valeurLettre[i + 1]:
             return alphabet[i]
     if nombreAleatoire == valeurLettre[-1]: # si nombreAleatoire = 101 lettre Z est renvoyer car probabilteLettre vas de 0 a 100
         return alphabet[-1]
-    return None  # Retourne None si aucune lettre ne correspond
-
 
 # Fonction pour générer une liste de lettres aléatoires
 def ListeLettre(nbLettre):
@@ -84,9 +102,10 @@ def ListeLettre(nbLettre):
             break
     while len(listeFinale) < nbLettre:
         lettre = LettreAleatoire()
-        if lettre is not None:
+        if lettre:
             listeFinale.append(lettre)  
     return listeFinale
+
 
 def charger_donnees(fichier):
     liste_donnees = []
@@ -158,10 +177,15 @@ def plusLongMots(lettres, taille_max):
 def initialiseLettre(lettres):
     global listPlusLongMot
     listPlusLongMot=plusLongMots(lettres,len(lettres))
-    print("laith")
 
 @socketio.on('motDuJoueur')
-def handel_mot(mot):
+def handle_mot(mot):
+    global l
+    #si le joueur saisi un mot en utilisant une ou plusieurs lettre qui ne sont pas dans celles proposées
+    for i in range (len(mot)):
+        if mot[i] not in l:
+            emit('motInterdit',{'message':'Le mot saisi doit contenir les lettres proposées'}, broadcast=True)
+            return
     tailleMot = len(mot)
     tailleMaxMot=len(listPlusLongMot[0])
     if (not dansDictionnaire(mot)):
