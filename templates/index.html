@@ -8,19 +8,30 @@
 </head>
 <body>
     <div id="pageAccueuil">
-        <h1>Bienvenue au jeu Plus Long Mot</h1>
+        <h1>Bienvenue, entrer votre nom et choisissez le jeu </h1>
         <input type="text" id="nomJoueur" placeholder="Saisir votre nom">
-        <button onclick="sendPlayer()">Entrer</button>
+        
+        <button onclick="sendPlayer()">Entrer Plus Long Mot </button>
+        
+        <button onclick="sendPlayerOpti()"> Entrer Opti'Mot </button>
+        
         <div id="attente"></div>
     </div>
 
     <div id="pageJeu" style="display:none;">
         <div id="afficherLettres"></div>
+        
         <input type="text" id="MotJoueur" placeholder="Saisir votre mot">
         <button onclick="sendWord()">Envoyer</button>
+        
         <input type="text" id="messageInput" placeholder="Enter message">
         <button onclick="sendMessage()">Envoyer</button>
         <ul id="messages"></ul>
+    </div>
+
+    <div id="PageOptiMot" style="display:none;"
+        <h1>BIENVENU DANS LE JEU OPTI'MOT</h1>
+
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
@@ -33,6 +44,13 @@
             if (nomJoueur) {
                 socket.emit("NouveauJoueur", nomJoueur);
                 document.getElementById("nomJoueur").value = '';
+            }
+        }
+        function sendPlayerOpti(){
+            var nomJoueur = document.getElementById("nomJoueur").value;
+            if (nomJoueur){
+                socket.emit("NouveauJoueurOpti",nomJoueur);
+                document.getElementById("nomJoueur").value='';
             }
         }
         //si le nombre de joueurs n'est pas satisfaisant afficher un message
@@ -49,6 +67,10 @@
             document.getElementById("pageAccueuil").style.display = "none";
             document.getElementById("pageJeu").style.display = "block";
         });
+        socket.on('redirigerOpti',()=>{
+            document.getElementById("pageAccueuil").style.display="none";
+            document.getElementById("PageOptiMot").style.display = "block";
+        })
 
         // Fonction pour envoyer le mot du joueur
         function sendWord() {
