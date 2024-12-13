@@ -47,7 +47,7 @@ def handle_New_Player(data):
 
     nom_joueur = data
     sid = request.sid
-    print(nom_joueur)
+    
     if sid in players_sid:
         # Le joueur est déjà dans la liste, ne l'ajoutez pas à nouveau
         print(f"Le joueur {nom_joueur} est déjà dans la partie.")
