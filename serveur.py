@@ -36,7 +36,7 @@ def handle_connection():
 
 @socketio.on('NouveauJoueur')
 def handle_New_Player(data):
-    global ListPlayer, players_connected,l
+    global ListPlayer, players_connected,l ,game_active
     nom_joueur = data
     sid = request.sid
     print(nom_joueur)
@@ -61,7 +61,8 @@ def handle_New_Player(data):
                 game_active=False
                 trouvez_result()
             # Rediriger tous les joueurs vers `index.html`
-            game_timer=Timer(40,endGame)
+            game_timer=Timer(20,endGame)
+            game_timer.start()
             
             l = ListeLettre(7)
             print(l)
@@ -84,6 +85,47 @@ def handleMessage(msg):
     emit('message', msg, broadcast=True)  # Envoie le message à tous les clients
 
 
+socketio.on('motDuJoueur')
+def handle_mot(mot):
+    
+    sid =request.sid
+    
+    global players_mots
+    global l
+
+    #si le joueur saisi un mot en utilisant une ou plusieurs lettre qui ne sont pas dans celles proposées
+    for i in range (len(mot)):
+        if mot[i] not in l:
+            emit('motInterdit',{'message':'Le mot saisi doit contenir les lettres proposées'}, broadcast=True)
+            return
+
+
+    tailleMot = len(mot)
+    tailleMaxMot=len(listPlusLongMot[0])
+    if (not dansDictionnaire(mot)):
+        emit('motInterdit',{'message':'mots Introuve'}, broadcast=True)
+        return 
+    else:
+        if sid not in  players_mots:
+            players_mots[sid]=[]
+        players_mots[sid].append(mot)
+        if len(players_mots) == MAX_PLAYERS :
+
+            def trouvez_result():
+                mots_tous_joueurs = [mot for mots in players_mots.values() for mot in mots]
+                mot_le_plus_long = max(mots_tous_joueurs, key=len) if mots_tous_joueurs else ""
+                gagnants=[sid for sid , mots in players_mots.items() if mot_le_plus_long in mots]
+                for gagnant in gagnants :
+                    if players_mots[gagnant] in listPlusLongMot  :
+                        emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, to =gagnant)
+                    else:
+                        emit('messageCorrect', {'message':'bravoo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
+                    if sid not  in gagnants:
+                        emit('messagePerdant', {'message':'vous avez perdue '})
+                emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué !'}, broadcast=True)
+            
+        else :
+            emit('enAttente', {'MESSAGE' :'En Attente que les autres jouers passe un mot Merci davoir jouer'} )
 probabilteLettre = list(range(101)) # 0 a 100
 random.shuffle(probabilteLettre)  
 
@@ -191,45 +233,65 @@ def initialiseLettre(lettres):
 
 @socketio.on('motDuJoueur')
 def handle_mot(mot):
-    
-    sid =request.sid
-    
-    global players_mots
-    global l
+    sid = request.sid  # Identifiant du joueur
+    global players_mots, l
 
-    #si le joueur saisi un mot en utilisant une ou plusieurs lettre qui ne sont pas dans celles proposées
-    for i in range (len(mot)):
-        if mot[i] not in l:
-            emit('motInterdit',{'message':'Le mot saisi doit contenir les lettres proposées'}, broadcast=True)
-            return
+    # Vérifier si le mot utilise uniquement les lettres proposées
+    if any(letter not in l for letter in mot):
+        emit('motInterdit', {'message': 'Le mot saisi doit contenir les lettres proposées'}, to=sid)
+        return
 
+    # Vérifier si le mot est dans le dictionnaire
+    if not dansDictionnaire(mot):
+        emit('motInterdit', {'message': 'Mot introuvable dans le dictionnaire.'}, to=sid)
+        return
 
-    tailleMot = len(mot)
-    tailleMaxMot=len(listPlusLongMot[0])
-    if (not dansDictionnaire(mot)):
-        emit('motInterdit',{'message':'mots Introuve'}, broadcast=True)
-        return 
+    # Ajouter le mot au dictionnaire des mots du joueur
+    if sid not in players_mots:
+        players_mots[sid] = []
+    players_mots[sid].append(mot)
+
+    # Vérifier si tous les joueurs ont soumis leurs mots
+    if len(players_mots) == MAX_PLAYERS:
+        emit('messageAttente', {'message': 'Tous les joueurs ont soumis leurs mots, calcul des résultats...'}, broadcast=True)
+        trouvez_result()  # Appeler la fonction pour analyser les résultats
     else:
-        if sid not in  players_mots:
-            players_mots[sid]=[]
-        players_mots[sid].append(mot)
-        if len(players_mots) == MAX_PLAYERS :
+        emit('enAttente', {'message': 'En attente que les autres joueurs passent un mot.'}, to=sid)
 
-            def trouvez_result():
-                mots_tous_joueurs = [mot for mots in players_mots.values() for mot in mots]
-                mot_le_plus_long = max(mots_tous_joueurs, key=len) if mots_tous_joueurs else ""
-                gagnants=[sid for sid , mots in players_mots.items() if mot_le_plus_long in mots]
-                for gagnant in gagnants :
-                    if players_mots[gagnant] in listPlusLongMot  :
-                        emit('messageMax',{'message':'bravo vous avez trouvez le plus long mot'}, to =gagnant)
-                    else:
-                        emit('messageCorrect', {'message':'bravoo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
-                    if sid not  in gagnants:
-                        emit('messagePerdant', {'message':'vous avez perdue '})
-                emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué !'}, broadcast=True)
-            
-        else :
-            emit('enAttente', {'MESSAGE' :'En Attente que les autres jouers passe un mot Merci davoir jouer'} )
+
+def trouvez_result():
+    """
+    Traite les résultats en trouvant le mot le plus long soumis par les joueurs
+    et annonce les gagnants.
+    """
+    global players_mots, listPlusLongMot
+
+    mots_tous_joueurs = [mot for mots in players_mots.values() for mot in mots]
+    mot_le_plus_long = max(mots_tous_joueurs, key=len) if mots_tous_joueurs else ""
+    gagnants = [sid for sid, mots in players_mots.items() if mot_le_plus_long in mots]
+
+    # Envoyer les résultats aux gagnants et perdants
+    for gagnant in gagnants:
+        emit('messageMax', {'message': 'Bravo, vous avez trouvé le plus long mot!'}, to=gagnant)
+
+    for sid in players_mots.keys():
+        if sid not in gagnants:
+            emit('messagePerdant', {'message': 'Vous avez perdu. Meilleur mot : ' + mot_le_plus_long}, to=sid)
+
+    # Annoncer la fin du jeu
+    emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué!'}, broadcast=True)
+
+    # Réinitialiser le jeu pour une nouvelle partie
+    reset_game()
+
+
+def reset_game():
+    """
+    Réinitialise les variables pour permettre une nouvelle partie.
+    """
+    global players_mots, l
+    players_mots.clear()
+    l = ListeLettre(7)  # Générer une nouvelle liste de lettres
 
     def reset_game():
         global players_connected, ListPlayer, players_sid, players_mots, game_active, game_timer
