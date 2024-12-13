@@ -1,5 +1,6 @@
 from dis import disco
 from doctest import debug
+import socket
 from flask import Flask, render_template,request
 from flask_socketio import SocketIO, emit
 import random
@@ -35,7 +36,10 @@ def handle_connection():
 
 @socketio.on('NouveauJoueur')
 def handle_New_Player(data):
-    global ListPlayer, players_connected,l
+    global ListPlayer
+    global players_connected
+    global l
+
     nom_joueur = data
     sid = request.sid
     print(nom_joueur)
@@ -182,6 +186,7 @@ def plusLongMots(lettres, taille_max):
 def initialiseLettre(lettres):
     global listPlusLongMot
     listPlusLongMot=plusLongMots(lettres,len(lettres))
+    # socketio.emit('ListeDeLettre',listPlusLongMot)
     print(f"Lettres initialisées : {lettres}")
     print(f"Mots les plus longs trouvés : {listPlusLongMot}")
 
