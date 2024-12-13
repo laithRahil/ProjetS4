@@ -13,14 +13,10 @@ def on_connect():
 
 # Gestion de l'événement 'Debutjeu'
 @sio.on("Debutjeu")
-def handle_debutjeu(data):
-    lettres = data
-    print(f"Les lettres choisies sont : {lettres}")
-    if lettres:
-        print(f"Vous pouvez former des mots avec les lettres : {', '.join(lettres)}")
-        sio.emit("ListeDeLettre", lettres) 
-    else:
-        print("\nAucune lettre reçue du serveur.")
+def on_debut_jeu(data):
+    lettres = data['lettres']
+    print(f"Les lettres choisies sont : {', '.join(lettres)}")
+    sio.emit('ListeDeLettre', lettres)
 
 # Gestion de l'événement 'motInterdit'
 @sio.on("motInterdit")
@@ -37,7 +33,7 @@ def handle_message_max(data):
 # Gestion de l'événement 'messageCorrect'
 @sio.on("messageCorrect")
 def handle_message_correct(data):
-    print(f"{data['message']} - Plus long mot : {data.get('pluslongMOT')}")
+    print(f"{data['message']} - Plus long mot : {data['pluslongMOT']}")
 
 # Fonction pour envoyer un mot
 def send_word():
