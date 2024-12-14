@@ -6,6 +6,7 @@ from flask_socketio import SocketIO, emit
 import random
 import os
 import copy
+import threading
 
 # Détermine le chemin absolu du répertoire où se trouve le script
 dictionnaire_dir = os.path.dirname(os.path.abspath(__file__))
@@ -56,6 +57,7 @@ def handle_New_Player(data):
     if players_connected == MAX_PLAYERS:
             # Rediriger tous les joueurs vers `index.html`
             emit('rediriger', {'url': '/index'}, broadcast=True)
+            threading.Timer(40.0, trouver_plus_long).start()
             
             l = ListeLettre(7)
             print(l)
@@ -83,7 +85,7 @@ def handle_New_Player(data):
             # Rediriger tous les joueurs vers `index.html`
             emit('redirigerOpti', {'url': '/index'}, broadcast=True)
             
-           
+
 
 @socketio.on('disconnect')
 def handle_disconnect():  
@@ -233,7 +235,12 @@ def handle_mot(mot):
         if sid not in  players_mots:
             players_mots[sid]=[]
         players_mots[sid].append(mot)
-        if len(players_mots) == MAX_PLAYERS and all(players_mots.values()):
+
+
+
+
+def trouver_plus_long():
+            global players_mots
 
             
             mots_tous_joueurs = [mot for mots in players_mots.values() for mot in mots]
@@ -253,13 +260,12 @@ def handle_mot(mot):
                     emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
                 else:
                     emit('messageCorrect', {'message':'bravo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
-                if sid not  in gagnants:
-                    emit('messagePerdant', {'message':'vous avez perdue '}, to=sid)
+                for sid  in players_mots:
+                    if sid not in gagnant:
+                        emit('messagePerdant', {'message':'vous avez perdue '}, to=sid)
             emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué !'}, broadcast=True)
             
-        else :
-            emit('enAttente', {'message' :'veuillez patienter, les autres joueurs saisissent leurs mots '},to=sid )
-
+            
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
 
