@@ -22,9 +22,13 @@ socketio = SocketIO(app)
 
 # Changer à 2 ou plus si vous souhaitez tester avec plusieurs joueursem
 if len(sys.argv) !=3:
+    print('Usage: python <filename> <nb_joueurs>')
     emit('messageNbArgument', {'message':'Usage python <filename> nb joueurs'}, broadcast=True)
 else :
-    MAX_PLAYERS = sys.argv[2]
+    try:
+        MAX_PLAYERS = int (sys.argv[2])
+    except ValueError:
+        print("le nombre de joueur doit etre un entier")
 players_connected_PLM =0
 players_connected_OPM =0
 
