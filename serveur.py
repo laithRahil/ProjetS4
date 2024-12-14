@@ -1,3 +1,4 @@
+from ast import Index
 from dis import disco
 from doctest import debug
 import socket
@@ -20,11 +21,21 @@ socketio = SocketIO(app)
 
 # Changer à 2 ou plus si vous souhaitez tester avec plusieurs joueurs
 MAX_PLAYERS = 2
-players_connected =0
-ListPlayer=[]
+players_connected_PLM =0
+players_connected_OPM =0
+
+ListPlayer_PLM=[]
+ListPlayer_OPM=[]
+
 players_sid = {}
 players_mots={}
 
+lettres_choisie = []
+
+tour_Actuel = 0
+tour_De_Role = []
+
+TAILLE_MAX_LETTRES=random.randint(5,10)
 
 @app.route('/')
 def index():
@@ -36,37 +47,51 @@ def handle_connection():
 
 @socketio.on('NouveauJoueur')
 def handle_New_Player(data):
-    global ListPlayer
-    global players_connected
-    global l
-
+    global ListPlayer_PLM
+    global players_connected_PLM
+    global TAILLE_MAX_LETTRES
+    global tour_De_Role
     nom_joueur = data
     sid = request.sid
-    print(nom_joueur)
+    
     if sid in players_sid:
         # Le joueur est déjà dans la liste, ne l'ajoutez pas à nouveau
         print(f"Le joueur {nom_joueur} est déjà dans la partie.")
         return
 
-    if players_connected < MAX_PLAYERS:
-        ListPlayer.append(nom_joueur)
-        players_connected += 1
+    if players_connected_PLM < MAX_PLAYERS:
+        ListPlayer_PLM.append(nom_joueur)
+        players_connected_PLM += 1
         players_sid[sid] = nom_joueur
-        print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected}")
-        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, broadcast=True)
-    if players_connected == MAX_PLAYERS:
+        tour_De_Role.append(sid)
+        print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected_PLM}")
+        emit('attenteJoueur', {'message': 'En attente de joueurs...','joueursEnAttente':ListPlayer_PLM}, broadcast=True)
+    if players_connected_PLM == MAX_PLAYERS:
             # Rediriger tous les joueurs vers `index.html`
             emit('rediriger', {'url': '/index'}, broadcast=True)
+<<<<<<< HEAD
             threading.Timer(40.0, trouver_plus_long).start()
             
             l = ListeLettre(7)
             print(l)
             emit('Debutjeu', {'message': 'La partie commence, voici ta liste des lettres :', 'lettres': l}, broadcast=True)
             
+=======
+            emit('Debutjeu', {'message': 'La partie commence, demandez les lettres que vous voulez ',"tailleLettres":TAILLE_MAX_LETTRES}, broadcast=True)
+
+@socketio.on('demandeAuServeurDeLancerLaPartie_PLM')    #fonction pour commencer la partie sans attendre que tous les joueurs rejoignent
+def handle_Start_Game(sid):
+    global TAILLE_MAX_LETTRES
+    global ListPlayer_PLM
+    if (len(ListPlayer_PLM) >=1 ):
+        emit('redirigerEnAvancePLM', {'url': '/index'}, broadcast=True)
+        emit('Debutjeu', {'message': 'La partie commence, demandez les lettres que vous voulez ',"tailleLettres":TAILLE_MAX_LETTRES}, broadcast=True)
+
+>>>>>>> acb889b4ad988cfb0635f75f2b97bc3e5abbba41
 @socketio.on('NouveauJoueurOpti')
 def handle_New_Player(data):
-    global ListPlayer
-    global players_connected
+    global ListPlayer_OPM
+    global players_connected_OPM
     nom_joueur = data
     sid = request.sid
 
@@ -75,23 +100,34 @@ def handle_New_Player(data):
         print(f"Le joueur {nom_joueur} est déjà dans la partie.")
         return
 
-    if players_connected < MAX_PLAYERS:
-        ListPlayer.append(nom_joueur)
-        players_connected += 1
+    if players_connected_OPM < MAX_PLAYERS:
+        ListPlayer_OPM.append(nom_joueur)
+        players_connected_OPM += 1
         players_sid[sid] = nom_joueur
-        print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected}")
+        print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected_OPM}")
         emit('attenteJoueur', {'message': 'En attente de joueurs...'}, broadcast=True)
-    if players_connected == MAX_PLAYERS:
-            # Rediriger tous les joueurs vers `index.html`
+    if players_connected_OPM == MAX_PLAYERS:
             emit('redirigerOpti', {'url': '/index'}, broadcast=True)
+<<<<<<< HEAD
             
 
+=======
+
+@socketio.on('demandeAuServeurDeLancerLaPartie_OPM')    #fonction pour commencer la partie sans attendre que tous les joueurs rejoignent
+def handle_Start_Game(sid):
+    global TAILLE_MAX_LETTRES
+    global ListPlayer_OPM
+    if (len(ListPlayer_OPM) >=1 ):
+        emit('redirigerEnAvanceOpti', {'url': '/index'}, broadcast=True)
+        
+>>>>>>> acb889b4ad988cfb0635f75f2b97bc3e5abbba41
 
 @socketio.on('disconnect')
 def handle_disconnect():  
-    global players_connected
-    players_connected -= 1
-    print(f"Un joueur déconnecté, nombre de joueurs est {players_connected}")
+    global players_connected_PLM
+    global players_connected_OPM
+    players_connected_PLM -= 1
+    print(f"Un joueur déconnecté, nombre de joueurs est {players_connected_PLM}")
 
 
 # Écoute l'événement 'new_message' envoyé par le client
@@ -119,20 +155,20 @@ def LettreAleatoire():
         return alphabet[-1]
 
 # Fonction pour générer une liste de lettres aléatoires
-def ListeLettre(nbLettre):
-    listeFinale = []
-    voyelle = ['A', 'E', 'I', 'O', 'U', 'Y']
+# def ListeLettre(nbLettre):
+#     listeFinale = []
+#     voyelle = ['A', 'E', 'I', 'O', 'U', 'Y']
     
-    while True:
-        lettre = LettreAleatoire()
-        if lettre in voyelle:
-            listeFinale.append(lettre)
-            break
-    while len(listeFinale) < nbLettre:
-        lettre = LettreAleatoire()
-        if lettre:
-            listeFinale.append(lettre)  
-    return listeFinale
+#     while True:
+#         lettre = LettreAleatoire()
+#         if lettre in voyelle:
+#             listeFinale.append(lettre)
+#             break
+#     while len(listeFinale) < nbLettre:
+#         lettre = LettreAleatoire()
+#         if lettre:
+#             listeFinale.append(lettre)  
+#     return listeFinale
 
 
 def charger_donnees(fichier):
@@ -160,6 +196,7 @@ def recherche_dichotomique(liste, valeur):
 
 def dansDictionnaire(mot):
     index = recherche_dichotomique(dicoListe,mot[0])
+    # print(type(index))
     milieu = index
     while index < len(dicoListe) and dicoListe[index][0] == mot[0]:
         if dicoListe[index] == mot:
@@ -192,6 +229,49 @@ def genererMots(l, taille_max):
         mots_actuels = nouveaux_mots  # Met à jour la liste des mots actuels pour la prochaine taille
     return list(set(tous_les_mots))   #renvoi la liste sans doublons
 
+# def genererMotParChoix():
+@socketio.on('demandeDeVoyelle')
+def randomVoyelle(sid):
+    global TAILLE_MAX_LETTRES
+    global lettres_choisie
+    global tour_Actuel
+    global tour_De_Role
+    sid = request.sid
+    if sid != tour_De_Role[tour_Actuel] :
+        emit('pasTonTour',{'message': "ce n'est pas votre tour"},to=sid)#si ce n'est pas le tour du joueur qui demande une voyelle
+        return
+    voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']#si c'est son tour on génére une voyelle aléatoire et on l'envoie à tout le monde
+    lettres_choisie.append(random.choice(voyelles))
+    emit('receptionVoyelle',{'Voyelle' : lettres_choisie}, broadcast=True)
+    tour_Actuel = (tour_Actuel + 1 ) % len(tour_De_Role) #on change le tour pour passer au prochain joueur et que celui la ne puisse plus demander
+    if len(lettres_choisie) >=TAILLE_MAX_LETTRES :
+        emit('tailleMaxAtteinte',{'lettresFinales': lettres_choisie},broadcast=True)#si le nombre de lettres demandé et égale au nombre imposé par le serveur alors on envoie cette liste finale à tous les joueurs
+    else : 
+        prochain_joueur = tour_De_Role[tour_Actuel] #notifier le joueur qu'il peut faire une demande de lettre
+        emit('tonTour',{'message':"c'est votre tour"}, to=prochain_joueur)
+
+@socketio.on('demandeDeConsonnes')
+def randomConsonnes(sid):
+    global TAILLE_MAX_LETTRES
+    global lettres_choisie
+    global tour_Actuel
+    global tour_De_Role
+    sid = request.sid
+    if sid != tour_De_Role[tour_Actuel] :   #si ce n'est pas le tour du joueur qui demande une consonne 
+        emit('pasTonTour',{'message': "ce n'est pas votre tour"},to=sid)
+        return
+    consonnes = ['B', 'C', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'W', 'X', 'Z'] #si c'est son tour on génére une consonne aléatoire et on l'envoie à tout le monde
+    lettres_choisie.append(random.choice(consonnes))
+    emit("receptionConsonne",{"Consonne":lettres_choisie},broadcast=True)
+    tour_Actuel = (tour_Actuel + 1 ) % len(tour_De_Role)  #on change le tour pour passer au prochain joueur et que celui la ne puisse plus demander
+    if len(lettres_choisie) >=TAILLE_MAX_LETTRES :
+        emit('tailleMaxAtteinte',{'lettresFinales': lettres_choisie},broadcast=True) #si le nombre de lettres demandé et égale au nombre imposé par le serveur alors on envoie cette liste finale à tous les joueurs
+    else : 
+        prochain_joueur = tour_De_Role[tour_Actuel] #notifier le joueur qu'il peut faire une demande de lettre
+        emit('tonTour',{'message':"c'est votre tour"}, to=prochain_joueur)
+
+
+
 def plusLongMots(lettres, taille_max):
     print("Recherche des mots les plus longs jusqu'à la taille maximale spécifiée...")
     tous_les_mots = genererMots(lettres, taille_max)
@@ -211,6 +291,7 @@ def initialiseLettre(lettres):
     print(f"Lettres initialisées : {lettres}")
     print(f"Mots les plus longs trouvés : {listPlusLongMot}")
 
+<<<<<<< HEAD
 @socketio.on('motDuJoueur')
 def handle_mot(mot):
     
@@ -266,6 +347,49 @@ def trouver_plus_long():
             emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué !'}, broadcast=True)
             
             
+=======
+    @socketio.on('motDuJoueur')
+    def handle_mot(mot):
+        sid =request.sid    #demande l'identifiant de session du joueur qui actionne l'evenement
+        global players_mots
+        global ListPlayer_OPM
+        for i in range (len(mot)): #si le joueur saisi un mot en utilisant une ou plusieurs lettre qui ne sont pas dans celles proposées
+            if mot[i] not in lettres:
+                emit('motInterdit',{'message':'Le mot saisi doit contenir les lettres proposées'}, to=sid)
+                return
+        tailleMot = len(mot)
+        tailleMaxMot=len(listPlusLongMot[0])
+        if (not dansDictionnaire(mot)): #si le mot saisi contient les lettres données mais n'est pas dans le dictionnaire
+            emit('motInterdit',{'message':'mots Introuve'}, to=sid)
+            return 
+        else:
+            if sid not in  players_mots:
+                players_mots[sid]=[]  #initialise les identifiants dans le dictionnaire players_mot
+            players_mots[sid].append(mot)   #chaque identifiants est associé ses mots saisis
+            if len(players_mots) == len(ListPlayer_PLM) and all(players_mots.values()):#si tous les joueurs ont mis leurs mots
+                mots_tous_joueurs = [mot for mots in players_mots.values() for mot in mots] #crée une liste qui contient tous les mots saisis par les joueurs
+                mot_le_plus_long =  max(mots_tous_joueurs, key=len) if mots_tous_joueurs else "" #prend le mot LE plus long de la liste contenant tous les mots saisis par les joueurs
+                gagnants=[sid for sid , mots in players_mots.items() if mot_le_plus_long in mots] # initialise une liste contenants tous les gagnants qui ont saisis le mot le plus long
+                for gagnant in gagnants : #parcours les gagnants
+                    mots_du_gagnant = players_mots[gagnant] #liste contenant les mots du gagnant
+                    a_trouve_long_mot = any(mot in listPlusLongMot for mot in mots_du_gagnant) # renvoie true si le gagnant i a trouvé un mot de longueur max généré par la fonction qui renvoie la liste des mots les plus longs ( listPlusLongMot=plusLongMots(lettres,len(lettres))
+                    mot_a_la_bonne_longueur = any(
+                        tailleMot == tailleMaxMot and all(mot.count(lettre) <= lettres.count(lettre) for lettre in set(mot)) #si la taille d'au moins un des mot saisi par le joueur est égale ou supérieur à la taille des mots générés par la fonction alors renvoie true
+                            for mot in mots_du_gagnant
+                        )
+                    if a_trouve_long_mot  : #si le joueur a trouvé un des plus longs mots généré par la fonction listepluslongmot alors il gagne
+                        emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
+                    elif mot_a_la_bonne_longueur: #si le joueur saisi un long mot de meme longueur ou superieur aux mots générés par la fonction, il gagne aussi
+                        emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
+                    else:  #sinon il gagne parcequ'il a le mot le plus long parmis les joueurs 
+                        emit('messageCorrect', {'message':'bravo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
+                    if sid not  in gagnants: #affiche au perdant qu'il a perdu
+                        emit('messagePerdant', {'message':'vous avez perdue '}, to=sid)
+                    #emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué !'}, broadcast=True)  # à revoir pour la condition de fin de partie
+            else :
+                emit("enAttente",{'message':"en attente des autres joueurs..."},to=sid) 
+
+>>>>>>> acb889b4ad988cfb0635f75f2b97bc3e5abbba41
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
 
