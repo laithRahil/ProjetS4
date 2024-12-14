@@ -8,6 +8,7 @@ import random
 import os
 import copy
 import threading
+import sys
 
 # Détermine le chemin absolu du répertoire où se trouve le script
 dictionnaire_dir = os.path.dirname(os.path.abspath(__file__))
@@ -20,7 +21,21 @@ app.config['SECRET_KEY'] = 'secret!'
 socketio = SocketIO(app)
 
 # Changer à 2 ou plus si vous souhaitez tester avec plusieurs joueurs
-MAX_PLAYERS = 2
+MAX_PLAYERS = 0
+
+if len(sys.argv)!=2:
+    print('Usage: python <filename> <nb_joueurs>')
+    sys.exit(1)
+else:
+    try:
+        MAX_PLAYERS=int(sys.argv[1])
+        print(f"le nombre maximum de jouers est {MAX_PLAYERS}")
+
+    except ValueError:
+        print("le nombre de joueurs doit etre un entier")
+        exit(1)
+
+
 players_connected_PLM =0
 players_connected_OPM =0
 

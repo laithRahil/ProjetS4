@@ -21,15 +21,7 @@ app.config['SECRET_KEY'] = 'secret!'
 socketio = SocketIO(app)
 
 # Changer à 2 ou plus si vous souhaitez tester avec plusieurs joueursem
-if len(sys.argv) !=3:
-    print('Usage: python <filename> <nb_joueurs>')
-    emit('messageNbArgument', {'message':'Usage python <filename> nb joueurs'}, broadcast=True)
-else :
-    try:
-        MAX_PLAYERS = int (sys.argv[2])
-    except ValueError:
-        print("le nombre de joueur doit etre un entier")
-players_connected_PLM =0
+
 players_connected_OPM =0
 
 ListPlayer_PLM=[]
@@ -39,9 +31,22 @@ players_sid = {}
 players_mots={}
 
 lettres_choisie = []
+MAX_PLAYERS=0
 
 tour_Actuel = 0
 tour_De_Role = []
+if len(sys.argv) !=2:
+    print('Usage: python <filename> <nb_joueurs>')
+    sys.exit(1)
+    
+else :
+    try:
+        
+        MAX_PLAYERS = int (sys.argv[1])
+    except ValueError:
+            print("le nombre de joueur doit etre un entier")
+            sys.exit(1)
+players_connected_PLM =0
 
 TAILLE_MAX_LETTRES=random.randint(5,10)
 
