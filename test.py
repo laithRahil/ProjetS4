@@ -20,8 +20,11 @@ app = Flask(__name__)
 app.config['SECRET_KEY'] = 'secret!'
 socketio = SocketIO(app)
 
-# Changer à 2 ou plus si vous souhaitez tester avec plusieurs joueurs
-MAX_PLAYERS = sys.argv[2]
+# Changer à 2 ou plus si vous souhaitez tester avec plusieurs joueursem
+if len(sys.argv) !=3:
+    emit('messageNbArgument', {'message':'Usage python <filename> nb joueurs'}, broadcast=True)
+else :
+    MAX_PLAYERS = sys.argv[2]
 players_connected_PLM =0
 players_connected_OPM =0
 
