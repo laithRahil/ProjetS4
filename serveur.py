@@ -200,7 +200,7 @@ def genererMots(l, taille_max):
 def randomVoyelle():
     global lettres_choisie
     sid = request.sid
-    voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']
+    voyelles = ['A', 'E', 'I', 'O', 'U', 'Y'] 
     lettres_choisie.append(random.choice(voyelles))
     emit('receptionVoyelle',{'Voyelle' : lettres_choisie}, to = sid)
     # print(lettres_choisie)
