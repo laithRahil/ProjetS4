@@ -1,5 +1,5 @@
-from Projet.projetproggroupe35.Joueur import Joueur
-from Projet.projetproggroupe35.Tableau import Tableau
+from Joueur import Joueur
+from Tableau import Tableau
 
 
 class Partie:

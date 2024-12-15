@@ -7,9 +7,9 @@ from flask_socketio import SocketIO, emit
 import random
 import os
 import copy
-from models.Joueur import Joueur
-from models.Tableau import Tableau
-from models.Partie import Partie
+from Joueur import Joueur
+from Tableau import Tableau
+from Partie import Partie
 import threading
 from threading import Thread
 import time 

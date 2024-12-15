@@ -1,5 +1,4 @@
 import random
-from serveur import dansDictionnaire
 
 
 class Tableau:
@@ -46,6 +45,7 @@ class Tableau:
             i += 1
     
     def ValiderMot(self, mot):
+        from serveur import dansDictionnaire
         return dansDictionnaire(mot)
     
     def PiocherLettre(self):
@@ -68,6 +68,7 @@ class Tableau:
             # Convertir les lettres de la colonne en une chaîne
             mot = "".join(self.colonnes[colonne])
             # Vérifier si le mot est dans le dictionnaire
+            from serveur import dansDictionnaire
             return dansDictionnaire(mot.upper())
         else:
             raise ValueError("Colonne invalide. Doit être entre 0 et 4.")

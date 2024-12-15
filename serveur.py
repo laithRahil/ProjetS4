@@ -12,6 +12,10 @@ from threading import Thread
 import time 
 from threading import Timer
 import sys
+from Joueur import Joueur
+from Tableau import Tableau
+from Partie import Partie
+
 
 # Détermine le chemin absolu du répertoire où se trouve le script
 dictionnaire_dir = os.path.dirname(os.path.abspath(__file__))
@@ -427,7 +431,6 @@ def lancer_timer_global():
 
     # Démarrer le timer
     Timer(40, fin_du_timer).start()
-
 
 
 
