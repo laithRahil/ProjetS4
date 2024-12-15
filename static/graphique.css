@@ -28,6 +28,12 @@ body {
     margin-bottom: 20px;
     font-size: 2em;
 }
+#PageOptiMot{
+    position: fixed;
+    top : 0;
+    width: 100%;
+
+}
 #gameControls {
     flex-basis: 65%; /* La div prend 65% de la largeur */
     display: flex;
@@ -132,6 +138,81 @@ body {
     background: #4f4707;
     transform: scale(1.02);
 }
+#carteTable {
+    display: flex;
+    flex-direction: column; 
+    justify-content: center;
+    align-items: center;
+    height: 75vh;   /* taille de la table */
+}
+#ligneTable{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 1px 10px;  /*ajoute un espace entre les lignes*/
+   
+}
+#colonneCarte{
+    width : 50px;        /*largeur de la carte */
+    height: 75px;               /* Hauteur de la carte */
+    background-color: #e37504;   /* Couleur de fond de la carte */
+    border: 3px solid #0f0e0e;      /* Bordure de la carte */
+    border-radius: 15px;     /*arrondissement des bordures*/
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;             /* Taille du texte à l'intérieur des cartes */
+    font-weight: bold;   
+    
+}
+#mainJoueur{
+    display: flex;
+    flex-wrap: wrap;             /* Permet aux cartes de s'afficher sur plusieurs lignes si nécessaire */
+    justify-content: center;     /* Centrer les cartes horizontalement */
+    gap: 10px;                   /* Espacement entre les cartes */
+    margin-top: 20px;
+}
+#carteJoueur {
+    width: 80px;                 /* Largeur de chaque carte */
+    height: 120px;               /* Hauteur de chaque carte */
+    background-color: #e37504;   /* Couleur de fond de la carte */
+    border: 3px solid #050505;      /* Bordure de chaque carte */
+    border-radius: 15px;    /* Bordure de la carte */
+    display: flex;
+    justify-content: center;
+    align-items: center;            /*mettre les lettres au milieu de la carte*/
+    font-size: 15px;             /* Taille des lettres à l'intérieur des cartes */
+    font-weight: bold;           /* Mettre en gras le texte */
+}
+#pioche{
+    position : fixed;
+    left:0;
+    top:25%;
+    right: 55%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100px;
+
+}
+#cartePioche {
+    width : 80px;        /*largeur de la carte */
+    height: 120px;               /* Hauteur de la carte */
+    background-color: #e37504;   /* Couleur de fond de la carte */
+    border: 3px solid #0f0e0e;      /* Bordure de la carte */
+    border-radius: 15px;     /*arrondissement des bordures*/
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;             /* Taille du texte à l'intérieur des cartes */
+    font-weight: bold; 
+    cursor: pointer;
+    transition: background 0.3s;
+}
+#cartePioche :hover{
+    transform: scale(110%);
+}
+
 #messages {
     margin-top: 20px;
     text-align: left;
