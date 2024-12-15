@@ -27,4 +27,41 @@ class Joueur:
         print("Votre main est : ",self.main)
         return self.main
     
+    def AjoutPoints(self):
+        voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']
+        nbPoint = 0
+        nbConsonnes = 0
+        nbVoyelles = 0
+        #nbCarteAction (ajouter phase 3)
+        
+        if len(self.main) == 0:
+            return
+        else:
+            for lettres in self.main:
+                if lettres in voyelles:
+                    nbVoyelles += 1
+                else:
+                    nbConsonnes += 1
+        nbPoint = (3 * nbConsonnes) + (5 * nbVoyelles)
+        self.score += nbPoint
+
+    def PeutJouerMot(self,mot):
+        lettres_mot = list(mot)
+        pas_dans_main = 0
+        
+        for lettre in lettres_mot:
+            if lettre not in self.main:
+                pas_dans_main += 1
+        if pas_dans_main > 0:
+            return False
+        else:
+            return True
     
+    def JouerMot(self,mot):
+        if self.PeutJouerMot(mot):
+            self.RetirerLettres(list(mot))
+        else:
+            print(f"Vous ne pouver pas jouer le mot '{mot}'.")
+    
+    def PiocherLettre(self,lettre):
+        self.AjouterLettre(lettre)

@@ -1,0 +1,65 @@
+from Projet.projetproggroupe35.Joueur import Joueur
+from Projet.projetproggroupe35.Tableau import Tableau
+
+
+class Partie:
+    def __init__(self,noms_joueurs):
+        self.joueurs = self.joueurs = [Joueur(nom) for nom in noms_joueurs] # liste des joueurs
+        self.tableau = Tableau() 
+        self.tour_actuel = 0   # index du joueur actuel
+    
+    def DemarrerJeu(self):
+        self.tableau.ReinitialiserTableau()
+        # distribuer des lettres a chaque joueur
+        for joueur in self.joueurs:
+            while len(joueur.main) < 10:  # chaque joueur doit avoir 10 lettres
+                lettre = self.tableau.PiocherLettre()  # pioche une lettre du tableau
+                joueur.AjouterLettre([lettre])  # ajoute la lettre a la main du joueur
+        print("Nouvelle manche démarrée. Les joueurs ont reçu leurs lettres.")
+    
+    def JoueurActuel(self):
+        # retourne le joueur dont c'est le tour
+        return self.joueurs[self.tour_actuel]
+    
+    def PasserTour(self):
+        # mettre a jour le joueur actuel
+        self.tour_actuel = (self.tour_actuel + 1) % len(self.joueurs)
+        print(f"C'est maintenant au tour de {self.JoueurActuel().nom}.")
+    
+    def ValiderMotJeu(self, joueur, mot):
+        valide = False
+        if not isinstance(list, mot):
+            mot = list(mot)
+        for i in range(len(self.tableau.colonnes)):
+            if self.tableau.ValiderMotDansColonne(i):
+                valide = True
+                joueur.RetirerLettres(mot)
+                joueur.AjoutPoints()  # ajoute des points selon la longueur du mot
+                print(f"Mot '{mot}' validé. {joueur.nom} gagne {len(mot)} points.")
+                break
+        if not valide:
+            print(f"Mot '{mot}' invalide ou non jouable. Aucun point n'est ajouté.")
+        return valide
+
+    def FinPartie(self, gagnant):
+        # Vérifier si un joueur a atteint ou dépassé le score limite
+        score_limite = 50
+        partie_terminee = False
+        
+        for joueur in self.joueurs:
+            if joueur.score >= score_limite:
+                partie_terminee = True
+                break
+        
+        if partie_terminee:
+            # Identifier le(s) gagnant(s) avec le score minimum
+            score_min = min(joueur.score for joueur in self.joueurs)
+            gagnants = [joueur for joueur in self.joueurs if joueur.score == score_min]
+            # Mettre à jour le paramètre d'entrée/sortie `gagnant`
+            gagnant.clear()
+            gagnant.extend(gagnants)
+            return True
+        gagnant.clear()
+        return False
+
+

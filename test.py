@@ -10,6 +10,10 @@ import copy
 from models.Joueur import Joueur
 from models.Tableau import Tableau
 from models.Partie import Partie
+import threading
+from threading import Thread
+import time 
+game_timers = {} 
 
 # Détermine le chemin absolu du répertoire où se trouve le script
 dictionnaire_dir = os.path.dirname(os.path.abspath(__file__))
@@ -69,6 +73,7 @@ def handle_New_Player(data):
         print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected_PLM}")
         emit('attenteJoueur', {'message': 'En attente de joueurs...','joueursEnAttente':ListPlayer_PLM}, broadcast=True)
     if players_connected_PLM == MAX_PLAYERS:
+            start_game_with_timer('game1')
             # Rediriger tous les joueurs vers `index.html`
             emit('rediriger', {'url': '/index'}, broadcast=True)
             emit('Debutjeu', {'message': 'La partie commence, demandez les lettres que vous voulez ',"tailleLettres":TAILLE_MAX_LETTRES}, broadcast=True)
@@ -125,22 +130,14 @@ def handleMessage(msg):
     emit('message', msg, broadcast=True)  # Envoie le message à tous les clients
 
 
-probabilteLettre = list(range(101)) # 0 a 100
-random.shuffle(probabilteLettre)  
-
-
 def LettreAleatoire():
-    nombreAleatoire = random.choice(probabilteLettre)
     valeurLettre = [9, 11, 13, 16, 31, 33, 35, 37, 45, 46, 47, 52, 55, 61, 67, 69, 70, 76, 82, 88, 94, 96, 97, 98, 99, 101]
     alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
+    nombreAleatoire = random.randint(1, valeurLettre[-1])
     # Boucle pour vérifier où le nombre aléatoire se situe dans les intervalles de valeurLettre
-    for i in range(len(valeurLettre) - 1):
-        if nombreAleatoire <= valeurLettre[0]:
-            return alphabet[0]
-        if nombreAleatoire >= valeurLettre[i] and nombreAleatoire < valeurLettre[i + 1]:
+    for i in range(len(valeurLettre)):
+        if nombreAleatoire <= valeurLettre[i]:
             return alphabet[i]
-    if nombreAleatoire == valeurLettre[-1]: # si nombreAleatoire = 101 lettre Z est renvoyer car probabilteLettre vas de 0 a 100
-        return alphabet[-1]
 
 # Fonction pour générer une liste de lettres aléatoires
 # def ListeLettre(nbLettre):
@@ -172,19 +169,19 @@ dicoListe = charger_donnees(FichierDictionnaire)
 def recherche_dichotomique(liste, valeur):
     debut = 0
     fin = len(liste) - 1
+    milieu = (debut + fin) // 2
     while debut <= fin:
         milieu = (debut + fin) // 2
         if liste[milieu][0] < valeur:
             debut = milieu + 1
         elif liste[milieu][0] > valeur:
             fin = milieu - 1
-        else:
-            return milieu
+    return debut if (debut<len(liste) and liste[debut]==valeur) else -1
 
 
 def dansDictionnaire(mot):
     index = recherche_dichotomique(dicoListe,mot[0])
-    # print(type(index))
+    print("££££££",index)
     milieu = index
     while index < len(dicoListe) and dicoListe[index][0] == mot[0]:
         if dicoListe[index] == mot:
@@ -196,6 +193,7 @@ def dansDictionnaire(mot):
             return True
         index -= 1
     return False
+
 
 
 
@@ -297,28 +295,66 @@ def initialiseLettre(lettres):
             if sid not in  players_mots:
                 players_mots[sid]=[]  #initialise les identifiants dans le dictionnaire players_mot
             players_mots[sid].append(mot)   #chaque identifiants est associé ses mots saisis
-            if len(players_mots) == len(ListPlayer_PLM) and all(players_mots.values()):#si tous les joueurs ont mis leurs mots
-                mots_tous_joueurs = [mot for mots in players_mots.values() for mot in mots] #crée une liste qui contient tous les mots saisis par les joueurs
-                mot_le_plus_long =  max(mots_tous_joueurs, key=len) if mots_tous_joueurs else "" #prend le mot LE plus long de la liste contenant tous les mots saisis par les joueurs
-                gagnants=[sid for sid , mots in players_mots.items() if mot_le_plus_long in mots] # initialise une liste contenants tous les gagnants qui ont saisis le mot le plus long
-                for gagnant in gagnants : #parcours les gagnants
-                    mots_du_gagnant = players_mots[gagnant] #liste contenant les mots du gagnant
-                    a_trouve_long_mot = any(mot in listPlusLongMot for mot in mots_du_gagnant) # renvoie true si le gagnant i a trouvé un mot de longueur max généré par la fonction qui renvoie la liste des mots les plus longs ( listPlusLongMot=plusLongMots(lettres,len(lettres))
-                    mot_a_la_bonne_longueur = any(
-                        tailleMot == tailleMaxMot and all(mot.count(lettre) <= lettres.count(lettre) for lettre in set(mot)) #si la taille d'au moins un des mot saisi par le joueur est égale ou supérieur à la taille des mots générés par la fonction alors renvoie true
-                            for mot in mots_du_gagnant
-                        )
-                    if a_trouve_long_mot  : #si le joueur a trouvé un des plus longs mots généré par la fonction listepluslongmot alors il gagne
-                        emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
-                    elif mot_a_la_bonne_longueur: #si le joueur saisi un long mot de meme longueur ou superieur aux mots générés par la fonction, il gagne aussi
-                        emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
-                    else:  #sinon il gagne parcequ'il a le mot le plus long parmis les joueurs 
-                        emit('messageCorrect', {'message':'bravo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
-                    if sid not  in gagnants: #affiche au perdant qu'il a perdu
-                        emit('messagePerdant', {'message':'vous avez perdue '}, to=sid)
-                    #emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué !'}, broadcast=True)  # à revoir pour la condition de fin de partie
-            else :
-                emit("enAttente",{'message':"en attente des autres joueurs..."},to=sid) 
+
+
+
+def fin_de_jeu():
+        print("debut")
+        global FDJ_tailleMot 
+        global FDJ_tailleMaxMot 
+        global FDJ_lettres
+        global FDJ_sid 
+        global players_sid
+        
+        
+        # if len(players_mots) == len(ListPlayer_PLM) and all(players_mots.values()):#si tous les joueurs ont mis leurs mots
+        mots_tous_joueurs = [mot for mots in players_mots.values() for mot in mots] #crée une liste qui contient tous les mots saisis par les joueurs
+        mot_le_plus_long =  max(mots_tous_joueurs, key=len) if mots_tous_joueurs else "" #prend le mot LE plus long de la liste contenant tous les mots saisis par les joueurs
+        gagnants=[sid for sid , mots in players_mots.items() if mot_le_plus_long in mots] # initialise une liste contenants tous les gagnants qui ont saisis le mot le plus long
+        for gagnant in gagnants : #parcours les gagnants
+            print("gagnant")
+            print(gagnant)
+            mots_du_gagnant = players_mots[gagnant] #liste contenant les mots du gagnant
+            a_trouve_long_mot = any(mot in listPlusLongMot for mot in mots_du_gagnant) # renvoie true si le gagnant i a trouvé un mot de longueur max généré par la fonction qui renvoie la liste des mots les plus longs ( listPlusLongMot=plusLongMots(lettres,len(lettres))
+            mot_a_la_bonne_longueur = any(
+                FDJ_tailleMot  == FDJ_tailleMaxMot  and all(mot.count(lettre) <= FDJ_lettres.count(lettre) for lettre in set(mot)) #si la taille d'au moins un des mot saisi par le joueur est égale ou supérieur à la taille des mots générés par la fonction alors renvoie true
+                    for mot in mots_du_gagnant
+                )
+            if a_trouve_long_mot  : #si le joueur a trouvé un des plus longs mots généré par la fonction listepluslongmot alors il gagne
+                print("a_trouve_long_mot")
+                socketio.emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
+            elif mot_a_la_bonne_longueur: #si le joueur saisi un long mot de meme longueur ou superieur aux mots générés par la fonction, il gagne aussi
+                print("mot_a_la_bonne_longueur")
+                socketio.emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
+            else:  #sinon il gagne parcequ'il a le mot le plus long parmis les joueurs
+                print("else") 
+                socketio.emit('messageCorrect', {'message':'bravo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
+            if FDJ_sid not  in gagnants: #affiche au perdant qu'il a perdu
+                print("FDJ_sid not  in gagnants")
+                socketio.emit('messagePerdant', {'message':'vous avez perdue '}, to=FDJ_sid)
+            for sid in players_sid.keys() : 
+                    if sid not in players_mots.keys():
+                        socketio.emit('messagePerdant', {'message':'vous avez perdue '}, to=sid)
+            #emit('finJeu', {'message': 'La partie est terminée. Merci d\'avoir joué !'}, broadcast=True)  # à revoir pour la condition de fin de partie
+        print("fin boucle")
+        # else :
+        #     emit("enAttente",{'message':"en attente des autres joueurs..."},to=FDJ_sid) 
+
+
+def start_game_with_timer(game_id):
+    # Démarrer la partie et lancer le timer
+    def timer():
+        time.sleep(40)  # Timer de 40 secondes
+        fin_de_jeu()
+
+    game_timers[game_id] = threading.Thread(target=timer)
+    game_timers[game_id].start()
+
+    emit('redirigerOpti', {'url': '/index'}, broadcast=True)
+    print(f"Partie {game_id} démarrée avec un timer de 40 secondes.")
+    
+
+
 
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
