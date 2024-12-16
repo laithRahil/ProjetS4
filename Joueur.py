@@ -46,16 +46,16 @@ class Joueur:
         self.score += nbPoint
 
     def PeutJouerMot(self,mot):
-        lettres_mot = list(mot)
-        pas_dans_main = 0
+        from serveur import dansDictionnaire
+        return dansDictionnaire(mot)
         
-        for lettre in lettres_mot:
-            if lettre not in self.main:
-                pas_dans_main += 1
-        if pas_dans_main > 0:
-            return False
-        else:
-            return True
+        # for lettre in lettres_mot:
+        #     if lettre not in self.main:
+        #         pas_dans_main += 1
+        # if pas_dans_main > 0:
+        #     return False
+        # else:
+        #     return True
     
     def JouerMot(self,mot):
         if self.PeutJouerMot(mot):
