@@ -1,4 +1,4 @@
-body {
+    body {
     margin: 0;
     padding: 0;
     font-family: Arial, sans-serif;
@@ -172,7 +172,7 @@ body {
     gap: 10px;                   /* Espacement entre les cartes */
     margin-top: 20px;
 }
-#carteJoueur {
+div[id^="carteJoueur"] {
     width: 80px;                 /* Largeur de chaque carte */
     height: 120px;               /* Hauteur de chaque carte */
     background-color: #e37504;   /* Couleur de fond de la carte */

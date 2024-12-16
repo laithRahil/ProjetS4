@@ -43,23 +43,14 @@
     <div id="PageOptiMot" style="display:none;"
         <h1>BIENVENU DANS LE JEU OPTI'MOT</h1>
             <div id='carteTable'>
-             <div id='ligneTable'>   <div id='colonneCarte' >A </div> </div>
-             <div id='ligneTable'>   <div id='colonneCarte' >B </div></div>
-             <div id='ligneTable'>   <div id='colonneCarte' >C </div></div>
-             <div id='ligneTable'>   <div id='colonneCarte' >D </div></div>
-             <div id='ligneTable'>   <div id='colonneCarte' >E </div></div>
+             <div id='ligneTable'>   <div id='colonneCarte1' > </div> </div>
+             <div id='ligneTable'>   <div id='colonneCarte2' > </div></div>
+             <div id='ligneTable'>   <div id='colonneCarte3' > </div></div>
+             <div id='ligneTable'>   <div id='colonneCarte4' > </div></div>
+             <div id='ligneTable'>   <div id='colonneCarte5' > </div></div>
             </div>   
             <div id='mainJoueur'>
-                <div id='carteJoueur'>A</div>
-                <div id='carteJoueur'>B</div>
-                <div id='carteJoueur'>C</div>
-                <div id='carteJoueur'>D</div>
-                <div id='carteJoueur'>E</div>
-                <div id='carteJoueur'>F</div>
-                <div id='carteJoueur'>G</div>
-                <div id='carteJoueur'>H</div>
-                <div id='carteJoueur'>I</div>
-                <div id='carteJoueur'>J</div>
+                
             </div>
             <div id='pioche'>
                 <div id='cartePioche'>PIOCHE</div>
@@ -170,6 +161,8 @@
         document.getElementById("CommencerLaPartieSansMaxJoueurs_OPM").addEventListener("click",commencerPartie_OPM);
         function commencerPartie_OPM(){
             socket.emit('demandeAuServeurDeLancerLaPartie_OPM','PARTIIIIIIE OUUUUUVRE TOI !!'); // envoie au serveur qu'un joueur veut commencer la partie optimot
+            socket.emit('demandeTable');
+            socket.emit('demandeCartesJ');
             socket.on('redirigerEnAvanceOpti',()=>{
                 document.getElementById("pageAccueuil").style.display="none"; //cache la page d'accueil
                 document.getElementById("PageOptiMot").style.display = "block";//Affiche la page de jeu opti mot
@@ -234,13 +227,24 @@
             //document.getElementById("pageJeu").style.display="none"; 
             //document.getElementById("pageAccueuil").style.display = "block";
         //});
-        socket.emit('demandeTable');
+        
         socket.on('Initlettre',(data)=>{
             const lettrecolonne = data.premier5Lettre;
             console.log('lettrecolonne');
             console.log(lettrecolonne);
-        })
-        socket.emit('demandeCartesJ');
+        });
+        socket.on('MainJoueur',(data)=>{
+            const lettreJoueur = data .Main;
+            console.log(lettreJoueur);
+            const mainjoueur = document.getElementById('mainJoueur');
+            for (let i=0; i < lettreJoueur.length;i++){
+                const carteJoueur = document.createElement(`div`);
+                carteJoueur.setAttribute('id',`carteJoueur${i}`);
+                carteJoueur.textContent=lettreJoueur[i];
+                mainjoueur.appendChild(carteJoueur);
+            }
+        }); 
+        
     </script>
 
 </body>

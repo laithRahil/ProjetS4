@@ -100,7 +100,7 @@ def handle_Start_Game(sid):
     if (len(ListPlayer_PLM) >=1 ):
         emit('redirigerEnAvancePLM', {'url': '/index'}, broadcast=True)
         emit('Debutjeu', {'message': 'La partie commence, demandez les lettres que vous voulez ',"tailleLettres":TAILLE_MAX_LETTRES}, broadcast=True)
-
+jeu =None
 @socketio.on('NouveauJoueurOpti')
 def handle_New_Player(data):
     global ListPlayer_OPM
@@ -114,13 +114,26 @@ def handle_New_Player(data):
         return
 
     if players_connected_OPM < MAX_PLAYERS:
-        ListPlayer_OPM[sid]=(nom_joueur)
+        ListPlayer_OPM[sid]=nom_joueur
         players_connected_OPM += 1
         players_sid[sid] = nom_joueur
         print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected_OPM}")
         emit('attenteJoueur', {'message': 'En attente de joueurs...'}, broadcast=True)
     if players_connected_OPM== MAX_PLAYERS:
             emit('redirigerOpti', {'url': '/index'}, broadcast=True)
+            global jeu
+            jeu = Partie(ListPlayer_OPM)
+            plateau=jeu.tableau
+            jeu.DemarrerJeu()
+            lettre=plateau.initColonne()
+    
+            plateau.AfficherTableau()
+            emit('Initlettre',{'premier5Lettre' : lettre}, broadcast=True)
+
+            joueurs=jeu.joueurs
+            for joueur in joueurs:
+             print(joueur.main)
+             emit('MainJoueur',{'Main':joueur.main },to=joueur.sid)
 
 @socketio.on('demandeAuServeurDeLancerLaPartie_OPM')    #fonction pour commencer la partie sans attendre que tous les joueurs rejoignent
 def handle_Start_Game(sid):
@@ -443,36 +456,10 @@ def lancer_timer_global():
 #???????????????????????????????????????????????????????????/
 
 
-<<<<<<< HEAD
-@socketio.on('demandetable')
-def handleFirstLettre():
-    jeu = Partie(ListPlayer_OPM)
-    plateau=jeu.tableau
-    lettre=plateau.initColonne()
-    plateau.AfficherTableau()
-    if lettre :
-        emit('Initlettre',{'premier5Lettre' : lettre}, broadcast=True)
-=======
-@socketio.on('demandeTable')
-def handel_premier_lettres():
-    jeu = Partie(ListPlayer_OPM)
-    plateau=jeu.tableau
-    lettre=plateau.initColonne()
-    jeu.DemarrerJeu()
-    plateau.AfficherTableau()
-    emit('Initlettre',{'premier5Lettre' : lettre}, broadcast=True)
 
 
-@socketio.on('DemanderMain')
-def envoyer_mains():
-    global jeu
-    joueurs=jeu.joueurs
-    for joueur in joueurs:
-        print(joueur.main)
-        emit('MainJoueur',{'Main':joueur.main },to=joueur.sid)
 
 
->>>>>>> 7afa24108ac36ab8f0fa9e89c3d75387d1f566c6
 
 
 

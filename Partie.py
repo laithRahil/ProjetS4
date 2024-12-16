@@ -18,7 +18,7 @@ class Partie:
     def DemarrerJeu(self):
         self.tableau.ReinitialiserTableau()
         # distribuer des lettres a chaque joueur
-        for joueur in self.joueurs.values():
+        for joueur in self.joueurs:
             while len(joueur.main) < 10:  # chaque joueur doit avoir 10 lettres
                 lettre = self.tableau.PiocherLettre()  # pioche une lettre du tableau
                 joueur.AjouterLettre([lettre])  # ajoute la lettre a la main du joueur
