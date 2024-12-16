@@ -234,7 +234,14 @@
             //document.getElementById("pageJeu").style.display="none"; 
             //document.getElementById("pageAccueuil").style.display = "block";
         //});
+        socket.emit('demandeTable');
+        socket.on('Initlettre',(data)=>{
+            const lettrecolonne = data.premier5Lettre;
+            console.log('lettrecolonne');
+            console.log(lettrecolonne);
+        })
     </script>
+
 </body>
 </html>
 
