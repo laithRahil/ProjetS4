@@ -335,6 +335,7 @@ def initialiseLettre(lettres):
         global ListPlayer_PLM
         global timer_en_cours
         global FDJ_sid 
+        print("le que tu cherches : ", mot)
         if (not timer_en_cours):
             emit('pasDeSoummision', {'message': 'la periode de soumission est termine '}, broadcast=True)
             return 
