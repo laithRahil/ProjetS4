@@ -207,12 +207,9 @@ body {
     font-size: 24px;             /* Taille du texte à l'intérieur des cartes */
     font-weight: bold; 
     cursor: pointer;
-    transition: background 0.3s;
-}
-#cartePioche :hover{
-    transform: scale(110%);
 }
 
+/*ajouter la fonction d'écoute d'evenement avec document.queryselector('id')*/
 #messages {
     margin-top: 20px;
     text-align: left;
