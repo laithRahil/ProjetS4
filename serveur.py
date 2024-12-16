@@ -335,6 +335,7 @@ def initialiseLettre(lettres):
         global ListPlayer_PLM
         global timer_en_cours
         global FDJ_sid 
+        print("le que tu cherches : ", mot)
         if (not timer_en_cours):
             emit('pasDeSoummision', {'message': 'la periode de soumission est termine '}, broadcast=True)
             return 
@@ -452,12 +453,13 @@ def handel_premier_lettres():
     emit('Initlettre',{'premier5Lettre' : lettre}, broadcast=True)
 
 
-    @socketio.on('DemanderMain')
-    def envoyer_mains():
-        joueurs=jeu.joueurs
-        for joueur in joueurs:
-            print(joueur.main)
-            emit('MainJoueur',{'Main':joueur.main },to=joueur.sid)
+@socketio.on('DemanderMain')
+def envoyer_mains():
+    global jeu
+    joueurs=jeu.joueurs
+    for joueur in joueurs:
+        print(joueur.main)
+        emit('MainJoueur',{'Main':joueur.main },to=joueur.sid)
 
 
 

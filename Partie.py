@@ -4,16 +4,21 @@ from Tableau import Tableau
 
 
 class Partie:
-
     def __init__(self,ListPlayer_OPM):
         self.joueurs = [Joueur(nom,sid) for sid , nom  in ListPlayer_OPM.items()] # liste des joueurs
         self.tableau = Tableau() 
         self.tour_actuel = 0   # index du joueur actuel
     
+    
+    def AjouterJoueur(self, nom, sid):
+        joueur = Joueur(nom,sid)
+        self.joueurs[sid] = joueur
+        return joueur
+    
     def DemarrerJeu(self):
         self.tableau.ReinitialiserTableau()
         # distribuer des lettres a chaque joueur
-        for joueur in self.joueurs:
+        for joueur in self.joueurs.values():
             while len(joueur.main) < 10:  # chaque joueur doit avoir 10 lettres
                 lettre = self.tableau.PiocherLettre()  # pioche une lettre du tableau
                 joueur.AjouterLettre([lettre])  # ajoute la lettre a la main du joueur
@@ -28,20 +33,32 @@ class Partie:
         self.tour_actuel = (self.tour_actuel + 1) % len(self.joueurs)
         print(f"C'est maintenant au tour de {self.JoueurActuel().nom}.")
     
-    def ValiderMotJeu(self, joueur, mot):
-        valide = False
-        if not isinstance(list, mot):
-            mot = list(mot)
-        for i in range(len(self.tableau.colonnes)):
-            if self.tableau.ValiderMotDansColonne(i):
-                valide = True
-                joueur.RetirerLettres(mot)
-                joueur.AjoutPoints()  # ajoute des points selon la longueur du mot
-                print(f"Mot '{mot}' validé. {joueur.nom} gagne {len(mot)} points.")
+    # def ValiderJeu(self, joueur, mot):
+    #     valide = False
+    #     if not isinstance(list, mot):
+    #         mot = list(mot)
+    #     for i in range(len(self.tableau.colonnes)):
+    #         if self.tableau.ValiderMotDansColonne(i):
+    #             valide = True
+    #             joueur.RetirerLettres(mot)
+    #             joueur.AjoutPoints()  # ajoute des points selon la longueur du mot
+    #             print(f"Mot '{mot}' validé. {joueur.nom} gagne {len(mot)} points.")
+    #             break
+    #     if not valide:
+    #         print(f"Mot '{mot}' invalide ou non jouable. Aucun point n'est ajouté.")
+    #     return valide
+    
+    def ValiderManche(self):
+        fin_de_manche = False
+        
+        for i in range (len(self.joueurs)):
+            if len(self.joueurs[i].main) <= 0:
+                fin_de_manche = True
                 break
-        if not valide:
-            print(f"Mot '{mot}' invalide ou non jouable. Aucun point n'est ajouté.")
-        return valide
+        for i in range(len(self.joueurs)):
+            self.joueurs[i].AjoutPoints()
+        
+        return fin_de_manche
 
     def FinPartie(self, gagnant):
         # Vérifier si un joueur a atteint ou dépassé le score limite
@@ -63,5 +80,6 @@ class Partie:
             return True
         gagnant.clear()
         return False
+    
 
 
