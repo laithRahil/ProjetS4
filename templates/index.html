@@ -234,6 +234,7 @@
             const lettrecolonne = data.premier5Lettre;
             console.log('lettrecolonne');
             console.log(lettrecolonne);
+<<<<<<< HEAD
         })
         socket.emit('demandeCartesJ');
 
@@ -244,6 +245,21 @@
         })
 
 
+=======
+        });
+        socket.on('MainJoueur',(data)=>{
+            const lettreJoueur = data .Main;
+            console.log(lettreJoueur);
+            const mainjoueur = document.getElementById('mainJoueur');
+            for (let i=0; i < lettreJoueur.length;i++){
+                const carteJoueur = document.createElement(`div`);
+                carteJoueur.setAttribute('id',`carteJoueur${i}`);
+                carteJoueur.textContent=lettreJoueur[i];
+                mainjoueur.appendChild(carteJoueur);
+            }
+        }); 
+        
+>>>>>>> ce73aa8c567589247a16292e63e5bd32237b1239
     </script>
 
 </body>
