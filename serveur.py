@@ -457,6 +457,50 @@ def lancer_timer_global():
 
 
 
+@socketio.on('MotDeJoueurDansLigne')
+def handel_mot_colone(data):
+    sid =request.sid
+    joueur=jeu.JoueurActuel()
+    if (joueur.sid != sid):
+        emit('message', {'message': "Ce n'est pas votre tour !"}, to=sid)
+        return
+
+
+    
+
+    global jeu
+    plateau=jeu.tableau
+    gangant=[]
+    Joueurs=jeu.joueurs
+    jeu.tableau.colonnes[data.MAJIndex]=data.MAJLigne
+
+    MotValideDansColonne=plateau.ValiderMotDansColonne(data.indexColone)
+    if (MotValideDansColonne):
+        emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
+        Joueur_Actuelle=jeu.JoueurActuel()
+        Joueur_Actuelle.RetirerLettres(list(data.lettreAjouter.values()))
+        jeu.PasserTour()
+        Manche_terminer=jeu.ValiderManche()
+        if (Manche_terminer):
+            if (jeu.FinPartie(gangant)):
+                for g in  gangant:
+                    emit('FinDeOptiMot',{'message' : 'bravoo vous avez gagner'} , to=g.sid)
+            else:
+                emit('PartieNonTerminer', {'message':'fin de manche sans Gangnat'}, broadcast=True)
+    else:
+        lettre=plateau.PiocherLettre()
+        jeu.JoueurActuel().main.append(lettre)
+
+        jeu.PasserTour()
+        emit('MotInvalide', {'message' : 'Mots introuver'} , to=sid) 
+#data recois 3 choses 1 le index de tableau toucher et un dictionnaire qiui contient le letrte ajouter avec leur index dams la lign et le list de tout les lettres
+        
+
+
+@socketio('Pioche')
+def piocher(): #buttom
+    lettre=jeu.tableau.PiocherLettre()
+    jeu.JoueurActuel().main.append(lettre)
 
 
 
