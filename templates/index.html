@@ -241,6 +241,14 @@
             console.log(lettrecolonne);
         })
         socket.emit('demandeCartesJ');
+
+        socket.on('DemanderMain' , (data)=>{
+            const lettreJoueur=data.Main;
+            console.log(lettreJoueur);
+
+        })
+
+
     </script>
 
 </body>
