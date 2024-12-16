@@ -2,6 +2,7 @@ from Joueur import Joueur
 from Tableau import Tableau
 
 
+
 class Partie:
 
     def __init__(self,ListPlayer_OPM):
