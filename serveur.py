@@ -145,22 +145,15 @@ def handleMessage(msg):
     emit('message', msg, broadcast=True)  # Envoie le message à tous les clients
 
 
-probabilteLettre = list(range(101)) # 0 a 100
-random.shuffle(probabilteLettre)  
 
-# ##################################### test.py ########################
 def LettreAleatoire():
-    nombreAleatoire = random.choice(probabilteLettre)
     valeurLettre = [9, 11, 13, 16, 31, 33, 35, 37, 45, 46, 47, 52, 55, 61, 67, 69, 70, 76, 82, 88, 94, 96, 97, 98, 99, 101]
     alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
-    # Boucle pour vérifier où le nombre aléatoire se situe dans les intervalles de valeurLettre
-    for i in range(len(valeurLettre) - 1):
-        if nombreAleatoire <= valeurLettre[0]:
-            return alphabet[0]
-        if nombreAleatoire >= valeurLettre[i] and nombreAleatoire < valeurLettre[i + 1]:
+
+    nombreAleatoire = random.randint(1, valeurLettre[-1])
+    for i in range(len(valeurLettre)):
+        if nombreAleatoire <= valeurLettre[i]:
             return alphabet[i]
-    if nombreAleatoire == valeurLettre[-1]: # si nombreAleatoire = 101 lettre Z est renvoyer car probabilteLettre vas de 0 a 100
-        return alphabet[-1]
 
 # Fonction pour générer une liste de lettres aléatoires
 # def ListeLettre(nbLettre):
