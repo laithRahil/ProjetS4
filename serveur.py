@@ -429,7 +429,7 @@ def lancer_timer_global():
         fin_de_jeu()
 
     # Démarrer le timer
-    Timer(40, fin_du_timer).start()
+    Timer(10, fin_du_timer).start()
 
 
 
