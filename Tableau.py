@@ -11,6 +11,11 @@ class Tableau:
             self.colonnes[colonne].append(lettre)
         else:
             raise ValueError("Colonne invalide. Doit être entre 0 et 4.")
+    def initColonne(self):
+        for i in  range (5):
+            lettre=self.pioche.pop()
+            self.colonnes[i].append(lettre)
+        return self.colonnes
     
     def GenererPioche(self):
         valeurLettre = [5, 6, 8, 10, 19, 21, 22, 23, 28, 29, 30, 33, 36, 39, 42, 44, 45, 48, 52, 55, 58, 60, 61, 62, 63, 64]
