@@ -443,6 +443,16 @@ def lancer_timer_global():
 #???????????????????????????????????????????????????????????/
 
 
+<<<<<<< HEAD
+@socketio.on('demandetable')
+def handleFirstLettre():
+    jeu = Partie(ListPlayer_OPM)
+    plateau=jeu.tableau
+    lettre=plateau.initColonne()
+    plateau.AfficherTableau()
+    if lettre :
+        emit('Initlettre',{'premier5Lettre' : lettre}, broadcast=True)
+=======
 @socketio.on('demandeTable')
 def handel_premier_lettres():
     jeu = Partie(ListPlayer_OPM)
@@ -462,6 +472,7 @@ def envoyer_mains():
         emit('MainJoueur',{'Main':joueur.main },to=joueur.sid)
 
 
+>>>>>>> 7afa24108ac36ab8f0fa9e89c3d75387d1f566c6
 
 
 
