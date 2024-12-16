@@ -2,9 +2,10 @@ from Joueur import Joueur
 from Tableau import Tableau
 
 
+
 class Partie:
     def __init__(self,noms_joueurs):
-        self.joueurs = self.joueurs = [Joueur(nom) for nom in noms_joueurs] # liste des joueurs
+        self.joueurs = [Joueur(nom) for nom in noms_joueurs] # liste des joueurs
         self.tableau = Tableau() 
         self.tour_actuel = 0   # index du joueur actuel
     
