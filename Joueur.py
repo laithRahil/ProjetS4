@@ -1,8 +1,9 @@
 class Joueur:
-    def __init__(self, nom):
+    def __init__(self, nom, sid):
         self.nom = nom
         self.main = [] 
         self.score = 0
+        self.sid = sid
     
     def AjouterLettre(self, liste_lettres):
         if isinstance(liste_lettres, str):  # Si c'est une chaîne, la convertir en liste
