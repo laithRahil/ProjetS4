@@ -7,6 +7,9 @@ from flask_socketio import SocketIO, emit
 import random
 import os
 import copy
+from Joueur import Joueur
+from Tableau import Tableau
+from Partie import Partie
 import threading
 from threading import Thread
 import time 
@@ -127,22 +130,14 @@ def handleMessage(msg):
     emit('message', msg, broadcast=True)  # Envoie le message à tous les clients
 
 
-probabilteLettre = list(range(101)) # 0 a 100
-random.shuffle(probabilteLettre)  
-
-
 def LettreAleatoire():
-    nombreAleatoire = random.choice(probabilteLettre)
     valeurLettre = [9, 11, 13, 16, 31, 33, 35, 37, 45, 46, 47, 52, 55, 61, 67, 69, 70, 76, 82, 88, 94, 96, 97, 98, 99, 101]
     alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
+    nombreAleatoire = random.randint(1, valeurLettre[-1])
     # Boucle pour vérifier où le nombre aléatoire se situe dans les intervalles de valeurLettre
-    for i in range(len(valeurLettre) - 1):
-        if nombreAleatoire <= valeurLettre[0]:
-            return alphabet[0]
-        if nombreAleatoire >= valeurLettre[i] and nombreAleatoire < valeurLettre[i + 1]:
+    for i in range(len(valeurLettre)):
+        if nombreAleatoire <= valeurLettre[i]:
             return alphabet[i]
-    if nombreAleatoire == valeurLettre[-1]: # si nombreAleatoire = 101 lettre Z est renvoyer car probabilteLettre vas de 0 a 100
-        return alphabet[-1]
 
 # Fonction pour générer une liste de lettres aléatoires
 # def ListeLettre(nbLettre):
@@ -274,20 +269,9 @@ def plusLongMots(lettres, taille_max):
     return listeMotsPlusLong
 
 
-FDJ_tailleMot = 0
-FDJ_tailleMaxMot = 0
-FDJ_lettres = []
-FDJ_sid = None
-
 @socketio.on('ListeDeLettre')
 def initialiseLettre(lettres):
     global listPlusLongMot
-    global FDJ_tailleMot 
-    global FDJ_tailleMaxMot 
-    global FDJ_lettres
-    global FDJ_sid 
-    
-    FDJ_lettres = lettres
     listPlusLongMot=plusLongMots(lettres,len(lettres))
     # socketio.emit('ListeDeLettre',listPlusLongMot)
     print(f"Lettres initialisées : {lettres}")
@@ -296,7 +280,6 @@ def initialiseLettre(lettres):
     @socketio.on('motDuJoueur')
     def handle_mot(mot):
         sid =request.sid    #demande l'identifiant de session du joueur qui actionne l'evenement
-        FDJ_sid = sid
         global players_mots
         global ListPlayer_OPM
         for i in range (len(mot)): #si le joueur saisi un mot en utilisant une ou plusieurs lettre qui ne sont pas dans celles proposées
@@ -304,9 +287,7 @@ def initialiseLettre(lettres):
                 emit('motInterdit',{'message':'Le mot saisi doit contenir les lettres proposées'}, to=sid)
                 return
         tailleMot = len(mot)
-        FDJ_tailleMot = tailleMot
         tailleMaxMot=len(listPlusLongMot[0])
-        FDJ_tailleMaxMot = tailleMot
         if (not dansDictionnaire(mot)): #si le mot saisi contient les lettres données mais n'est pas dans le dictionnaire
             emit('motInterdit',{'message':'mots Introuve'}, to=sid)
             return 
