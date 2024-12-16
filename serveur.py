@@ -411,8 +411,8 @@ def fin_de_jeu():
                 socketio.emit('messageCorrect', {'message':'bravo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
         for cle in  players_mots.keys(): #parcours les clef pour prendre meme les joueurs ayant saisi aucun mot
                 if cle not  in gagnants  : #affiche aux perdantx qu'il a perdu
-                 socketio.emit('messagePerdant', {'message':'vous avez perdue '}, to=cle)
-              
+                    socketio.emit('messagePerdant', {'message':'vous avez perdue '}, to=cle)
+
 
 def lancer_timer_global():
     global timer_en_cours, players_mots
