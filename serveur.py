@@ -250,24 +250,24 @@ def randomVoyelle(sid):
     global MAX_PLAYERS
     sid = request.sid
     if MAX_PLAYERS > 1 :
-     if sid != tour_De_Role[tour_Actuel] :
-        emit('pasTonTour',{'message': "ce n'est pas votre tour"},to=sid)#si ce n'est pas le tour du joueur qui demande une voyelle
-        return
-     voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']#si c'est son tour on génére une voyelle aléatoire et on l'envoie à tout le monde
-     lettres_choisie.append(random.choice(voyelles))
-     emit('receptionVoyelle',{'Voyelle' : lettres_choisie}, broadcast=True)
-     tour_Actuel = (tour_Actuel + 1 ) % len(tour_De_Role) #on change le tour pour passer au prochain joueur et que celui la ne puisse plus demander
-     if len(lettres_choisie) >=TAILLE_MAX_LETTRES :
-        emit('tailleMaxAtteinte',{'lettresFinales': lettres_choisie},broadcast=True)#si le nombre de lettres demandé et égale au nombre imposé par le serveur alors on envoie cette liste finale à tous les joueurs
-     else : 
-        prochain_joueur = tour_De_Role[tour_Actuel] #notifier le joueur qu'il peut faire une demande de lettre
-        emit('tonTour',{'message':"c'est votre tour"}, to=prochain_joueur)
+        if sid != tour_De_Role[tour_Actuel] :
+            emit('pasTonTour',{'message': "ce n'est pas votre tour"},to=sid)#si ce n'est pas le tour du joueur qui demande une voyelle
+            return
+        voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']#si c'est son tour on génére une voyelle aléatoire et on l'envoie à tout le monde
+        lettres_choisie.append(random.choice(voyelles))
+        emit('receptionVoyelle',{'Voyelle' : lettres_choisie}, broadcast=True)
+        tour_Actuel = (tour_Actuel + 1 ) % len(tour_De_Role) #on change le tour pour passer au prochain joueur et que celui la ne puisse plus demander
+        if len(lettres_choisie) >=TAILLE_MAX_LETTRES :
+            emit('tailleMaxAtteinte',{'lettresFinales': lettres_choisie},broadcast=True)#si le nombre de lettres demandé et égale au nombre imposé par le serveur alors on envoie cette liste finale à tous les joueurs
+        else : 
+            prochain_joueur = tour_De_Role[tour_Actuel] #notifier le joueur qu'il peut faire une demande de lettre
+            emit('tonTour',{'message':"c'est votre tour"}, to=prochain_joueur)
     else :
         voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']#si c'est son tour on génére une voyelle aléatoire et on l'envoie à tout le monde
         lettres_choisie.append(random.choice(voyelles))
         emit('receptionVoyelle',{'Voyelle' : lettres_choisie}, broadcast=True)
         if len(lettres_choisie) >=TAILLE_MAX_LETTRES :
-         emit('tailleMaxAtteinte',{'lettresFinales': lettres_choisie},broadcast=True)
+            emit('tailleMaxAtteinte',{'lettresFinales': lettres_choisie},broadcast=True)
         
 
 @socketio.on('demandeDeConsonnes')
@@ -279,25 +279,25 @@ def randomConsonnes(sid):
     global MAX_PLAYERS
     sid = request.sid
     if MAX_PLAYERS > 1 :
-     if sid != tour_De_Role[tour_Actuel] :   #si ce n'est pas le tour du joueur qui demande une consonne 
-        emit('pasTonTour',{'message': "ce n'est pas votre tour"},to=sid)
-        return
-     consonnes = ['B', 'C', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'W', 'X', 'Z'] #si c'est son tour on génére une consonne aléatoire et on l'envoie à tout le monde
-     lettres_choisie.append(random.choice(consonnes))
-     emit("receptionConsonne",{"Consonne":lettres_choisie},broadcast=True)
-     tour_Actuel = (tour_Actuel + 1 ) % len(tour_De_Role)  #on change le tour pour passer au prochain joueur et que celui la ne puisse plus demander
-     if len(lettres_choisie) >=TAILLE_MAX_LETTRES :
-        emit('tailleMaxAtteinte',{'lettresFinales': lettres_choisie},broadcast=True)
-        #si le nombre de lettres demandé et égale au nombre imposé par le serveur alors on envoie cette liste finale à tous les joueurs
-     else : 
-        prochain_joueur = tour_De_Role[tour_Actuel] #notifier le joueur qu'il peut faire une demande de lettre
-        emit('tonTour',{'message':"c'est votre tour"}, to=prochain_joueur)
+        if sid != tour_De_Role[tour_Actuel] :   #si ce n'est pas le tour du joueur qui demande une consonne 
+            emit('pasTonTour',{'message': "ce n'est pas votre tour"},to=sid)
+            return
+        consonnes = ['B', 'C', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'W', 'X', 'Z'] #si c'est son tour on génére une consonne aléatoire et on l'envoie à tout le monde
+        lettres_choisie.append(random.choice(consonnes))
+        emit("receptionConsonne",{"Consonne":lettres_choisie},broadcast=True)
+        tour_Actuel = (tour_Actuel + 1 ) % len(tour_De_Role)  #on change le tour pour passer au prochain joueur et que celui la ne puisse plus demander
+        if len(lettres_choisie) >=TAILLE_MAX_LETTRES :
+            emit('tailleMaxAtteinte',{'lettresFinales': lettres_choisie},broadcast=True)
+            #si le nombre de lettres demandé et égale au nombre imposé par le serveur alors on envoie cette liste finale à tous les joueurs
+        else : 
+            prochain_joueur = tour_De_Role[tour_Actuel] #notifier le joueur qu'il peut faire une demande de lettre
+            emit('tonTour',{'message':"c'est votre tour"}, to=prochain_joueur)
     else :
         consonnes = ['B', 'C', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'W', 'X', 'Z']
         lettres_choisie.append(random.choice(consonnes))
         emit("receptionConsonne",{"Consonne":lettres_choisie},broadcast=True)
         if len(lettres_choisie) >=TAILLE_MAX_LETTRES :
-         emit('tailleMaxAtteinte',{'lettresFinales': lettres_choisie},broadcast=True)
+            emit('tailleMaxAtteinte',{'lettresFinales': lettres_choisie},broadcast=True)
 
 listeMotsPlusLong=[]
 def plusLongMots(lettres, taille_max):
@@ -378,18 +378,17 @@ def fin_de_jeu():
                 mots_plus_longs = [mot for mot in mots if len(mot) == max_length]  # Mots les plus longs
                 liste_mot_plus_long_joueurs[sid] = mots_plus_longs
             else:
-             liste_mot_plus_long_joueurs[sid] = []  # Pas de mots saisis par le joueur
+                liste_mot_plus_long_joueurs[sid] = []  # Pas de mots saisis par le joueur
         
         def filtrer_mots_max(joueurs_mots):     #fonction pour mettres les mots les plus longs de tous les jours dans une liste
             resultat = {}
             for joueur, mots in joueurs_mots.items():
-             if mots :
-              max_length = max(len(mot) for mot in mots) # Trouver la longueur maximale
-             
-              resultat[joueur] = [mot for mot in mots if len(mot) == max_length]  # Filtrer les mots ayant la longueur maximale
-             else :
-                 resultat[joueur]=[]
-            return resultat
+                if mots :
+                    max_length = max(len(mot) for mot in mots) # Trouver la longueur maximale
+                    resultat[joueur] = [mot for mot in mots if len(mot) == max_length]  # Filtrer les mots ayant la longueur maximale
+                else :
+                    resultat[joueur]=[]
+                return resultat
 
         mots_max = filtrer_mots_max(liste_mot_plus_long_joueurs)
         
@@ -431,6 +430,28 @@ def lancer_timer_global():
 
     # Démarrer le timer
     Timer(40, fin_du_timer).start()
+
+#???????????????????????????????????????????????????????????/
+#???????????????????????????????????????????????????????????/
+#???????????????????????????????????????????????????????????/
+#???????????????????????????????????????????????????????????/
+#???????????????????????????????????????????????????????????/
+#???????????????????????????????????????????????????????????/
+#???????????????????????????????????????????????????????????/
+#???????????????????????????????????????????????????????????/
+#???????????????????????????????????????????????????????????/
+
+
+
+jeu = Partie(ListPlayer_OPM)
+plateau=jeu.tableau
+lettre=plateau.initColonne()
+plateau.AfficherTableau()
+emit('Initlettre',{'premier5Lettre' : lettre}, broadcast=True)
+
+
+
+
 
 
 
