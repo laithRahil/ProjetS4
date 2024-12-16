@@ -69,20 +69,19 @@ class Tableau:
             mot = "".join(self.colonnes[colonne])
             # Vérifier si le mot est dans le dictionnaire
             from serveur import dansDictionnaire
-            return dansDictionnaire(mot.upper())
+            return dansDictionnaire(mot)
         else:
             raise ValueError("Colonne invalide. Doit être entre 0 et 4.")
     
     def ReinitialiserTableau(self):
         # Vider les colonnes du tableau
         self.colonnes = [[] for _ in range(5)]
-
         # Générer une nouvelle pioche
         self.pioche = self.GenererPioche()
-
         print("Le tableau a été réinitialisé : colonnes vidées et nouvelle pioche générée.")
 
-
+    def AjouterColone(self):
+        self.colonnes.append([])
 
 
 # # Créer une instance de Tableau

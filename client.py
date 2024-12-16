@@ -75,12 +75,4 @@ sio.emit('NouveauJoueur',nom_joueur)
 if nom_joueur:
     send_word()
 
-# try:
-    
-    
-# except Exception as e:
-#     print(f"Erreur : {e}")
-# finally:
-#     print("\nDéconnexion...")
-#     sio.disconnect()
 
