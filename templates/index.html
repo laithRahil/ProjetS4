@@ -328,15 +328,12 @@
         socket.on('Initlettre',(data)=>{
             const lettrecolonne = data.premier5Lettre;
             console.log(lettrecolonne);
-<<<<<<< HEAD
-=======
             for ( let i =0; i<=lettrecolonne.length;i++){
              const cartetable = document.getElementById(`carte${i}`);
              if (cartetable){
              cartetable.textContent=`${lettrecolonne[i]}`;
              }
             }
->>>>>>> 4f0347f1dcaa3be4941355130e58a5da2d11a993
         });
         socket.on('MainJoueur',(data)=>{
             const lettreJoueur = data .Main;

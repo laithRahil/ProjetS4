@@ -512,7 +512,6 @@ def handel_mot_ligne(data):
             'table': jeu.tableau.colonnes
         }, broadcast=True)
         
-#data recois 3 choses 1 le index de tableau toucher et un dictionnaire qiui contient le letrte ajouter avec leur index dams la lign et le list de tout les lettres
         
 
 
