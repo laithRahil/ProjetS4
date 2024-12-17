@@ -139,8 +139,21 @@ def handle_New_Player(data):
 def handle_Start_Game(sid):
     global TAILLE_MAX_LETTRES
     global ListPlayer_OPM
+    global jeu
     if (len(ListPlayer_OPM) >=1 ):
-        emit('redirigerEnAvanceOpti', {'url': '/index'}, broadcast=True)
+            emit('redirigerEnAvanceOpti', {'url': '/index'}, broadcast=True)
+            jeu = Partie(ListPlayer_OPM)
+            plateau=jeu.tableau
+            jeu.DemarrerJeu()
+            lettre=plateau.initColonne()
+    
+            plateau.AfficherTableau()
+            emit('Initlettre',{'premier5Lettre' : lettre}, broadcast=True)  #initialise les 5 lettres à afficher dans la table
+
+            joueurs=jeu.joueurs
+            for joueur in joueurs:
+                print(joueur.main)
+                emit('MainJoueur',{'Main':joueur.main },to=joueur.sid)
         
 
 @socketio.on('disconnect')
