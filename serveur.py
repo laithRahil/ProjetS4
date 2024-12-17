@@ -107,6 +107,7 @@ def handle_New_Player(data):
     global players_connected_OPM
     nom_joueur = data
     sid = request.sid
+    global jeu
 
     if sid in players_sid:
         # Le joueur est déjà dans la liste, ne l'ajoutez pas à nouveau
@@ -121,14 +122,13 @@ def handle_New_Player(data):
         emit('attenteJoueur', {'message': 'En attente de joueurs...'}, broadcast=True)
     if players_connected_OPM== MAX_PLAYERS:
             emit('redirigerOpti', {'url': '/index'}, broadcast=True)
-            global jeu
             jeu = Partie(ListPlayer_OPM)
             plateau=jeu.tableau
             jeu.DemarrerJeu()
             lettre=plateau.initColonne()
     
             plateau.AfficherTableau()
-            emit('Initlettre',{'premier5Lettre' : lettre}, broadcast=True)
+            emit('Initlettre',{'premier5Lettre' : lettre}, broadcast=True)  #initialise les 5 lettres à afficher dans la table
 
             joueurs=jeu.joueurs
             for joueur in joueurs:
@@ -458,51 +458,68 @@ def lancer_timer_global():
 
 
 @socketio.on('MotDeJoueurDansLigne')
-def handel_mot_colone(data):
+def handel_mot_ligne(data):
+    global players_connected_OPM
+    global jeu
     sid =request.sid
     joueur=jeu.JoueurActuel()
     if (joueur.sid != sid):
         emit('message', {'message': "Ce n'est pas votre tour !"}, to=sid)
         return
 
-
-    
-
-    global jeu
     plateau=jeu.tableau
     gangant=[]
     Joueurs=jeu.joueurs
-    #filrer les deux list
-    jeu.tableau.colonnes[data.MAJIndex]=data.MAJLigne
+    
+    print(data.get("MAJIndex"))
+    jeu.tableau.colonnes[data.get("MAJIndex")]=data.get("MAJligne")
+    print( jeu.tableau.colonnes)
+    
 
-    MotValideDansColonne=plateau.ValiderMotDansColonne(data.indexColone)
-    if (MotValideDansColonne):
+    MotValideDansColonne=plateau.ValiderMotDansColonne(data.get("MAJIndex"))
+    print (MotValideDansColonne)
+    if MotValideDansColonne:
         Joueur_Actuelle=jeu.JoueurActuel()
-        emit('MotValide', {'message' : ' le mot est valide '},to =Joueur_Actuelle.sid)
-        Joueur_Actuelle=jeu.JoueurActuel()
-        Joueur_Actuelle.RetirerLettres()
-        jeu.PasserTour()
-        Manche_terminer=jeu.ValiderManche()
+        if players_connected_OPM >1:
+            emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
+            Joueur_Actuelle.RetirerLettres(data.get("MAJligne"))
+            print(Joueur_Actuelle.main) # la main du joueurs
+        
+            jeu.PasserTour()
+            Manche_terminer=jeu.ValiderManche()
+            emit('miseAJourTable', {
+                'ligneIndex': data.get("MAJIndex"),
+                'nouvelleLigne': data.get("MAJligne"),
+                'table': jeu.tableau.colonnes}, broadcast=True)
+        else : 
+            emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
         if (Manche_terminer):
             if (jeu.FinPartie(gangant)):
                 for g in  gangant:
                     emit('FinDeOptiMot',{'message' : 'bravoo vous avez gagner'} , to=g.sid)
             else:
-                emit('PartieNonTerminer', {'message':'fin de manche sans Gangnat'}, broadcast=True)
-    else:
-        lettre=plateau.PiocherLettre()
-        jeu.JoueurActuel().main.append(lettre)
-
-        jeu.PasserTour()
-        emit('MotInvalide', {'message' : 'Mots introuver'} , to=sid) 
+                emit('PartieNonTerminer', {'message':'fin de manche sans Gagnant'}, broadcast=True)
+    
+    else : 
+     lettre=plateau.PiocherLettre()
+     jeu.JoueurActuel().main.append(lettre)
+     jeu.tableau.SupprimerLettre(data.get("MAJIndex"),len(data.get("MAJligne"))-2) ## AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+     emit('MotInvalide', {'message' : 'Mot invalide'} , to=sid) 
+     jeu.PasserTour()
+     emit('miseAJourTable', {
+            'ligneIndex': data.get("MAJIndex"),
+            'nouvelleLigne': jeu.tableau.colonnes[data.get("MAJIndex")],
+            'table': jeu.tableau.colonnes
+        }, broadcast=True)
+        
 #data recois 3 choses 1 le index de tableau toucher et un dictionnaire qiui contient le letrte ajouter avec leur index dams la lign et le list de tout les lettres
         
 
 
-@socketio('Pioche')
-def piocher(): #buttom
-    lettre=jeu.tableau.PiocherLettre()
-    jeu.JoueurActuel().main.append(lettre)
+#@socketio('Pioche')
+#def piocher(): #buttom
+    #lettre=jeu.tableau.PiocherLettre()
+    #jeu.JoueurActuel().main.append(lettre)
 
 
 
