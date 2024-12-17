@@ -130,6 +130,10 @@ def jouer(data):
     if request.sid != joueur.sid:
         emit('message', {'message': "Ce n'est pas votre tour !"}, to=request.sid)
         return
+    
+
+
+    
 
     lettres = [Lettre(l) for l in data['lettres']]
     colonne = data['colonne']

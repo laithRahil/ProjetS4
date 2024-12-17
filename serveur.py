@@ -472,13 +472,15 @@ def handel_mot_colone(data):
     plateau=jeu.tableau
     gangant=[]
     Joueurs=jeu.joueurs
+    #filrer les deux list
     jeu.tableau.colonnes[data.MAJIndex]=data.MAJLigne
 
     MotValideDansColonne=plateau.ValiderMotDansColonne(data.indexColone)
     if (MotValideDansColonne):
-        emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
         Joueur_Actuelle=jeu.JoueurActuel()
-        Joueur_Actuelle.RetirerLettres(list(data.lettreAjouter.values()))
+        emit('MotValide', {'message' : ' le mot est valide '},to =Joueur_Actuelle.sid)
+        Joueur_Actuelle=jeu.JoueurActuel()
+        Joueur_Actuelle.RetirerLettres()
         jeu.PasserTour()
         Manche_terminer=jeu.ValiderManche()
         if (Manche_terminer):
