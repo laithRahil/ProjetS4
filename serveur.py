@@ -476,8 +476,8 @@ def handel_mot_ligne(data):
     plateau=jeu.tableau
     gangant=[]
     Joueurs=jeu.joueurs
-    
     print(data.get("MAJIndex"))
+    listeAvant = jeu.tableau.colonnes[data.get("MAJIndex")]
     jeu.tableau.colonnes[data.get("MAJIndex")]=data.get("MAJligne")
     print( jeu.tableau.colonnes)
     
@@ -492,13 +492,14 @@ def handel_mot_ligne(data):
             print(Joueur_Actuelle.main) # la main du joueurs
         
             jeu.PasserTour()
-            Manche_terminer=jeu.ValiderManche()
+            
             emit('miseAJourTable', {
                 'ligneIndex': data.get("MAJIndex"),
                 'nouvelleLigne': data.get("MAJligne"),
                 'table': jeu.tableau.colonnes}, broadcast=True)
         else : 
              emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
+        Manche_terminer=jeu.ValiderManche()
         if (Manche_terminer):
             if (jeu.FinPartie(gangant)):
                 for g in  gangant:
@@ -507,9 +508,11 @@ def handel_mot_ligne(data):
                 emit('PartieNonTerminer', {'message':'fin de manche sans Gagnant'}, broadcast=True)
     
     else : 
+             
+             
      lettre=plateau.PiocherLettre()
      jeu.JoueurActuel().main.append(lettre)
-     jeu.tableau.SupprimerLettre(data.get("MAJIndex"),len(data.get("MAJligne"))-2) ## AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+     jeu.tableau.SupprimerLettre(data.get("MAJIndex"),len(data.get("MAJligne"))-1) ## AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
      emit('MotInvalide', {'message' : 'Mot invalide'} , to=sid) 
      jeu.PasserTour()
      emit('miseAJourTable', {
@@ -526,7 +529,6 @@ def handel_mot_ligne(data):
 #def piocher(): #buttom
     #lettre=jeu.tableau.PiocherLettre()
     #jeu.JoueurActuel().main.append(lettre)
-
 
 
 
