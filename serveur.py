@@ -539,5 +539,3 @@ def handel_mot_ligne(data):
 
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
-
-
