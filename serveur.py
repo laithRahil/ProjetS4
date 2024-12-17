@@ -139,8 +139,21 @@ def handle_New_Player(data):
 def handle_Start_Game(sid):
     global TAILLE_MAX_LETTRES
     global ListPlayer_OPM
+    global jeu
     if (len(ListPlayer_OPM) >=1 ):
-        emit('redirigerEnAvanceOpti', {'url': '/index'}, broadcast=True)
+            emit('redirigerEnAvanceOpti', {'url': '/index'}, broadcast=True)
+            jeu = Partie(ListPlayer_OPM)
+            plateau=jeu.tableau
+            jeu.DemarrerJeu()
+            lettre=plateau.initColonne()
+    
+            plateau.AfficherTableau()
+            emit('Initlettre',{'premier5Lettre' : lettre}, broadcast=True)  #initialise les 5 lettres à afficher dans la table
+
+            joueurs=jeu.joueurs
+            for joueur in joueurs:
+                print(joueur.main)
+                emit('MainJoueur',{'Main':joueur.main },to=joueur.sid)
         
 
 @socketio.on('disconnect')
@@ -158,22 +171,15 @@ def handleMessage(msg):
     emit('message', msg, broadcast=True)  # Envoie le message à tous les clients
 
 
-probabilteLettre = list(range(101)) # 0 a 100
-random.shuffle(probabilteLettre)  
 
-# ##################################### test.py ########################
 def LettreAleatoire():
-    nombreAleatoire = random.choice(probabilteLettre)
     valeurLettre = [9, 11, 13, 16, 31, 33, 35, 37, 45, 46, 47, 52, 55, 61, 67, 69, 70, 76, 82, 88, 94, 96, 97, 98, 99, 101]
     alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
-    # Boucle pour vérifier où le nombre aléatoire se situe dans les intervalles de valeurLettre
-    for i in range(len(valeurLettre) - 1):
-        if nombreAleatoire <= valeurLettre[0]:
-            return alphabet[0]
-        if nombreAleatoire >= valeurLettre[i] and nombreAleatoire < valeurLettre[i + 1]:
+
+    nombreAleatoire = random.randint(1, valeurLettre[-1])
+    for i in range(len(valeurLettre)):
+        if nombreAleatoire <= valeurLettre[i]:
             return alphabet[i]
-    if nombreAleatoire == valeurLettre[-1]: # si nombreAleatoire = 101 lettre Z est renvoyer car probabilteLettre vas de 0 a 100
-        return alphabet[-1]
 
 # Fonction pour générer une liste de lettres aléatoires
 # def ListeLettre(nbLettre):
@@ -348,7 +354,7 @@ def initialiseLettre(lettres):
         global ListPlayer_PLM
         global timer_en_cours
         global FDJ_sid 
-        print("le que tu cherches : ", mot)
+        print("le mot que tu cherches : ", mot)
         if (not timer_en_cours):
             emit('pasDeSoummision', {'message': 'la periode de soumission est termine '}, broadcast=True)
             return 
@@ -492,7 +498,7 @@ def handel_mot_ligne(data):
                 'nouvelleLigne': data.get("MAJligne"),
                 'table': jeu.tableau.colonnes}, broadcast=True)
         else : 
-            emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
+                emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
         if (Manche_terminer):
             if (jeu.FinPartie(gangant)):
                 for g in  gangant:
@@ -501,12 +507,12 @@ def handel_mot_ligne(data):
                 emit('PartieNonTerminer', {'message':'fin de manche sans Gagnant'}, broadcast=True)
     
     else : 
-     lettre=plateau.PiocherLettre()
-     jeu.JoueurActuel().main.append(lettre)
-     jeu.tableau.SupprimerLettre(data.get("MAJIndex"),len(data.get("MAJligne"))-2) ## AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-     emit('MotInvalide', {'message' : 'Mot invalide'} , to=sid) 
-     jeu.PasserTour()
-     emit('miseAJourTable', {
+        lettre=plateau.PiocherLettre()
+        jeu.JoueurActuel().main.append(lettre)
+        jeu.tableau.SupprimerLettre(data.get("MAJIndex"),len(data.get("MAJligne"))-2) ## AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        emit('MotInvalide', {'message' : 'Mot invalide'} , to=sid) 
+        jeu.PasserTour()
+        emit('miseAJourTable', {
             'ligneIndex': data.get("MAJIndex"),
             'nouvelleLigne': jeu.tableau.colonnes[data.get("MAJIndex")],
             'table': jeu.tableau.colonnes
@@ -519,8 +525,6 @@ def handel_mot_ligne(data):
 #def piocher(): #buttom
     #lettre=jeu.tableau.PiocherLettre()
     #jeu.JoueurActuel().main.append(lettre)
-
-
 
 
 
