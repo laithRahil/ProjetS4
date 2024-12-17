@@ -17,7 +17,7 @@ def connect():
 def on_debut_jeu(data):
     # lettres = data['lettres']
     # print(lettres)
-    print(f"Les lettres choisies sont : {data['lettres']}")
+    print(f"{data['message']}")
     sio.emit('ListeDeLettre', data)
 
 # Fonction pour envoyer un mot

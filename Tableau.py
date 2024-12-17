@@ -6,11 +6,12 @@ class Tableau:
         self.colonnes = [[] for _ in range(5)]  # Initialiser 5 colonnes vides
         self.pioche = self.GenererPioche()    # Générer les lettres de la pioche  
     
-    def AjouterLettre(self, lettre, colonne):
-        if colonne >= 0 and colonne < len(self.colonnes):
-            self.colonnes[colonne].append(lettre)
+    def AjouterLettre(self, lettre, colonne, index):
+        if (colonne >= 0 and colonne < len(self.colonnes)) and (index >= 0 and index < len(self.colonnes[colonne])):
+            self.colonnes[colonne].insert(index,[lettre])
         else:
             raise ValueError("Colonne invalide. Doit être entre 0 et 4.")
+    
     def initColonne(self):
         for i in  range (5):
             lettre=self.pioche.pop()

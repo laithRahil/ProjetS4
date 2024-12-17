@@ -22,6 +22,17 @@ class Partie:
             while len(joueur.main) < 10:  # chaque joueur doit avoir 10 lettres
                 lettre = self.tableau.PiocherLettre()  # pioche une lettre du tableau
                 joueur.AjouterLettre([lettre])  # ajoute la lettre a la main du joueur
+        
+        index_plus_long = -1
+        longueur_max = 0
+        index = 0
+        
+        for joueur in self.joueurs: #boucle pour trouver le joueur avec le plus long nom
+            if len(joueur.nom) > longueur_max:
+                longueur_max = len(joueur.nom)
+                index_plus_long = index
+            index += 1
+        self.tour_actuel = index_plus_long
         print("Nouvelle manche démarrée. Les joueurs ont reçu leurs lettres.")
     
     def JoueurActuel(self):
@@ -55,8 +66,11 @@ class Partie:
             if len(self.joueurs[i].main) <= 0:
                 fin_de_manche = True
                 break
-        for i in range(len(self.joueurs)):
-            self.joueurs[i].AjoutPoints()
+        if fin_de_manche:
+            for i in range(len(self.joueurs)):
+                self.joueurs[i].AjoutPoints()
+                self.joueurs[i].main = []
+            self.tableau.ReinitialiserTableau()
         
         return fin_de_manche
 

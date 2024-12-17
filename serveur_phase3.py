@@ -59,12 +59,12 @@ timer_en_cours = False
 TAILLE_MAX_LETTRES=random.randint(5,10)
 
 point_scrable={
-    ['A', 'E', 'I', 'L', 'N', 'O', 'R', 'S', 'T', 'U']:1, 
-    ['D','G']:2,
-    ['B', 'C', 'M', 'P']:3,
-    ['F', 'H', 'V']:4,
-    ['J', 'Q']:8,
-    ['K', 'W', 'X', 'Y', 'Z']:10
+    ('A', 'E', 'I', 'L', 'N', 'O', 'R', 'S', 'T', 'U'):1, 
+    ('D','G'):2,
+    ('B', 'C', 'M', 'P'):3,
+    ('F', 'H', 'V'):4,
+    ('J', 'Q'):8,
+    ('K', 'W', 'X', 'Y', 'Z'):10
 }
 @app.route('/')
 def index():
@@ -307,19 +307,45 @@ def randomConsonnes(sid):
         if len(lettres_choisie) >=TAILLE_MAX_LETTRES :
             emit('tailleMaxAtteinte',{'lettresFinales': lettres_choisie},broadcast=True)
 
-listeMotsPlusLong=[]
-def plusLongMots(lettres, taille_max):
+
+# def plusLongMots(lettres, taille_max):
+#     global listeMotsPlusLong
+#     print("Recherche des mots les plus longs jusqu'à la taille maximale spécifiée...")
+#     tous_les_mots = genererMots(lettres, taille_max)
+#     # if not tous_les_mots:  # Vérifier si tous_les_mots est vide
+#     #     return []
+#     max_taille = max(len(mot) for mot in tous_les_mots) if tous_les_mots else 0
+#     listeMotsPlusLong = [mot for mot in tous_les_mots if len(mot) == max_taille]
+#     print(f"Mots les plus longs de taille {max_taille}: {listeMotsPlusLong}")
+#     return listeMotsPlusLong
+
+listeMotsPlusLong={}
+
+def MotPlusDePoints(lettres, taille_max):
+    global point_scrable
     global listeMotsPlusLong
-    print("Recherche des mots les plus longs jusqu'à la taille maximale spécifiée...")
+    print("Recherche des mots qui rapportes le plus de points...")
     tous_les_mots = genererMots(lettres, taille_max)
-    # if not tous_les_mots:  # Vérifier si tous_les_mots est vide
-    #     return []
-    max_taille = max(len(mot) for mot in tous_les_mots) if tous_les_mots else 0
-    listeMotsPlusLong = [mot for mot in tous_les_mots if len(mot) == max_taille]
-    print(f"Mots les plus longs de taille {max_taille}: {listeMotsPlusLong}")
-    return listeMotsPlusLong
-
-
+    
+    mots_plus_de_points = {}
+    maxPoint = 0
+    
+    
+    for mot in tous_les_mots:
+        nbPoint = 0
+        for lettre in mot:
+            for cle, valeur in point_scrable.items():
+                if lettre in cle:
+                    nbPoint += valeur
+                    break  
+        mots_plus_de_points[mot] = nbPoint
+        if nbPoint > maxPoint:
+            maxPoint = nbPoint
+    
+    for cle , valeur in mots_plus_de_points.items():
+        if valeur == maxPoint:
+            listeMotsPlusLong[cle] = valeur
+    
 
 FDJ_lettres = []
 FDJ_sid = []
@@ -330,7 +356,7 @@ def initialiseLettre(lettres):
     global listPlusLongMot
     global FDJ_lettres
     FDJ_lettres = lettres
-    listPlusLongMot=plusLongMots(lettres,len(lettres))
+    listPlusLongMot = MotPlusDePoints(lettres,len(lettres))
     # socketio.emit('ListeDeLettre',listPlusLongMot)
     print(f"Lettres initialisées : {lettres}")
     print(f"Mots les plus longs trouvés : {listPlusLongMot}")
