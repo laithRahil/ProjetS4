@@ -21,6 +21,8 @@ class Joueur:
             for lettre in liste_lettres:
                 if lettre in main_joueur:
                     main_joueur.remove(lettre)
+                    break
+                    
         else:
             raise ValueError("L'entrée doit être une liste de lettres ou chaine de caractère.")
 

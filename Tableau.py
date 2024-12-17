@@ -71,11 +71,12 @@ class Tableau:
 
     def ValiderMotDansColonne(self, colonne):
         if colonne >= 0 and colonne < len(self.colonnes):
-            # Convertir les lettres de la colonne en une chaîne
+            # Convertir les lettres de la ligne en une chaîne
             mot = "".join(self.colonnes[colonne])
             # Vérifier si le mot est dans le dictionnaire
             from serveur import dansDictionnaire
             return dansDictionnaire(mot)
+            
         else:
             raise ValueError("Colonne invalide. Doit être entre 0 et 4.")
     

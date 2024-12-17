@@ -1,64 +1,159 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8">   
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/static/graphique.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
     <title>Chat</title>
 </head>
-<body>
-    <div id="pageAccueuil">
-        <h1>Bienvenue, entrer votre nom et choisissez le jeu </h1>
-        <input type="text" id="nomJoueur" placeholder="Saisir votre nom">
-        
-        
-        <button id="jeuPlusLongMot">Entrer Plus Long Mot </button>
-        
-        <button id="jeuOptiMot"> Entrer Opti'Mot </button>
-        <div id="bouttonsStartPartie">
-        <button id="CommencerLaPartieSansMaxJoueurs_PLM" > démarrer la partie plus long mot  </button>
-        <button id="CommencerLaPartieSansMaxJoueurs_OPM" > démarrer la partie opti mot </button>
+<body>                           <!-- text-center : centre le texte  
+                                   mt-5 : ajoute une marge  -->
+    <div id="pageAccueuil" class="container text-center mt-5">
+        <h1 class="mb-4 display-4">Bienvenue</h1> <!--display-4 : taille plus grande 4-->
+        <p class="lead">Entrez votre nom et choisissez un jeu pour commencer</p> <!--lead : fait du paragraphe un texte d'introduction plus grand-->
+        <input type="text" id="nomJoueur" class="form-control mb-4 w-50 mx-auto" placeholder="Saisissez votre nom"> <!-- form control : applique les styles de base des input w-50: définit la largeur de son élément à 50% -->
+                                                                                                                    <!-- mx-auto :Centre horizontalement l'élément avec des marges automatiques à gauche et à droite.-->
+        <div class="mb-4" role="group"><!-- mb-4 : ajoute une marge inferieur-->
+            <button id="jeuPlusLongMot" class="btn btn-primary btn-lg">Plus Long Mot</button> <!-- btn : style de base d'un bouton /btn-primary : ajoute un style qunad la souris est dessus/    btn-lg : aggrandit la taille du bouton quand souris-->
+            <button id="jeuOptiMot" class="btn btn-success btn-lg">Opti'Mot</button>    
         </div>
-        <div id="attente"></div>
+        <div id="bouttonsStartPartie" class="d-flex justify-content-center gap-3">
+            <button id="CommencerLaPartieSansMaxJoueurs_PLM" class="btn btn-secondary">Démarrer Plus Long Mot</button>
+            <button id="CommencerLaPartieSansMaxJoueurs_OPM" class="btn btn-secondary">Démarrer Opti'Mot</button>
+        </div>
+        <div id="attente" class="mt-3"></div>
     </div>
 
-    
-
-    <div id="pageJeu" style="display:none;">
-        <div id="afficherLettres"></div> <!--affiche le message de bienvenu une fois la partie lancée et affichera le nombre de lettres max qu'ils peuvent demander-->
-        <div id="listeLettres"></div>
+    <div id="pageJeu" class="container mt-5" style="display:none;">
+        <div id="afficherLettres" class="alert alert-info text-center"></div>
+        <div id="listeLettres" class="mb-3"></div>
         <div id="listeLettresFinale"></div>
-        <div id="controleDuJeu">
-        <button onclick="demandeVoyelle()" id="boutton_voyelle" >demander une voyelle </button>
-        <button onclick="demandeConsonne()"id="boutton_consonne" >demander une consonne </button>
-        
-        <input type="text" id="MotJoueur" placeholder="Saisir votre mot">
-        <button onclick="sendWord()">Envoyer</button>
-        
-        <input type="text" id="messageInput" placeholder="Enter message">
-        <button onclick="sendMessage()">Envoyer</button>
-        
-        <ul id="messages"></ul>
+        <div id="controleDuJeu" class="d-flex flex-column gap-3">
+            <button onclick="demandeVoyelle()" id="boutton_voyelle" class="btn btn-primary">Demander une voyelle</button>
+            <button onclick="demandeConsonne()" id="boutton_consonne" class="btn btn-primary">Demander une consonne</button>
+            <input type="text" id="MotJoueur" class="form-control" placeholder="Saisir votre mot">
+            <button onclick="sendWord()" class="btn btn-success">Envoyer</button>
+            <input type="text" id="messageInput" class="form-control" placeholder="Enter message">
+            <button onclick="sendMessage()" class="btn btn-warning">Envoyer</button>
+            <ul id="messages" class="list-group"></ul>
         </div>
     </div>
 
-    <div id="PageOptiMot" style="display:none;"
-        <h1>BIENVENU DANS LE JEU OPTI'MOT</h1>
-            <div id='carteTable'>
-             <div id='ligneTable'>   <div id='colonneCarte1' > </div> </div>
-             <div id='ligneTable'>   <div id='colonneCarte2' > </div></div>
-             <div id='ligneTable'>   <div id='colonneCarte3' > </div></div>
-             <div id='ligneTable'>   <div id='colonneCarte4' > </div></div>
-             <div id='ligneTable'>   <div id='colonneCarte5' > </div></div>
-            </div>   
-            <div id='mainJoueur'>
+
+    <div id="PageOptiMot" class="container mt-5" style="display:none;">
+        <h1 class="text-center mb-4 display-4">Bienvenue dans Opti'Mot</h1>
+        <div id="carteTable" class="text-center g-3">
+            <div class="row justify-content-center mx-2 mb-3">
                 
-            </div>
-            <div id='pioche'>
-                <div id='cartePioche'>PIOCHE</div>
+                <!-- Zone gauche -->
+                <div class="d-flex align-items-center justify-content-center bg-light border"
+                    style="width: 80px; height: 120px; cursor: pointer;"
+                    ondragover="allowDrop(event)" ondrop="dropLeft(event)">
+                </div>
+        
+                <!-- Carte -->
+                <div id="carte0" class="d-flex justify-content-center align-items-center fw-bold rounded-3"
+                     style="width: 80px; height: 120px; background-color: #e37504; border: 3px solid #050505;">
+                    
+                </div>
+        
+                <!-- Zone droite -->
+                <div class="d-flex align-items-center justify-content-center bg-light border"
+                    style="width: 80px; height: 120px; cursor: pointer;"
+                    ondragover="allowDrop(event)" ondrop="dropRight(event)">
+                </div>
+            
+        </div>
+            <div class="row justify-content-center mx-2 mb-3">
+                
+                <!-- Zone gauche -->
+                <div class="d-flex align-items-center justify-content-center bg-light border"
+                    style="width: 80px; height: 120px; cursor: pointer;"
+                    ondragover="allowDrop(event)" ondrop="dropLeft(event)">
+                </div>
+        
+                <!-- Carte -->
+                <div id="carte1" class="d-flex justify-content-center align-items-center fw-bold rounded-3"
+                     style="width: 80px; height: 120px; background-color: #e37504; border: 3px solid #050505;">
+                    
+                </div>
+        
+                <!-- Zone droite -->
+                <div class="d-flex align-items-center justify-content-center bg-light border"
+                    style="width: 80px; height: 120px; cursor: pointer;"
+                    ondragover="allowDrop(event)" ondrop="dropRight(event)">
+                </div>
+            
+        </div>
+            <div class="row justify-content-center mx-2 mb-3">
+                
+                <!-- Zone gauche -->
+                <div class="d-flex align-items-center justify-content-center bg-light border"
+                    style="width: 80px; height: 120px; cursor: pointer;"
+                    ondragover="allowDrop(event)" ondrop="dropLeft(event)">
+                </div>
+        
+                <!-- Carte -->
+                <div id="carte2" class="d-flex justify-content-center align-items-center fw-bold rounded-3"
+                     style="width: 80px; height: 120px; background-color: #e37504; border: 3px solid #050505;">
+                    
+                </div>
+        
+                <!-- Zone droite -->
+                <div class="d-flex align-items-center justify-content-center bg-light border"
+                    style="width: 80px; height: 120px; cursor: pointer;"
+                    ondragover="allowDrop(event)" ondrop="dropRight(event)">
+                </div>
+            
+        </div>
+            <!-- Carte 4 -->
+            <div class="row justify-content-center mx-2 mb-3">
+                
+                <!-- Zone gauche -->
+                <div class="d-flex align-items-center justify-content-center bg-light border"
+                    style="width: 80px; height: 120px; cursor: pointer;"
+                    ondragover="allowDrop(event)" ondrop="dropLeft(event)">
+                </div>
+        
+                <!-- Carte -->
+                <div id="carte3" class="d-flex justify-content-center align-items-center fw-bold rounded-3"
+                     style="width: 80px; height: 120px; background-color: #e37504; border: 3px solid #050505;">
+                    
+                </div>
+        
+                <!-- Zone droite -->
+                <div class="d-flex align-items-center justify-content-center bg-light border"
+                    style="width: 80px; height: 120px; cursor: pointer;"
+                    ondragover="allowDrop(event)" ondrop="dropRight(event)">
+                </div>
+            
+        </div>
+            <div class="row justify-content-center mx-2 mb-3">
+                    
+                    <!-- Zone gauche -->
+                    <div class="d-flex align-items-center justify-content-center bg-light border"
+                    style="width: 80px; height: 120px; cursor: pointer;"
+                    ondragover="allowDrop(event)" ondrop="dropLeft(event)">
+                    </div>
+                    
+                    <!-- Carte -->
+                    <div id="carte4" class="d-flex justify-content-center align-items-center fw-bold rounded-3"
+                         style="width: 80px; height: 120px; background-color: #e37504; border: 3px solid #050505;">
+                        
+                    </div>
+
+                    <!-- Zone droite -->
+                    <div class="d-flex align-items-center justify-content-center bg-light border"
+                    style="width: 80px; height: 120px; cursor: pointer;"
+                    ondragover="allowDrop(event)" ondrop="dropRight(event)">
+                    </div>
             </div>
             
+        </div>
+
+        <div id="mainJoueur" class="mt-4 d-flex justify-content-center gap-3"></div>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"  crossorigin="anonymous"></script>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
     <script type="text/javascript">
@@ -232,8 +327,13 @@
         
         socket.on('Initlettre',(data)=>{
             const lettrecolonne = data.premier5Lettre;
-            console.log('lettrecolonne');
             console.log(lettrecolonne);
+            for ( let i =0; i<=lettrecolonne.length;i++){
+             const cartetable = document.getElementById(`carte${i}`);
+             if (cartetable){
+             cartetable.textContent=`${lettrecolonne[i]}`;
+             }
+            }
         });
         socket.on('MainJoueur',(data)=>{
             const lettreJoueur = data .Main;
@@ -242,10 +342,143 @@
             for (let i=0; i < lettreJoueur.length;i++){
                 const carteJoueur = document.createElement(`div`);
                 carteJoueur.setAttribute('id',`carteJoueur${i}`);
+                carteJoueur.setAttribute('class',"d-flex justify-content-center align-items-center fw-bold rounded-3");
+                carteJoueur.setAttribute('style',"width: 80px; height: 120px; background-color:rgb(174, 226, 20); border: 3px solid #050505; font-size: 15px; font-size: 15px;cursor :pointer;");
+                carteJoueur.setAttribute('draggable','true');
+                carteJoueur.setAttribute('ondragstart','drag(event)');
                 carteJoueur.textContent=lettreJoueur[i];
                 mainjoueur.appendChild(carteJoueur);
             }
         }); 
+        function allowDrop(event) {   //drag et drop des cartes
+            event.preventDefault();
+        }
+        function drag(event) {
+            event.dataTransfer.setData("text", event.target.id); // Stocke l'ID de la carte glissée
+        }
+        let derniereCartePosee = null;
+        function dropLeft(event) {
+            event.preventDefault();
+            const data = event.dataTransfer.getData("text");
+            const carte = document.getElementById(data);
+            const zoneParent = event.target.closest('.row');
+        
+            if (zoneParent && carte) {
+                zoneParent.insertBefore(carte, zoneParent.firstChild);
+                derniereCartePosee = carte;
+                updateTableLine(zoneParent);
+                
+            }
+        }
+        
+        function dropRight(event) {
+            event.preventDefault();
+            const data = event.dataTransfer.getData("text");
+            const carte = document.getElementById(data);
+            const zoneParent = event.target.closest('.row');
+        
+            if (zoneParent && carte) {
+                zoneParent.appendChild(carte);
+                derniereCartePosee = carte;
+                updateTableLine(zoneParent);
+                
+            }
+        }
+        function updateTableLine(zoneParent) {
+            const rowIndex = Array.from(zoneParent.parentNode.children).indexOf(zoneParent); // Trouve l'index de la ligne
+            const cartes = zoneParent.querySelectorAll('.fw-bold'); // Récupère les cartes de la ligne
+            const nouvelleLigne = Array.from(cartes); // Convertit NodeList en tableau
+        
+            // Met à jour la ligne dans la table
+            table[rowIndex] = nouvelleLigne;
+        
+            // Log pour vérifier la table
+            console.log('Table mise à jour :', table.map(ligne => ligne.map(carte => carte.id)));
+            console.log('Table mise à jour :', table);
+            console.log('test ligne',table[rowIndex].length);
+            const variables = nouvelleLigne.map(carte => carte.textContent);
+            console.log('lettres mise à jour :', variables);
+            
+            socket.emit('MotDeJoueurDansLigne',{
+                MAJIndex: rowIndex,
+                MAJligne : variables,
+            });
+        }
+        
+        socket.on('MotValide', (data) => { // la carte est déja dans la table
+            alert(data.message);
+        });
+        
+        socket.on('miseAJourTable', (data) => { //met a jour la table pour les autres joueurs
+            const { ligneIndex, nouvelleLigne, table } = data; //le dictionnaire envoyé par le serveur
+            console.log("Table mise à jour : ", table);
+            console.log("Ligne mise à jour : ", nouvelleLigne);
+
+            const rowElement = document.querySelectorAll('#carteTable .row')[ligneIndex]; //prend une div ligne de la table
+
+            // Supprime toutes les cartes existantes (fw-bold) dans la ligne
+            const cartesExistantes = rowElement.querySelectorAll('.fw-bold');
+            cartesExistantes.forEach(carte => carte.remove());
+
+            // Sélectionne les zones de drop existantes (elles ne doivent pas être supprimées)
+            //liste des drops zones
+            const dropZones = rowElement.querySelectorAll('.bg-light.border'); // il seront bien placés apres chaque ajout de lettre
+            const leftZone = dropZones[0];
+            const rightZone = dropZones[1];
+
+            
+            nouvelleLigne.forEach((lettre) => { //création de nouvelle carte et donner un effet 
+                const nouvelleCarte = document.createElement('div');
+                nouvelleCarte.classList.add('d-flex', 'justify-content-center', 'align-items-center', 'fw-bold', 'rounded-3');
+                nouvelleCarte.style.width = "80px";
+                nouvelleCarte.style.height = "120px";
+                nouvelleCarte.style.backgroundColor = "#e37504";
+                nouvelleCarte.style.border = "3px solid #050505";
+                nouvelleCarte.textContent = lettre; //ajoute la lettre 
+
+                // Insère la nouvelle carte avant la zone de drop de droite
+                rowElement.insertBefore(nouvelleCarte, rightZone);
+            });
+        });
+
+       
+        socket.on('MotInvalide', (data) => {
+            alert(data.message);
+            const mainJoueur = document.getElementById('mainJoueur');
+            if (derniereCartePosee){ // NOEUD DOM contenant la carte
+                console.log(derniereCartePosee);
+             const carte = derniereCartePosee.id;
+             if (carte) {
+                console.log(carte);
+                mainJoueur.appendChild(derniereCartePosee);
+             }
+            }
+        });
+        let table = []; // La liste de listes représentant la table
+        function initialiseTable() {
+            table = []; // Réinitialise la table
+            const rows = document.querySelectorAll('#carteTable .row'); // Sélectionne toutes les lignes de la table
+        
+            rows.forEach((row) => {
+                const cartes = row.querySelectorAll('.fw-bold'); // Sélectionne les cartes dans cette ligne
+                const ligne = Array.from(cartes); // Convertit NodeList en tableau
+        
+                table.push(ligne); // Ajoute la ligne dans la table
+            });
+        
+            console.log('Table initialisée :', table.map(ligne => ligne.map(carte => carte.id)));
+            
+        }
+
+        // Appeler cette fonction après que le DOM est complètement chargé
+        document.addEventListener('DOMContentLoaded', () => {
+            initialiseTable();  
+        });
+        console.log('Table actuelle :');
+        console.log(table);
+        table.forEach((ligne, index) => {
+            console.log(`Ligne ${index + 1}:`, ligne.map(carte => carte.id));
+            });
         
     </script>
 
