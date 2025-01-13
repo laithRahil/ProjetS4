@@ -375,8 +375,8 @@ def initialiseLettre(lettres):
             return 
         else:
             if sid not in  players_mots:
-                players_mots[sid]=[]  #initialise les identifiants dans le dictionnaire players_mot
-            players_mots[sid].append(mot)   #chaque identifiants est associé ses mots saisis
+                players_mots[sid]=mot  
+                #initialise les identifiants dans le dictionnaire players_mot #chaque identifiants est associé ses mots saisis
         
         for sid in players_sid.keys():
                 if sid not in players_mots.keys():
@@ -497,14 +497,14 @@ def handel_mot_ligne(data):
                 'nouvelleLigne': data.get("MAJligne"),
                 'table': jeu.tableau.colonnes}, broadcast=True)
         else : 
-            emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
-            if (Manche_terminer):
-            if (jeu.FinPartie(gangant)):
-                for g in  gangant:
-                    emit('FinDeOptiMot',{'message' : 'bravoo vous avez gagner'} , to=g.sid)
-            else:
-                emit('PartieNonTerminer', {'message':'fin de manche sans Gagnant'}, broadcast=True)
-    
+                emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
+                if (Manche_terminer):
+                if (jeu.FinPartie(gangant)):
+                    for g in  gangant:
+                        emit('FinDeOptiMot',{'message' : 'bravoo vous avez gagner'} , to=g.sid)
+                else:
+                    emit('PartieNonTerminer', {'message':'fin de manche sans Gagnant'}, broadcast=True)
+        
     else : 
         lettre=plateau.PiocherLettre()
         jeu.JoueurActuel().main.append(lettre)
