@@ -525,7 +525,7 @@ def handel_mot_ligne(data):
                 'nouvelleLigne': data.get("MAJligne"),
                 'table': jeu.tableau.colonnes}, broadcast=True)
         else : 
-             emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
+                emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
         if (Manche_terminer):
             if (jeu.FinPartie(gangant)):
                 for g in  gangant:
@@ -534,12 +534,12 @@ def handel_mot_ligne(data):
                 emit('PartieNonTerminer', {'message':'fin de manche sans Gagnant'}, broadcast=True)
     
     else : 
-     lettre=plateau.PiocherLettre()
-     jeu.JoueurActuel().main.append(lettre)
-     jeu.tableau.SupprimerLettre(data.get("MAJIndex"),len(data.get("MAJligne"))-2) ## AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-     emit('MotInvalide', {'message' : 'Mot invalide'} , to=sid) 
-     jeu.PasserTour()
-     emit('miseAJourTable', {
+        lettre=plateau.PiocherLettre()
+        jeu.JoueurActuel().main.append(lettre)
+        jeu.tableau.SupprimerLettre(data.get("MAJIndex"),len(data.get("MAJligne"))-2) ## AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        emit('MotInvalide', {'message' : 'Mot invalide'} , to=sid) 
+        jeu.PasserTour()
+        emit('miseAJourTable', {
             'ligneIndex': data.get("MAJIndex"),
             'nouvelleLigne': jeu.tableau.colonnes[data.get("MAJIndex")],
             'table': jeu.tableau.colonnes

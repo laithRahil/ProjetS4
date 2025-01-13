@@ -56,7 +56,7 @@ tour_De_Role = []
 timer_global = None  # Référence au timer global
 timer_en_cours = False
 
-TAILLE_MAX_LETTRES=random.randint(5,10)
+TAILLE_MAX_LETTRES = 7
 
 @app.route('/')
 def index():
@@ -341,7 +341,7 @@ def initialiseLettre(lettres):
     global listPlusLongMot
     global FDJ_lettres
     FDJ_lettres = lettres
-    listPlusLongMot=plusLongMots(lettres,len(lettres))
+    listPlusLongMot=plusLongMots(lettres,len(lettres))# 7 a la place de len(lettres)
     # socketio.emit('ListeDeLettre',listPlusLongMot)
     print(f"Lettres initialisées : {lettres}")
     print(f"Mots les plus longs trouvés : {listPlusLongMot}")
@@ -375,8 +375,7 @@ def initialiseLettre(lettres):
             return 
         else:
             if sid not in  players_mots:
-                players_mots[sid]=[]  #initialise les identifiants dans le dictionnaire players_mot
-            players_mots[sid].append(mot)   #chaque identifiants est associé ses mots saisis
+                players_mots[sid]=mot  #initialise les identifiants dans le dictionnaire players_mot
         
         for sid in players_sid.keys():
                 if sid not in players_mots.keys():
