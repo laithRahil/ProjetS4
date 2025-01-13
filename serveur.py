@@ -15,6 +15,7 @@ import sys
 from Joueur import Joueur
 from Tableau import Tableau
 from Partie import Partie
+import requests
 
 
 # Détermine le chemin absolu du répertoire où se trouve le script
@@ -44,6 +45,7 @@ players_connected_OPM =0
 
 ListPlayer_PLM=[]
 ListPlayer_OPM={}
+ListPlayer_BANANE = []
 
 players_sid = {}
 players_mots={}
@@ -56,7 +58,9 @@ tour_De_Role = []
 timer_global = None  # Référence au timer global
 timer_en_cours = False
 
-TAILLE_MAX_LETTRES = 7
+TAILLE_MAX_LETTRES = random.randint(5,10)
+
+REGIME = []
 
 @app.route('/')
 def index():
@@ -341,7 +345,8 @@ def initialiseLettre(lettres):
     global listPlusLongMot
     global FDJ_lettres
     FDJ_lettres = lettres
-    listPlusLongMot=plusLongMots(lettres,len(lettres))# 7 a la place de len(lettres)
+    listPlusLongMot=plusLongMots(lettres,7)# 7 a la place de len(lettres)
+    print("taille de listPlusLongMot = ",len(listPlusLongMot))
     # socketio.emit('ListeDeLettre',listPlusLongMot)
     print(f"Lettres initialisées : {lettres}")
     print(f"Mots les plus longs trouvés : {listPlusLongMot}")
@@ -390,8 +395,8 @@ def ReqHint(data):
     if indice == 2 :
         mot_au_hasard = random.randint(0,len(listPlusLongMot))
         ##if mot_au_hasard ######## verbe 
-       ## if mot_au_hasard ###### nom :?
-       ## if mot_au_hasard ##### adverbe 
+        ## if mot_au_hasard ###### nom :?
+        ## if mot_au_hasard ##### adverbe
         
         emit('natureMot')
     
@@ -549,8 +554,46 @@ def handel_mot_ligne(data):
 
 
 
+def genererRegime():
+    frequences = {
+        'A': 14, 'B': 3, 'C': 4, 'D': 4, 'E': 21, 'F': 3,
+        'G': 2, 'H': 2, 'I': 12, 'J': 1, 'K': 1, 'L': 7,
+        'M': 4, 'N': 9, 'O': 9, 'P': 3, 'Q': 1, 'R': 9,
+        'S': 9, 'T': 9, 'U': 9, 'V': 3, 'W': 1, 'X': 1,
+        'Y': 1, 'Z': 2
+    }
+    regime = []
+    for lettre, frequence in frequences.items():
+        regime.extend([lettre] * frequence)
+
+    random.shuffle(regime)
+
+    return regime
 
 
+REGIME = genererRegime()
+
+def genererCarteJoueurs(nbJoueurs):
+    listeTuiles = []
+    if 2 <= nbJoueurs <= 4:
+        nbTuilesParJoueur = 21
+    elif 5 <= nbJoueurs <= 6:
+        nbTuilesParJoueur = 15
+    elif 7 <= nbJoueurs <= 8:
+        nbTuilesParJoueur = 11
+    
+    for joueur in range(nbJoueurs):
+        lettresJoueur = []
+        for _ in range(nbTuilesParJoueur):
+            lettresJoueur.append(REGIME.pop(0))  
+        listeTuiles.append(lettresJoueur)
+    
+    return listeTuiles
+
+def fin_de_banane():
+    if len(REGIME) < len(ListPlayer_BANANE):
+        return True
+    
 
 
 if __name__ == '__main__':  
