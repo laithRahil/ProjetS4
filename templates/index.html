@@ -284,6 +284,18 @@
             Indice.textContent = data.nbr;
             emplacementIndice.appendChild(Indice);
         });
+        socket.on('natureMotVerbe',(data)=>{
+            const emplacementIndice = document.getElementById("Indices");
+            const Indice = document.createElement('li');
+            Indice.textContent = data.defVerbe;
+            emplacementIndice.appendChild(Indice);
+        });
+        socket.on('natureMotPasVerbe',(data)=>{
+            const emplacementIndice = document.getElementById("Indices");
+            const Indice = document.createElement('li');
+            Indice.textContent = data.defMot;
+            emplacementIndice.appendChild(Indice);
+        });
         socket.on('indicePremiereLettre',(data)=>{
             const emplacementIndice = document.getElementById("Indices");
             const Indice = document.createElement('li');
