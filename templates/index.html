@@ -33,6 +33,8 @@
             <button onclick="demandeConsonne()" id="boutton_consonne" class="btn btn-primary">Demander une consonne</button>
             <input type="text" id="MotJoueur" class="form-control" placeholder="Saisir votre mot">
             <button onclick="sendWord()" class="btn btn-success">Envoyer</button>
+            <button onclick="reqHint()" id="bouttonIndice" class ="btn btn-primary" style="display:none;">demander un indice </button>
+            <div id ="Indices">Indice(s) : </div>
             <input type="text" id="messageInput" class="form-control" placeholder="Enter message">
             <button onclick="sendMessage()" class="btn btn-warning">Envoyer</button>
             <ul id="messages" class="list-group"></ul>
@@ -236,6 +238,8 @@
             phraseListeFinale.textContent=`les lettres finalles sont ${data.lettresFinales}, la partie commence, le plus long mot gagne !`; //dans le paragraphe, affiché la liste finale et la partie qui commence
             listeFinaleLettres.appendChild(phraseListeFinale);  // met le message dans la div listeLettresFinale
             socket.emit("ListeDeLettre",data.lettresFinales);//envoie au serveur les lettres finales demandées par les joueurs pour générer les mots les plus longs
+            document.getElementById("bouttonIndice").style.display="block";
+            
         })
 
         // Redirection vers la "page de jeu"
@@ -271,7 +275,21 @@
             socket.emit("motDuJoueur", motJoueur);
             document.getElementById("MotJoueur").value = '';
         }
-
+        function reqHint(){
+            socket.emit("demandeIndice","le_client_demande_un_indice");
+        }
+        socket.on('indiceNombreLettres',(data)=>{
+            const emplacementIndice = document.getElementById("Indices");
+            const Indice = document.createElement('li');
+            Indice.textContent = data.nbr;
+            emplacementIndice.appendChild(Indice);
+        });
+        socket.on('indicePremiereLettre',(data)=>{
+            const emplacementIndice = document.getElementById("Indices");
+            const Indice = document.createElement('li');
+            Indice.textContent = data.PremiereLettre;
+            emplacementIndice.appendChild(Indice);
+        });
         // Fonction pour envoyer un message
         function sendMessage() {
             var message = document.getElementById('messageInput').value;
@@ -299,6 +317,7 @@
             document.getElementById("afficherLettres").appendChild(item);
             // socket.emit("ListeDeLettre", data.lettres);
         });
+
         
 
         // Gestion de la validation du mot du joueur

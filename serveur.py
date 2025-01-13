@@ -382,7 +382,24 @@ def initialiseLettre(lettres):
                 if sid not in players_mots.keys():
                     players_mots[sid]=[]
 
-
+@socketio.on('demandeIndice')
+def ReqHint(data):
+    global listPlusLongMot
+    indice = 3
+    if indice == 1 :
+        emit('indiceNombreLettres',{'nbr': "le mot le plus long a "+str(len(listPlusLongMot[0]))+" lettres"})
+    if indice == 2 :
+        mot_au_hasard = random.randint(0,len(listPlusLongMot))
+        ##if mot_au_hasard ######## verbe 
+       ## if mot_au_hasard ###### nom :?
+       ## if mot_au_hasard ##### adverbe 
+        
+        emit('natureMot')
+    
+    if indice == 3:
+        mot_au_hasard = random.randint(0,len(listPlusLongMot)-1)
+        emit('indicePremiereLettre',{'PremiereLettre': " la premiere lettre d'un des mot les plus longs est : "+listPlusLongMot[mot_au_hasard][0]})
+        
 
 def fin_de_jeu():
         global FDJ_lettres
@@ -412,7 +429,7 @@ def fin_de_jeu():
 
         mots_max = filtrer_mots_max(liste_mot_plus_long_joueurs)
         
-        mots_plus_long_des_joueurs = [mot for mots in mots_max.values()for mot in mots] #crée une liste qui contient tous les plus longs mots saisis par les joueurs
+        mots_plus_long_des_joueurs = [mot for mots in mots_max.values()for mot in mots ] #crée une liste qui contient tous les plus longs mots saisis par les joueurs
         
         mot_le_plus_long =  max(mots_plus_long_des_joueurs, key=len) if mots_plus_long_des_joueurs else "" #prend le mot LE plus long de la liste contenant tous les mots les plus longs saisis par les joueurs
         gagnants=[sid for sid , mots in liste_mot_plus_long_joueurs.items() if mot_le_plus_long in mots or len(mots)>= len(mot_le_plus_long)] # initialise une liste contenants tous les gagnants qui ont saisis le mot le plus long ou bien un mot de meme longueur
