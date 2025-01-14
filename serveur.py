@@ -614,6 +614,16 @@ def genererRegime():
 
 REGIME = genererRegime()
 
+@socketio.on('demandeLettresBananaSolitaire')
+def genererCarteSolitaire(data):
+    listeTuiles = []
+    for _ in range(data):
+        listeTuiles.extend(REGIME.pop(0))  
+    
+    emit('demandeLettresBananaSolitaire',{'listeSolitaire',listeTuiles},broadcast=True)
+
+
+
 def genererCarteJoueurs(nbJoueurs):
     listeTuiles = []
     if 2 <= nbJoueurs <= 4:
