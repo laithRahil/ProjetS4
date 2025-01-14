@@ -47,11 +47,85 @@
             onkeyup="AfficheRange2(this.value)"/>
             <label id='nbrltr'>nombre de lettres à prendre </label>
             <div id="nombreLettresValeur"> nombre de lettres :</div></br>
-            
             <input id="NombresChoisis" type="submit" value="confirmer"></br>
         </div>
+        <div id="pioche"  class="d-flex align-items-center justify-content-end bg-light border"
+         style="width: 150px; height: 200px; cursor: pointer; position: absolute; top: 10px; right: 10px;">
+            <button id='piocheLettre'  class="btn btn-primary w-100 h-100">piocher une lettre</button>
+        </div>
+        <div id="lettresJoueur" class="draggable-element d-flex align-items-center justify-content-center bg-light border"
+        draggable="true"
+        style="width: 50px; height: 60px; cursor: pointer;">
+       A
+        </div>
+        <div class="container my-5">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <!-- Générer les en-têtes de colonnes -->
+                            <script>
+                                for (let i = 1; i <= 21; i++) {
+                                    document.write(`<th>${i}</th>`);
+                                }
+                            </script>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Générer les lignes et colonnes -->
+                        <script>
+                            for (let i = 1; i <= 21; i++) {
+                                document.write('<tr>');
+                                document.write(`<th>${i}</th>`); // Colonne de l'index des lignes
+                                for (let j = 1; j <= 21; j++) {
+                                    document.write(`<td id="td${i}-${j}"></td>`); // donne à chaque ligne un id unique qu'on utilisera pour tester le mot formé
 
-     
+                                }
+                                document.write('</tr>');
+                            }
+                        </script>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <script>
+            
+            const lettresJoueur = document.getElementById('lettresJoueur'); //fait en sorte que la lettre peut etre drag
+            lettresJoueur.addEventListener('dragstart', (event) => {
+                event.dataTransfer.setData('text/plain', event.target.id); // Enregistrer l'ID de l'élément glissé
+                console.log('Dragstart:', event.target.id);
+            });
+            // Activer le Drag and Drop
+            const cells = document.querySelectorAll('td');
+    
+            cells.forEach((cell) => {
+                // Permettre le drop
+                cell.addEventListener('dragover', (event) => {
+                    event.preventDefault(); // Empêche le comportement par défaut pour autoriser le drop
+                    cell.classList.add('drag-over'); // Ajouter un style pour indiquer la cible
+                });
+        
+                // Supprimer le style lorsqu'on quitte la cellule
+                cell.addEventListener('dragleave', () => {
+                    cell.classList.remove('drag-over');
+                });
+        
+                // Gérer le drop
+                cell.addEventListener('drop', (event) => {
+                    event.preventDefault();
+                    const draggableId = event.dataTransfer.getData('text/plain'); // Récupérer l'ID de l'élément
+                    const draggableElement = document.getElementById(draggableId);
+        
+                    if (draggableElement) {
+                        cell.appendChild(draggableElement); // Déplacer l'élément dans la cellule
+                        console.log('Dropped:', draggableElement.id, 'in cell:', cell);
+                    }
+        
+                    cell.classList.remove('drag-over');
+                });
+            });
+        </script>
 
     </div>
 
