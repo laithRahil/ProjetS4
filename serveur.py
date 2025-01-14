@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 import urllib.request
 import csv
 import requests
-
+from bananas import WordGrid
 # Détermine le chemin absolu du répertoire où se trouve le script
 dictionnaire_dir = os.path.dirname(os.path.abspath(__file__))
 
@@ -555,7 +555,7 @@ def handel_mot_ligne(data):
                 'nouvelleLigne': data.get("MAJligne"),
                 'table': jeu.tableau.colonnes}, broadcast=True)
         else : 
-             emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
+            emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
         Manche_terminer=jeu.ValiderManche()
         if (Manche_terminer):
             if (jeu.FinPartie(gangant)):
@@ -564,20 +564,19 @@ def handel_mot_ligne(data):
             else:
                 emit('PartieNonTerminer', {'message':'fin de manche sans Gagnant'}, broadcast=True)
     
-    else : 
-             
-             
-     lettre=plateau.PiocherLettre()
-     jeu.JoueurActuel().main.append(lettre)
-     jeu.tableau.SupprimerLettre(data.get("MAJIndex"),len(data.get("MAJligne"))-1) ## AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-     emit('MotInvalide', {'message' : 'Mot invalide'} , to=sid) 
-     jeu.PasserTour()
-     emit('miseAJourTable', {
-            'ligneIndex': data.get("MAJIndex"),
-            'nouvelleLigne': jeu.tableau.colonnes[data.get("MAJIndex")],
-            'table': jeu.tableau.colonnes
-        }, broadcast=True)
+    else :          
         
+        lettre=plateau.PiocherLettre()
+        jeu.JoueurActuel().main.append(lettre)
+        jeu.tableau.SupprimerLettre(data.get("MAJIndex"),len(data.get("MAJligne"))-1) ## AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        emit('MotInvalide', {'message' : 'Mot invalide'} , to=sid) 
+        jeu.PasserTour()
+        emit('miseAJourTable', {
+                'ligneIndex': data.get("MAJIndex"),
+                'nouvelleLigne': jeu.tableau.colonnes[data.get("MAJIndex")],
+                'table': jeu.tableau.colonnes
+            }, broadcast=True)
+            
 #data recois 3 choses 1 le index de tableau toucher et un dictionnaire qiui contient le letrte ajouter avec leur index dams la lign et le list de tout les lettres
         
 
@@ -587,6 +586,28 @@ def handel_mot_ligne(data):
     #lettre=jeu.tableau.PiocherLettre()
     #jeu.JoueurActuel().main.append(lettre)
 
+##############################################################################################
+############################################################################################
+
+
+@socketio.on('GridDeJeu')
+def handel_fin_jeu(data):
+    with open('dictionnaire.txt', 'r') as f:
+        wordlist = [line.strip() for line in f]  # Lecture et nettoyage des mots
+    
+    words_in_grid = WordGrid.extract_words_from_grid(data)  # Extraction des mots
+    grid = WordGrid(words_in_grid) 
+
+    all_valid = grid.all_words_valid(wordlist)
+    print("\nTous les mots sont valides :", all_valid)
+
+    if all_valid:
+        emit('joueurGangant', {'message' :'le joueur a gagne'})
+    else:
+        emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
+
+
+    
 
 
 

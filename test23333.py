@@ -1,62 +1,71 @@
-import os
 
-def charger_donnees(fichier):
-    """ Load data from a dictionary file into a list. """
-    liste_donnees = []
-    with open(fichier, 'r') as file:
-        for line in file:
-            liste_donnees.append(line.strip())
-    return liste_donnees
 
-dictionnaire_dir = os.path.dirname(os.path.abspath(__file__))
-FichierDictionnaire = os.path.join(dictionnaire_dir, "dictionnaire.txt")
-dicoListe = charger_donnees(FichierDictionnaire)
 
-def recherche_dichotomique(liste, valeur):
-    """ Perform a binary search to determine if a word is in the sorted list. """
-    debut, fin = 0, len(liste) - 1
-    while debut <= fin:
-        milieu = (debut + fin) // 2
-        if liste[milieu] < valeur:
-            debut = milieu + 1
-        elif liste[milieu] > valeur:
-            fin = milieu - 1
-        else:
-            return True
-    return False
+import argparse
+import logging
+import random
+from collections import Counter
+from itertools import chain
+from string import ascii_uppercase
+from flask import Flask, render_template
+from flask_socketio import SocketIO, emit
+from collections import Counter
 
-def dansDictionnaire(mot):
-    index = recherche_dichotomique(dicoListe,mot[0])
-    # print(type(index))
-    milieu = index
-    while index < len(dicoListe) and dicoListe[index][0] == mot[0]:
-        if dicoListe[index] == mot:
-            return True
-        index += 1
-    index = milieu - 1
-    while index >= 0 and dicoListe[index][0] == mot[0]:
-        if dicoListe[index] == mot:
-            return True
-        index -= 1
-    return False
 
-def genererMots(l, taille_max):
-    print(f"Génération de mots jusqu'à la taille {taille_max}...")
-    print(l)
-    mots_actuels = l.copy()  # Commence avec les lettres individuelles
-    tous_les_mots = list(set(mots_actuels)) # Copie initiale pour stocker tous les mots générés sans doublons
-    
-    for taille in range(2, taille_max + 1):
-        nouveaux_mots = []
-        for mot in mots_actuels:
-            for lettre in l:
-                nouveauMot = mot + lettre
-                if dansDictionnaire(nouveauMot):
-                    nouveaux_mots.append(nouveauMot)
-                    print(f"Mot {nouveauMot} ajouté.")      
-        tous_les_mots.extend(nouveaux_mots)  # Ajoute les nouveaux mots à la liste de tous les mots
-        mots_actuels = nouveaux_mots  # Met à jour la liste des mots actuels pour la prochaine taille
-    print(list(set(tous_les_mots)))
-    return list(set(tous_les_mots))   #renvoi la liste sans doublons
 
-print(genererMots(['a', 'b','v','i', 'e','s','f','e','r'],4))
+DOWN, ACROSS = 'down', 'across'
+BLANK_CHAR = '.'
+
+
+def extract_words_from_grid(grid):
+    word_list = []
+
+    # Extraire les mots horizontaux
+    for y, row in enumerate(grid):
+        current_word = []
+        start_x = 0
+        for x, char in enumerate(row):
+            if char != BLANK_CHAR:
+                if not current_word:
+                    start_x = x  # Début d'un nouveau mot
+                current_word.append(char)
+            elif current_word:
+                if len(current_word) > 1:  # S'assurer que le mot a au moins deux lettres
+                    word_list.append((''.join(current_word), start_x, y, ACROSS))
+                current_word = []  # Réinitialiser le mot actuel après l'avoir enregistré
+        if current_word and len(current_word) > 1:  # Vérifier si un mot se termine à la fin de la ligne
+            word_list.append((''.join(current_word), start_x, y, ACROSS))
+
+    # Extraire les mots verticaux
+    for x in range(len(grid[0])):  # Supposer que toutes les lignes ont la même longueur
+        current_word = []
+        start_y = 0
+        for y in range(len(grid)):
+            char = grid[y][x]
+            if char != BLANK_CHAR:
+                if not current_word:
+                    start_y = y  # Début d'un nouveau mot
+                current_word.append(char)
+            elif current_word:
+                if len(current_word) > 1:  # S'assurer que le mot a au moins deux lettres
+                    word_list.append((''.join(current_word), x, start_y, DOWN))
+                current_word = []
+        if current_word and len(current_word) > 1:  # Vérifier si un mot se termine à la fin de la colonne
+            word_list.append((''.join(current_word), x, start_y, DOWN))
+
+    return word_list
+
+# Exemple d'utilisation
+grid = [
+    ['.', '.', '.', '.', '.', '.', 'C', '.', '.', '.', '.', '.', '.', '.', '.'],
+    ['.', '.', '.', '.', '.', '.', 'H', '.', '.', '.', '.', '.', '.', '.', '.'],
+    ['A', 'L', 'A', 'N', 'G', 'U', 'I', 'S', 'S', 'E', 'M', 'E', 'N', 'T', 'S'],
+    ['.', '.', '.', '.', '.', '.', 'M', '.', '.', '.', '.', '.', '.', '.', '.'],
+    ['.', '.', '.', '.', '.', 'V', 'I', 'F', '.', '.', '.', '.', '.', '.', '.'],
+    ['.', '.', '.', '.', '.', '.', 'Q', '.', '.', '.', '.', '.', '.', '.', '.'],
+    ['.', '.', '.', '.', '.', 'V', 'U', '.', '.', '.', '.', '.', '.', '.', '.'],
+    ['.', '.', '.', '.', '.', '.', 'E', '.', '.', '.', '.', '.', '.', '.', '.']
+]
+
+word_list = extract_words_from_grid(grid)
+print(word_list)
