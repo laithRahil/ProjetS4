@@ -43,15 +43,106 @@
     </div>
     <div id="pageBananaSolitaire" class="container mt-5" style="display:none;">
         <div id="NombreLettres">
-            <input type="range" id="choixLettresNombres"  min="16" max="25" value="21" step="1" onchange="AfficheRange2(this.value)"
+            <input type="range" id="choixLettresNombres"  min="5" max="7" value="6" step="1" onchange="AfficheRange2(this.value)"
             onkeyup="AfficheRange2(this.value)"/>
             <label id='nbrltr'>nombre de lettres à prendre </label>
             <div id="nombreLettresValeur"> nombre de lettres :</div></br>
-            
             <input id="NombresChoisis" type="submit" value="confirmer"></br>
         </div>
+        <div id="pioche"  class="d-flex align-items-center justify-content-end bg-light border"
+         style="width: 120px; height: 180px; cursor: pointer; position: absolute; top: 10px; right: 10px;">
+            <button id='piocheLettre'  class="btn btn-primary w-100 h-100">piocher une lettre</button>
+        </div>
+        <div id="lettresJoueur" class="d-flex justify-content-start gap-2">
+        </div>
+        <div class="container my-5">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <!-- Générer les en-têtes de colonnes -->
+                            <script>
+                                for (let i = 0; i <= 20; i++) {
+                                    document.write(`<th>${i}</th>`);
+                                }
+                            </script>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Générer les lignes et colonnes -->
+                        <script>
+                            for (let i = 0; i <= 20; i++) {
+                                document.write('<tr>');
+                                document.write(`<th>${i}</th>`); // Colonne de l'index des lignes
+                                for (let j = 1; j <= 21; j++) {
+                                    document.write(`<td id="td${i}-${j}"></td>`); // donne à chaque ligne un id unique qu'on utilisera pour tester le mot formé
 
-     
+                                }
+                                document.write('</tr>');
+                            }
+                        </script>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <script>
+            
+            let listeMot=[];
+            for (let i = 1; i < 22; i++) {
+                listeMot.push(new Array(21).fill('.'));
+            }
+            console.log(listeMot);
+            // Activer le Drag and Drop
+            const cells = document.querySelectorAll('td');
+    
+            cells.forEach((cell) => {
+                // Permettre le drop
+                cell.addEventListener('dragover', (event) => {
+                    event.preventDefault(); // Empêche le comportement par défaut pour autoriser le drop
+                    cell.classList.add('drag-over'); // Ajouter un style pour indiquer la cible
+                });
+        
+                // Supprimer le style lorsqu'on quitte la cellule
+                cell.addEventListener('dragleave', () => {
+                    cell.classList.remove('drag-over');
+                });
+        
+                // Gérer le drop
+                cell.addEventListener('drop', (event) => {
+                    event.preventDefault();
+                    const draggableId = event.dataTransfer.getData('text/plain'); // Récupérer l'ID de l'élément
+                    const draggableElement = document.getElementById(draggableId);
+        
+                    if (draggableElement) {
+                        let oldParent = draggableElement.parentElement;
+                        if (oldParent && oldParent.tagName === 'TD') {
+                            const oldCoord = oldParent.id;
+                            const oldDash = oldCoord.indexOf('-');
+                            const oldX = parseInt(oldCoord.substring(2, oldDash), 10);
+                            const oldY = parseInt(oldCoord.substring(oldDash + 1), 10);
+                            listeMot[oldX][oldY - 1] = '.'; // Supprimer l'ancien emplacement
+                        }
+                        cell.appendChild(draggableElement); // Déplacer l'élément dans la cellule
+                        const coord = cell.id;
+                        const firstDash = coord.indexOf('-'); // Position du premier '-'
+                        const x = parseInt(coord.substring(2, firstDash), 10); 
+                        const y = parseInt(coord.substring(firstDash + 1), 10);
+                        listeMot[x][y-1]=draggableElement.textContent;
+                        console.log('Dropped:', draggableElement.id, 'in cell:', cell);
+                        console.log('liste',listeMot);
+                        const emplacementLettresBanana = document.getElementById('lettresJoueur');
+                        if (emplacementLettresBanana.querySelectorAll('div').length==0){
+                            socket.emit('GridDeJeu',{ 
+                                grille : listeMot
+                            });
+                        }
+                    }
+        
+                    cell.classList.remove('drag-over');
+                });
+            });
+        </script>
 
     </div>
 
@@ -291,6 +382,40 @@
             const nbr = document.getElementById('nbrltr');
             nbr.remove();
         }
+        socket.on('envoieLettresBananaSolitaire',(data)=>{
+            const lettres= data.listeSolitaire;
+            const emplacementLettresBanana= document.getElementById('lettresJoueur');
+            for ( let i=0; i<lettres.length;i++){
+                const NouvelleLettre=document.createElement('div');
+                NouvelleLettre.setAttribute('id',`lettresJoueur${i}`);
+                NouvelleLettre.setAttribute('class',"draggable-element d-flex align-items-center justify-content-center bg-light border");
+                NouvelleLettre.setAttribute('draggable','true');
+                NouvelleLettre.setAttribute('style',"width: 50px; height: 60px; cursor: pointer;");
+                NouvelleLettre.textContent=lettres[i];
+                emplacementLettresBanana.appendChild(NouvelleLettre);
+                const lettresJoueur = document.getElementById(`lettresJoueur${i}`); //fait en sorte que la lettre peut etre drag
+                lettresJoueur.addEventListener('dragstart', (event) => {
+                    event.dataTransfer.setData('text/plain', event.target.id); // Enregistrer l'ID de l'élément glissé
+                    console.log('Dragstart:', event.target.id);
+                    });
+            }
+            
+            
+            
+        });
+        socket.on('joueurGangant',(data)=>{
+            console.log(data.message);
+        });
+        socket.on('GridInvalid',(data)=>{
+            console.log(data.message);
+        });
+        
+        
+        
+        
+
+
+
         document.getElementById("CommencerLaPartieSansMaxJoueurs_PLM").addEventListener("click",commencerPartie_PLM);
         function commencerPartie_PLM(){ //fonction pour démarrer la partie sans attendre tous les joueurs
             socket.emit('demandeAuServeurDeLancerLaPartie_PLM','PARTIIIIIIE OUUUUUVRE TOI !!'); // envoie au serveur qu'un joueur veut commencer la partie plus long mot

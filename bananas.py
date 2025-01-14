@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-
 '''Bananagrams solver.'''
 
 import argparse
@@ -402,4 +400,8 @@ def main(args):
 
 
 if __name__ == '__main__':
+<<<<<<< HEAD
     main(parse_args())
+=======
+    main(parse_args())
+>>>>>>> 28920540b040bb4114f870a36cef54fe18be6f89

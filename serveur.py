@@ -16,10 +16,11 @@ from Joueur import Joueur
 from Tableau import Tableau
 from Partie import Partie
 from bs4 import BeautifulSoup
-import urllib.request
-import csv
 import requests
-from bananas import WordGrid
+from bananas import WordGrid 
+
+
+
 # Détermine le chemin absolu du répertoire où se trouve le script
 dictionnaire_dir = os.path.dirname(os.path.abspath(__file__))
 
@@ -47,6 +48,7 @@ players_connected_OPM =0
 
 ListPlayer_PLM=[]
 ListPlayer_OPM={}
+ListPlayer_BANANE = []
 
 players_sid = {}
 players_mots={}
@@ -59,7 +61,9 @@ tour_De_Role = []
 timer_global = None  # Référence au timer global
 timer_en_cours = False
 
-TAILLE_MAX_LETTRES=random.randint(5,10)
+TAILLE_MAX_LETTRES = random.randint(5,10)
+
+REGIME = []
 
 @app.route('/')
 def index():
@@ -164,10 +168,6 @@ def handle_start_game(sid):
     sid = request.sid
     emit('redirigerBananaSolitaire',{'url':'/index'},to=sid)
     
-@socketio.on('demandeLettresBananaSolitaire')
-def handle_envoieLettres(data):
-    nombre_de_lettres = data['nombreLettres']
-    print(nombre_de_lettres)
 
 @socketio.on('disconnect')
 def handle_disconnect():  
@@ -354,7 +354,8 @@ def initialiseLettre(lettres):
     global listPlusLongMot
     global FDJ_lettres
     FDJ_lettres = lettres
-    listPlusLongMot=plusLongMots(lettres,len(lettres))
+    listPlusLongMot=plusLongMots(lettres,7)# 7 a la place de len(lettres)
+    print("taille de listPlusLongMot = ",len(listPlusLongMot))
     # socketio.emit('ListeDeLettre',listPlusLongMot)
     print(f"Lettres initialisées : {lettres}")
     print(f"Mots les plus longs trouvés : {listPlusLongMot}")
@@ -388,8 +389,7 @@ def initialiseLettre(lettres):
             return 
         else:
             if sid not in  players_mots:
-                players_mots[sid]=[]  #initialise les identifiants dans le dictionnaire players_mot
-            players_mots[sid].append(mot)   #chaque identifiants est associé ses mots saisis
+                players_mots[sid]=mot  #initialise les identifiants dans le dictionnaire players_mot
         
         for sid in players_sid.keys():
                 if sid not in players_mots.keys():
@@ -416,9 +416,9 @@ def ReqHint(data):
         print(listedef)
         if listedef[1]=='v.' or listedef[1]=='part.' or listedef[1]=='adj.':
             if listedef[-3]=='du'  and listedef[-2]=='verbe':
-             emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-3])})
-             indice +=1
-             return
+                emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-3])})
+                indice +=1
+                return
             if listedef[-2]=='de' or listedef[-2]=='of':
                 emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-2])})
                 indice +=1
@@ -611,9 +611,118 @@ def handel_fin_jeu(data):
 
 
 
+def genererRegime():
+    frequences = {
+        'A': 14, 'B': 3, 'C': 4, 'D': 4, 'E': 21, 'F': 3,
+        'G': 2, 'H': 2, 'I': 12, 'J': 1, 'K': 1, 'L': 7,
+        'M': 4, 'N': 9, 'O': 9, 'P': 3, 'Q': 1, 'R': 9,
+        'S': 9, 'T': 9, 'U': 9, 'V': 3, 'W': 1, 'X': 1,
+        'Y': 1, 'Z': 2
+    }
+    regime = []
+    for lettre, frequence in frequences.items():
+        regime.extend([lettre] * frequence)
+
+    random.shuffle(regime)
+
+    return regime
+
+
+REGIME = genererRegime()
+
+@socketio.on('demandeLettresBananaSolitaire')
+def genererCarteSolitaire(data):
+    global REGIME
+    listeTuiles = []
+    
+    for _ in range(int(data['nombreLettres'])):
+        listeTuiles.extend(REGIME.pop(0))  
+    
+    emit('envoieLettresBananaSolitaire',{'listeSolitaire':listeTuiles},broadcast=True)
 
 
 
+def genererCarteJoueurs(nbJoueurs):
+    listeTuiles = []
+    global REGIME
+    if 2 <= nbJoueurs <= 4:
+        nbTuilesParJoueur = 21
+    elif 5 <= nbJoueurs <= 6:
+        nbTuilesParJoueur = 15
+    elif 7 <= nbJoueurs <= 8:
+        nbTuilesParJoueur = 11
+    
+    for joueur in range(nbJoueurs):
+        lettresJoueur = []
+        for _ in range(nbTuilesParJoueur):
+            lettresJoueur.append(REGIME.pop(0))  
+        listeTuiles.append(lettresJoueur)
+    
+    return listeTuiles
+
+#def handle_gille(grille):
+    mot=''
+    listeMotx =[]
+    listeMoty=[]
+    for i in range(21):
+        for j in range(21):
+            if grille[i][j] != '.' :
+                mot+=grille[i][j]
+            elif mot:  # Si on trouve un '.' et qu'un mot a été construit
+                listeMotx.append(mot)  # Ajouter le mot à la liste
+                mot = ''  # Réinitialiser le mot
+        # Après avoir terminé une ligne, ajouter le mot s'il en reste un
+        if mot:
+            listeMotx.append(mot)
+            mot = ''  # Réinitialiser pour la prochaine ligne
+    for i in range(21):
+        for j in range(21):
+            if grille[j][i] != '.' :
+                mot+=grille[j][i]
+            elif mot:  # Si on trouve un '.' et qu'un mot a été construit
+                listeMoty.append(mot)  # Ajouter le mot à la liste
+                mot = ''  # Réinitialiser le mot
+        # Après avoir terminé une ligne, ajouter le mot s'il en reste un
+        if mot:
+            listeMoty.append(mot)
+            mot = ''  # Réinitialiser pour la prochaine ligne
+    print(listeMoty)
+    for mot in listeMotx :
+        if len(mot)!=1 :
+            if dansDictionnaire(mot) == False :
+                return False
+    for mot in listeMoty :
+        if len(mot)!=1 :
+            if dansDictionnaire(mot) == False :
+                return False
+    return True
+    
+                
+grid= WordGrid()
+
+#@socketio.on('GridDeJeu')
+#def handel_fin_jeu(data):
+    
+ #   if handle_gille(data['grille']) == True :
+  #      emit('joueurGangant',{'message': 'vous avez gagner'},broadcast=True)
+ #   else:
+  #      emit('GridInvalid',{'message': 'vous avez perdu'},broadcast=True)
+
+@socketio.on('GridDeJeu')
+def handel_fin_jeu(data):
+    with open('dictionnaire.txt', 'r') as f:
+        wordlist = [line.strip() for line in f]  # Lecture et nettoyage des mots
+
+    words_in_grid = WordGrid.extract_words_from_grid(data['grille'])  # Extraction des mots
+    grid = WordGrid(words_in_grid) 
+
+    all_valid = grid.all_words_valid(wordlist)
+    print("\nTous les mots sont valides :", all_valid)
+
+    if all_valid:
+        emit('joueurGangant', {'message' :'le joueur a gagne'})
+    else:
+        emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
 
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
