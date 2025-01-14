@@ -16,10 +16,8 @@ from Joueur import Joueur
 from Tableau import Tableau
 from Partie import Partie
 from bs4 import BeautifulSoup
-import urllib.request
-import csv
 import requests
-from bananas import WordGrid
+from bananas import WordGrid 
 
 
 
@@ -641,20 +639,69 @@ def genererCarteJoueurs(nbJoueurs):
     
     return listeTuiles
 
-
+#def handle_gille(grille):
+    mot=''
+    listeMotx =[]
+    listeMoty=[]
+    for i in range(21):
+        for j in range(21):
+            if grille[i][j] != '.' :
+                mot+=grille[i][j]
+            elif mot:  # Si on trouve un '.' et qu'un mot a été construit
+                listeMotx.append(mot)  # Ajouter le mot à la liste
+                mot = ''  # Réinitialiser le mot
+        # Après avoir terminé une ligne, ajouter le mot s'il en reste un
+        if mot:
+            listeMotx.append(mot)
+            mot = ''  # Réinitialiser pour la prochaine ligne
+    for i in range(21):
+        for j in range(21):
+            if grille[j][i] != '.' :
+                mot+=grille[j][i]
+            elif mot:  # Si on trouve un '.' et qu'un mot a été construit
+                listeMoty.append(mot)  # Ajouter le mot à la liste
+                mot = ''  # Réinitialiser le mot
+        # Après avoir terminé une ligne, ajouter le mot s'il en reste un
+        if mot:
+            listeMoty.append(mot)
+            mot = ''  # Réinitialiser pour la prochaine ligne
+    print(listeMoty)
+    for mot in listeMotx :
+        if len(mot)!=1 :
+            if dansDictionnaire(mot) == False :
+                return False
+    for mot in listeMoty :
+        if len(mot)!=1 :
+            if dansDictionnaire(mot) == False :
+                return False
+    return True
+    
+                
 grid= WordGrid()
+
+#@socketio.on('GridDeJeu')
+#def handel_fin_jeu(data):
+    
+ #   if handle_gille(data['grille']) == True :
+  #      emit('joueurGangant',{'message': 'vous avez gagner'},broadcast=True)
+ #   else:
+  #      emit('GridInvalid',{'message': 'vous avez perdu'},broadcast=True)
 
 @socketio.on('GridDeJeu')
 def handel_fin_jeu(data):
-    grid._grid_words=grid.extract_words_from_grid(data)
+    with open('dictionnaire.txt', 'r') as f:
+        wordlist = [line.strip() for line in f]  # Lecture et nettoyage des mots
 
-    resultat=grid.all_words_valid(grid.all_words)
-    if resultat:
+    words_in_grid = WordGrid.extract_words_from_grid(data['grille'])  # Extraction des mots
+    grid = WordGrid(words_in_grid) 
+
+    all_valid = grid.all_words_valid(wordlist)
+    print("\nTous les mots sont valides :", all_valid)
+
+    if all_valid:
         emit('joueurGangant', {'message' :'le joueur a gagne'})
     else:
         emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
-
-
 
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
