@@ -143,6 +143,7 @@ def handle_New_Player(data):
                 print(joueur.main)
                 emit('MainJoueur',{'Main':joueur.main },to=joueur.sid)
 
+
 @socketio.on('demandeAuServeurDeLancerLaPartie_OPM')    #fonction pour commencer la partie sans attendre que tous les joueurs rejoignent
 def handle_Start_Game(sid):
     global TAILLE_MAX_LETTRES
@@ -163,6 +164,15 @@ def handle_Start_Game(sid):
                 print(joueur.main)
                 emit('MainJoueur',{'Main':joueur.main },to=joueur.sid)
         
+@socketio.on('NouveauJoueurBananeSolitaire')
+def handle_start_game(sid):
+    sid = request.sid
+    emit('redirigerBananaSolitaire',{'url':'/index'},to=sid)
+    
+@socketio.on('demandeLettresBananaSolitaire')
+def handle_envoieLettres(data):
+    nombre_de_lettres = data['nombreLettres']
+    print(nombre_de_lettres)
 
 @socketio.on('disconnect')
 def handle_disconnect():  
