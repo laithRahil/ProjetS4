@@ -43,7 +43,7 @@
     </div>
     <div id="pageBananaSolitaire" class="container mt-5" style="display:none;">
         <div id="NombreLettres">
-            <input type="range" id="choixLettresNombres"  min="16" max="25" value="21" step="1" onchange="AfficheRange2(this.value)"
+            <input type="range" id="choixLettresNombres"  min="5" max="7" value="6" step="1" onchange="AfficheRange2(this.value)"
             onkeyup="AfficheRange2(this.value)"/>
             <label id='nbrltr'>nombre de lettres à prendre </label>
             <div id="nombreLettresValeur"> nombre de lettres :</div></br>
@@ -115,6 +115,14 @@
                     const draggableElement = document.getElementById(draggableId);
         
                     if (draggableElement) {
+                        let oldParent = draggableElement.parentElement;
+                        if (oldParent && oldParent.tagName === 'TD') {
+                            const oldCoord = oldParent.id;
+                            const oldDash = oldCoord.indexOf('-');
+                            const oldX = parseInt(oldCoord.substring(2, oldDash), 10);
+                            const oldY = parseInt(oldCoord.substring(oldDash + 1), 10);
+                            listeMot[oldX][oldY - 1] = '.'; // Supprimer l'ancien emplacement
+                        }
                         cell.appendChild(draggableElement); // Déplacer l'élément dans la cellule
                         const coord = cell.id;
                         const firstDash = coord.indexOf('-'); // Position du premier '-'
@@ -125,7 +133,7 @@
                         console.log('liste',listeMot);
                         const emplacementLettresBanana = document.getElementById('lettresJoueur');
                         if (emplacementLettresBanana.querySelectorAll('div').length==0){
-                            socket.emit('testGrille',{ 
+                            socket.emit('GridDeJeu',{ 
                                 grille : listeMot
                             });
                         }
@@ -394,6 +402,12 @@
             
             
             
+        });
+        socket.on('joueurGangant',(data)=>{
+            console.log(data.message);
+        });
+        socket.on('GridInvalid',(data)=>{
+            console.log(data.message);
         });
         
         
