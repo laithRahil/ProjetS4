@@ -19,6 +19,7 @@ from bs4 import BeautifulSoup
 import urllib.request
 import csv
 import requests
+from bananas import WordGrid
 
 
 
@@ -641,11 +642,18 @@ def genererCarteJoueurs(nbJoueurs):
     
     return listeTuiles
 
-# def fin_de_banane():
-#     if len(REGIME) < len(ListPlayer_BANANE):
-        
-        
-#         return True
+
+grid= WordGrid()
+
+@socketio.on('GridDeJeu')
+def handel_fin_jeu(data):
+    grid._grid_words=grid.extract_words_from_grid(data)
+
+    resultat=grid.all_words_valid(grid.all_words)
+    if resultat:
+        emit('joueurGangant', {'message' :'le joueur a gagne'})
+    else:
+        emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
 
 
 
