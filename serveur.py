@@ -169,10 +169,6 @@ def handle_start_game(sid):
     sid = request.sid
     emit('redirigerBananaSolitaire',{'url':'/index'},to=sid)
     
-@socketio.on('demandeLettresBananaSolitaire')
-def handle_envoieLettres(data):
-    nombre_de_lettres = data['nombreLettres']
-    print(nombre_de_lettres)
 
 @socketio.on('disconnect')
 def handle_disconnect():  
@@ -616,16 +612,19 @@ REGIME = genererRegime()
 
 @socketio.on('demandeLettresBananaSolitaire')
 def genererCarteSolitaire(data):
+    global REGIME
     listeTuiles = []
-    for _ in range(data):
+    
+    for _ in range(int(data['nombreLettres'])):
         listeTuiles.extend(REGIME.pop(0))  
     
-    emit('demandeLettresBananaSolitaire',{'listeSolitaire',listeTuiles},broadcast=True)
+    emit('envoieLettresBananaSolitaire',{'listeSolitaire':listeTuiles},broadcast=True)
 
 
 
 def genererCarteJoueurs(nbJoueurs):
     listeTuiles = []
+    global REGIME
     if 2 <= nbJoueurs <= 4:
         nbTuilesParJoueur = 21
     elif 5 <= nbJoueurs <= 6:
@@ -641,6 +640,9 @@ def genererCarteJoueurs(nbJoueurs):
     
     return listeTuiles
 
+@socketio.on('testGrille')
+def handle_grille(data):
+    print(f'ca marche {data['grille']}')
 # def fin_de_banane():
 #     if len(REGIME) < len(ListPlayer_BANANE):
         
