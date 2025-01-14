@@ -16,6 +16,7 @@
         <div class="mb-4" role="group"><!-- mb-4 : ajoute une marge inferieur-->
             <button id="jeuPlusLongMot" class="btn btn-primary btn-lg">Plus Long Mot</button> <!-- btn : style de base d'un bouton /btn-primary : ajoute un style qunad la souris est dessus/    btn-lg : aggrandit la taille du bouton quand souris-->
             <button id="jeuOptiMot" class="btn btn-success btn-lg">Opti'Mot</button>    
+            <button id="JeuBananeSolitraire" class="btn btn-sucess btn-lg">Banane solitaire </button>
         </div>
         <div id="bouttonsStartPartie" class="d-flex justify-content-center gap-3">
             <button id="CommencerLaPartieSansMaxJoueurs_PLM" class="btn btn-secondary">Démarrer Plus Long Mot</button>
@@ -39,6 +40,19 @@
             <button onclick="sendMessage()" class="btn btn-warning">Envoyer</button>
             <ul id="messages" class="list-group"></ul>
         </div>
+    </div>
+    <div id="pageBananaSolitaire" class="container mt-5" style="display:none;">
+        <div id="NombreLettres">
+            <input type="range" id="choixLettresNombres"  min="16" max="25" value="21" step="1" onchange="AfficheRange2(this.value)"
+            onkeyup="AfficheRange2(this.value)"/>
+            <label id='nbrltr'>nombre de lettres à prendre </label>
+            <div id="nombreLettresValeur"> nombre de lettres :</div></br>
+            
+            <input id="NombresChoisis" type="submit" value="confirmer"></br>
+        </div>
+
+     
+
     </div>
 
 
@@ -163,7 +177,11 @@
         
         document.getElementById("jeuPlusLongMot").addEventListener("click",sendPlayer);
         document.getElementById("jeuOptiMot").addEventListener("click",sendPlayerOpti);
-   
+        document.getElementById("JeuBananeSolitraire").addEventListener("click",sendPlayerBananeSolitaire);
+        document.getElementById("NombresChoisis").addEventListener("click",envoieLettres);
+        function AfficheRange2(newVal){
+            document.getElementById("nombreLettresValeur").textContent="nombre de lettres : "+newVal;
+          }
         function sendPlayer() { //envoie le joueur dans le jeu plus long mot
             var nomJoueur = document.getElementById("nomJoueur").value;
             if (nomJoueur) {
@@ -177,6 +195,12 @@
             if (nomJoueur){
                 socket.emit("NouveauJoueurOpti",nomJoueur);
                 document.getElementById("nomJoueur").value='';
+            }
+        }
+        function sendPlayerBananeSolitaire(){
+            var nomJoueur = document.getElementById("nomJoueur").value;
+            if (nomJoueur){
+                socket.emit("NouveauJoueurBananeSolitaire",nomJoueur);
             }
         }
         //si le nombre de joueurs n'est pas satisfaisant afficher un message d'attente de joueur
@@ -251,6 +275,22 @@
             document.getElementById("pageAccueuil").style.display="none"; //cache la page d'accueil
             document.getElementById("PageOptiMot").style.display = "block";//Affiche la page de jeu opti mot
         })
+        socket.on('redirigerBananaSolitaire',()=>{
+            document.getElementById("pageAccueuil").style.display="none"; //cache la page d'accueil
+            document.getElementById("pageBananaSolitaire").style.display = "block";//Affiche la page de jeu BananaSolitaire
+        })
+        function envoieLettres(){
+            const valeurChoisie = document.getElementById('choixLettresNombres').value;
+            socket.emit('demandeLettresBananaSolitaire',{nombreLettres: valeurChoisie});
+            const inputChoix = document.getElementById('choixLettresNombres');
+            inputChoix.remove();
+            const submitInput = document.getElementById('NombresChoisis');
+            submitInput.remove();
+            const lettresValeur = document.getElementById('nombreLettresValeur');
+            lettresValeur.remove();
+            const nbr = document.getElementById('nbrltr');
+            nbr.remove();
+        }
         document.getElementById("CommencerLaPartieSansMaxJoueurs_PLM").addEventListener("click",commencerPartie_PLM);
         function commencerPartie_PLM(){ //fonction pour démarrer la partie sans attendre tous les joueurs
             socket.emit('demandeAuServeurDeLancerLaPartie_PLM','PARTIIIIIIE OUUUUUVRE TOI !!'); // envoie au serveur qu'un joueur veut commencer la partie plus long mot
@@ -282,6 +322,18 @@
             const emplacementIndice = document.getElementById("Indices");
             const Indice = document.createElement('li');
             Indice.textContent = data.nbr;
+            emplacementIndice.appendChild(Indice);
+        });
+        socket.on('natureMotVerbe',(data)=>{
+            const emplacementIndice = document.getElementById("Indices");
+            const Indice = document.createElement('li');
+            Indice.textContent = data.defVerbe;
+            emplacementIndice.appendChild(Indice);
+        });
+        socket.on('natureMotPasVerbe',(data)=>{
+            const emplacementIndice = document.getElementById("Indices");
+            const Indice = document.createElement('li');
+            Indice.textContent = data.defMot;
             emplacementIndice.appendChild(Indice);
         });
         socket.on('indicePremiereLettre',(data)=>{

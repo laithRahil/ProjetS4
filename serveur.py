@@ -15,7 +15,10 @@ import sys
 from Joueur import Joueur
 from Tableau import Tableau
 from Partie import Partie
-
+from bs4 import BeautifulSoup
+import urllib.request
+import csv
+import requests
 
 # Détermine le chemin absolu du répertoire où se trouve le script
 dictionnaire_dir = os.path.dirname(os.path.abspath(__file__))
@@ -135,6 +138,7 @@ def handle_New_Player(data):
                 print(joueur.main)
                 emit('MainJoueur',{'Main':joueur.main },to=joueur.sid)
 
+
 @socketio.on('demandeAuServeurDeLancerLaPartie_OPM')    #fonction pour commencer la partie sans attendre que tous les joueurs rejoignent
 def handle_Start_Game(sid):
     global TAILLE_MAX_LETTRES
@@ -155,6 +159,15 @@ def handle_Start_Game(sid):
                 print(joueur.main)
                 emit('MainJoueur',{'Main':joueur.main },to=joueur.sid)
         
+@socketio.on('NouveauJoueurBananeSolitaire')
+def handle_start_game(sid):
+    sid = request.sid
+    emit('redirigerBananaSolitaire',{'url':'/index'},to=sid)
+    
+@socketio.on('demandeLettresBananaSolitaire')
+def handle_envoieLettres(data):
+    nombre_de_lettres = data['nombreLettres']
+    print(nombre_de_lettres)
 
 @socketio.on('disconnect')
 def handle_disconnect():  
@@ -381,24 +394,51 @@ def initialiseLettre(lettres):
         for sid in players_sid.keys():
                 if sid not in players_mots.keys():
                     players_mots[sid]=[]
-
+indice = 1
 @socketio.on('demandeIndice')
 def ReqHint(data):
     global listPlusLongMot
-    indice = 3
+    global indice
     if indice == 1 :
         emit('indiceNombreLettres',{'nbr': "le mot le plus long a "+str(len(listPlusLongMot[0]))+" lettres"})
+        indice +=1
+        return
     if indice == 2 :
-        mot_au_hasard = random.randint(0,len(listPlusLongMot))
-        ##if mot_au_hasard ######## verbe 
-       ## if mot_au_hasard ###### nom :?
-       ## if mot_au_hasard ##### adverbe 
+        urlpage='https://fr.wikwik.org/'+listPlusLongMot[0].lower()
+        print(urlpage)
+        page =requests.get(urlpage)
+        text = page.content
+        soup = BeautifulSoup(text, 'html.parser')# puis nous pouvons analyser le html avec BeautifulSoup, en stockant l’objet dans la variable « Soup ».
+        nature = soup.li
+        definition =nature.get_text()
+        print(definition)
+        listedef = definition.split()
+        print(listedef)
+        if listedef[1]=='v.' or listedef[1]=='part.' or listedef[1]=='adj.':
+            if listedef[-3]=='du'  and listedef[-2]=='verbe':
+             emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-3])})
+             indice +=1
+             return
+            if listedef[-2]=='de' or listedef[-2]=='of':
+                emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-2])})
+                indice +=1
+                return
+            else :
+                emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])})
+                indice +=1
+                return
+                
+                
+        else :
+            emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])})
+            indice +=1
+            return
         
-        emit('natureMot')
     
     if indice == 3:
-        mot_au_hasard = random.randint(0,len(listPlusLongMot)-1)
-        emit('indicePremiereLettre',{'PremiereLettre': " la premiere lettre d'un des mot les plus longs est : "+listPlusLongMot[mot_au_hasard][0]})
+        emit('indicePremiereLettre',{'PremiereLettre': " la premiere lettre d'un des mot les plus longs est : "+listPlusLongMot[0][0]})
+        indice +=1
+        return
         
 
 def fin_de_jeu():
