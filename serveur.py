@@ -17,7 +17,9 @@ from Tableau import Tableau
 from Partie import Partie
 from bs4 import BeautifulSoup
 import requests
-from bananas import WordGrid 
+from bananas import WordGrid
+from CompteEstBon import CompteEstBon
+from JoueurCEB import JoueurCEB 
 
 
 
@@ -45,10 +47,13 @@ else:
         exit(1)
 players_connected_PLM =0
 players_connected_OPM =0
+players_connected_CEB = 0
 players_connected_CB =0
 
 ListPlayer_PLM=[]
 ListPlayer_OPM={}
+ListPlayer_BANANE = []
+ListPlayer_CEB = []
 ListPlayer_CHRONOB ={}
 
 players_sid = {}
@@ -807,6 +812,58 @@ def handle_choix_fin(data):
       #  emit('joueurGangant', {'message' :'le joueur a gagne'})
    # else:
         #emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
+
+
+compte_est_bon = CompteEstBon(ListPlayer_CEB)
+
+@socketio.on('nombre_a_trouver')
+def renvoyer_nombre_a_trouver():
+    emit('nombre', compte_est_bon.nombre, broadcast=True) #int
+
+@socketio.on('nombre_donner')
+def renvoyer_liste_nombre():
+    emit('listeNombre', compte_est_bon.listeNombre, broadcast=True) #liste int
+
+@socketio.on('valider_solution')
+def valider_solution(data):
+    sid = request.sid
+    for j in compte_est_bon.joueurs:
+        if j.nom == sid:
+            joueur = j
+    if type(data['solutionJoueur']) == str:
+        solution = data['solutionJoueur']
+    if compte_est_bon.solution_valide(solution):
+        compte_est_bon.valider_solution(solution,joueur)
+        emit('solutionValide', True)
+    else:
+        emit('solutionInvalide', False)
+
+@socketio.on('calculer_points')
+def calculer_points():
+    compte_est_bon.calcule_point()
+
+@socketio.on('nouvelle_manche')
+def nouvelle_manche():
+    compte_est_bon.nouvelle_manche()
+    emit('nouvelle_manche', {'listeNombre': compte_est_bon.listeNombre, 'nombre': compte_est_bon.nombre}, broadcast=True)
+
+@socketio.on('reinitialiser_jeu')
+def reinitialiser_jeu():
+    compte_est_bon.reinitialiser_jeu()
+
+@socketio.on('demande_score')
+def demande_score():
+    scores = compte_est_bon.scores()
+    emit('score_finaux', {'scores' : scores}, broadcast = True)
+
+@socketio.on('disconnectCEB')
+def handle_disconnect():
+    sid = request.sid
+    for j in compte_est_bon.joueurs:
+        if j.nom == sid:
+            joueur = j
+    if joueur:
+        print(f"Le joueur {joueur.nom} s'est déconnecté.")
 
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
