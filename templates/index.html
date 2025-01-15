@@ -16,7 +16,7 @@
         <div class="mb-4" role="group"><!-- mb-4 : ajoute une marge inferieur-->
             <button id="jeuPlusLongMot" class="btn btn-primary btn-lg">Plus Long Mot</button> <!-- btn : style de base d'un bouton /btn-primary : ajoute un style qunad la souris est dessus/    btn-lg : aggrandit la taille du bouton quand souris-->
             <button id="jeuOptiMot" class="btn btn-success btn-lg">Opti'Mot</button>    
-            <button id="JeuBananeSolitraire" class="btn btn-sucess btn-lg">Banane solitaire </button>
+            <button id="JeuBananeSolitraire" class="btn btn-primary btn-lg">Banane solitaire </button>
         </div>
         <div id="bouttonsStartPartie" class="d-flex justify-content-center gap-3">
             <button id="CommencerLaPartieSansMaxJoueurs_PLM" class="btn btn-secondary">Démarrer Plus Long Mot</button>
@@ -43,10 +43,10 @@
     </div>
     <div id="pageBananaSolitaire" class="container mt-5" style="display:none;">
         <div id="NombreLettres">
-            <input type="range" id="choixLettresNombres"  min="5" max="7" value="6" step="1" onchange="AfficheRange2(this.value)"
+            <input type="range" id="choixLettresNombres"  min="16" max="25" value="21" step="1" onchange="AfficheRange2(this.value)"
             onkeyup="AfficheRange2(this.value)"/>
             <label id='nbrltr'>nombre de lettres à prendre </label>
-            <div id="nombreLettresValeur"> nombre de lettres :</div></br>
+            <div id="nombreLettresValeurSolitaire"> nombre de lettres : 21</div></br>
             <input id="NombresChoisis" type="submit" value="confirmer"></br>
         </div>
         <div id="pioche"  class="d-flex align-items-center justify-content-end bg-light border"
@@ -124,6 +124,7 @@
                             listeMot[oldX][oldY - 1] = '.'; // Supprimer l'ancien emplacement
                         }
                         cell.appendChild(draggableElement); // Déplacer l'élément dans la cellule
+                        draggableElement.setAttribute('class','bg-warning w-100 h-100')
                         const coord = cell.id;
                         const firstDash = coord.indexOf('-'); // Position du premier '-'
                         const x = parseInt(coord.substring(2, firstDash), 10); 
@@ -270,8 +271,9 @@
         document.getElementById("jeuOptiMot").addEventListener("click",sendPlayerOpti);
         document.getElementById("JeuBananeSolitraire").addEventListener("click",sendPlayerBananeSolitaire);
         document.getElementById("NombresChoisis").addEventListener("click",envoieLettres);
+        document.getElementById("piocheLettre").addEventListener("click",demandeLettre);
         function AfficheRange2(newVal){
-            document.getElementById("nombreLettresValeur").textContent="nombre de lettres : "+newVal;
+            document.getElementById("nombreLettresValeurSolitaire").textContent="nombre de lettres : "+newVal;
           }
         function sendPlayer() { //envoie le joueur dans le jeu plus long mot
             var nomJoueur = document.getElementById("nomJoueur").value;
@@ -377,15 +379,17 @@
             inputChoix.remove();
             const submitInput = document.getElementById('NombresChoisis');
             submitInput.remove();
-            const lettresValeur = document.getElementById('nombreLettresValeur');
+            const lettresValeur = document.getElementById('nombreLettresValeurSolitaire');
             lettresValeur.remove();
             const nbr = document.getElementById('nbrltr');
             nbr.remove();
         }
+        let lengthlettres = 0;
         socket.on('envoieLettresBananaSolitaire',(data)=>{
             const lettres= data.listeSolitaire;
             const emplacementLettresBanana= document.getElementById('lettresJoueur');
-            for ( let i=0; i<lettres.length;i++){
+            lengthlettres=lettres.length;
+            for ( let i=0; i<lengthlettres;i++){
                 const NouvelleLettre=document.createElement('div');
                 NouvelleLettre.setAttribute('id',`lettresJoueur${i}`);
                 NouvelleLettre.setAttribute('class',"draggable-element d-flex align-items-center justify-content-center bg-light border");
@@ -403,11 +407,35 @@
             
             
         });
+        function demandeLettre(){
+            const emplacementLettresBanana= document.getElementById('lettresJoueur');
+            if (emplacementLettresBanana.querySelectorAll('div').length>0){
+                socket.emit('demandeLettresPioche','le joueur demande une lettre') 
+            }
+        }
+        socket.on('envoieLettresPioche',(data)=>{
+            const lettre = data.PiocheSolitaire;
+            const NouvelleLettre=document.createElement('div');
+            const emplacementLettresBanana= document.getElementById('lettresJoueur');
+            let i =lengthlettres;
+            NouvelleLettre.setAttribute('id',`lettresJoueur${i}`);
+            lengthlettres+=1;
+            NouvelleLettre.setAttribute('class',"draggable-element d-flex align-items-center justify-content-center bg-light border");
+            NouvelleLettre.setAttribute('draggable','true');
+            NouvelleLettre.setAttribute('style',"width: 50px; height: 60px; cursor: pointer;");
+            NouvelleLettre.textContent=lettre;
+            emplacementLettresBanana.appendChild(NouvelleLettre);
+            const lettreJoueur = document.getElementById(`lettresJoueur${i}`);
+            lettreJoueur.addEventListener('dragstart', (event) => {
+                event.dataTransfer.setData('text/plain', event.target.id); // Enregistrer l'ID de l'élément glissé
+                console.log('Dragstart:', event.target.id);
+                });
+        });
         socket.on('joueurGangant',(data)=>{
-            console.log(data.message);
+            alert(data.message);
         });
         socket.on('GridInvalid',(data)=>{
-            console.log(data.message);
+            alert(data.message);
         });
         
         

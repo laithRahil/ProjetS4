@@ -618,7 +618,11 @@ def genererCarteSolitaire(data):
         listeTuiles.extend(REGIME.pop(0))  
     
     emit('envoieLettresBananaSolitaire',{'listeSolitaire':listeTuiles},broadcast=True)
-
+@socketio.on('demandeLettresPioche')
+def piocherCarte(data):
+    global REGIME
+    lettre = REGIME.pop(0)
+    emit('envoieLettresPioche',{'PiocheSolitaire':lettre},broadcast=True)
 
 
 def genererCarteJoueurs(nbJoueurs):
@@ -639,69 +643,107 @@ def genererCarteJoueurs(nbJoueurs):
     
     return listeTuiles
 
-#def handle_gille(grille):
+def handle_gille(grille):
     mot=''
     listeMotx =[]
     listeMoty=[]
+    taille = len(grille)
+    
     for i in range(21):
+        mot=''
         for j in range(21):
+            if grille[i][j] != '.':
+                haut = i == 0 or grille[i - 1][j] == '.'
+                bas = i == taille - 1 or grille[i + 1][j] == '.'
+                gauche = j == 0 or grille[i][j - 1] == '.'
+                droite = j == taille - 1 or grille[i][j + 1] == '.'
+
+                if haut and bas and gauche and droite:
+                    return False  # Une lettre est isolée
+                if i == 0 : #premiere ligne on teste si celle d'apres n'a pas de lettres, dont le mot est pas connexe
+                    if all(element =='.' for element in grille[i+1]):
+                        return False
+                if i > 0 and i<20: #les autres ligne on teste si celle d'apres n'a pas de lettres, dont le mot est pas connexe
+                    if all(element =='.' for element in grille[i-1]) and all(element =='.' for element in grille[i+1]):
+                        return False
+                if i == 20 : #la derniere ligne
+                    if all(element =='.' for element in grille[i-1]):
+                        return False
             if grille[i][j] != '.' :
-                mot+=grille[i][j]
-            elif mot:  # Si on trouve un '.' et qu'un mot a été construit
-                listeMotx.append(mot)  # Ajouter le mot à la liste
-                mot = ''  # Réinitialiser le mot
-        # Après avoir terminé une ligne, ajouter le mot s'il en reste un
-        if mot:
+                if mot == '' or grille[i][j - 1] != '.':
+                
+                        mot+=grille[i][j]
+                else:  # Si ce n'est pas directement après, on considère que le mot est terminé
+                    if len(mot) > 1:  # Ajouter le mot si sa longueur est valide
+                        listeMotx.append(mot)
+            elif mot and len(mot)>1:  # Si on trouve un '.' et qu'un mot a été construit
+                    listeMotx.append(mot)  # Ajouter le mot à la liste
+                    mot = ''  # Réinitialiser le mot
+        if len(mot) > 1:  # Ajouter le dernier mot de la ligne s'il est valide
             listeMotx.append(mot)
-            mot = ''  # Réinitialiser pour la prochaine ligne
+    colonne1 = [[ligne[i] for ligne in grille] for i in range(len(grille[0]))]
     for i in range(21):
+        mot=''
         for j in range(21):
             if grille[j][i] != '.' :
-                mot+=grille[j][i]
-            elif mot:  # Si on trouve un '.' et qu'un mot a été construit
-                listeMoty.append(mot)  # Ajouter le mot à la liste
-                mot = ''  # Réinitialiser le mot
-        # Après avoir terminé une ligne, ajouter le mot s'il en reste un
-        if mot:
+                if i == 0 : # premiere colonne, voir si celle d'apres n'a pas de lettre
+                    if all(element =='.' for element in colonne1[0]):
+                        return False
+                if i > 0 and i <20 :
+                    if all(element =='.' for element in colonne1[i-1]) and all(element =='.' for element in colonne1[i+1]):
+                        return False
+                if i == 20 :
+                    if all(element =='.' for element in colonne1[i-1]):
+                        return False
+                if mot == '' or grille[j-1][i ] != '.':
+                        mot+=grille[j][i]
+                else:  # Si ce n'est pas directement après, on considère que le mot est terminé
+                    if len(mot) > 1:  # Ajouter le mot si sa longueur est valide
+                        listeMoty.append(mot)
+            elif mot and len(mot)>1:  # Si on trouve un '.' et qu'un mot a été construit
+                    listeMoty.append(mot)  # Ajouter le mot à la liste
+                    mot = ''  # Réinitialiser le mot
+        if len(mot) > 1:  # Ajouter le dernier mot de la ligne s'il est valide
             listeMoty.append(mot)
-            mot = ''  # Réinitialiser pour la prochaine ligne
+    print(listeMotx)
     print(listeMoty)
+    
     for mot in listeMotx :
-        if len(mot)!=1 :
-            if dansDictionnaire(mot) == False :
+        print(mot)
+        if dansDictionnaire(mot) == False :
                 return False
     for mot in listeMoty :
-        if len(mot)!=1 :
-            if dansDictionnaire(mot) == False :
+        print(mot)
+        if dansDictionnaire(mot) == False :
                 return False
     return True
     
                 
 grid= WordGrid()
 
-#@socketio.on('GridDeJeu')
-#def handel_fin_jeu(data):
-    
- #   if handle_gille(data['grille']) == True :
-  #      emit('joueurGangant',{'message': 'vous avez gagner'},broadcast=True)
- #   else:
-  #      emit('GridInvalid',{'message': 'vous avez perdu'},broadcast=True)
-
 @socketio.on('GridDeJeu')
 def handel_fin_jeu(data):
-    with open('dictionnaire.txt', 'r') as f:
-        wordlist = [line.strip() for line in f]  # Lecture et nettoyage des mots
-
-    words_in_grid = WordGrid.extract_words_from_grid(data['grille'])  # Extraction des mots
-    grid = WordGrid(words_in_grid) 
-
-    all_valid = grid.all_words_valid(wordlist)
-    print("\nTous les mots sont valides :", all_valid)
-
-    if all_valid:
-        emit('joueurGangant', {'message' :'le joueur a gagne'})
+    
+    if handle_gille(data['grille']) == True :
+       emit('joueurGangant',{'message': 'vous avez gagner'},broadcast=True)
     else:
-        emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
+       emit('GridInvalid',{'message': 'vous avez perdu'},broadcast=True)
+
+#@socketio.on('GridDeJeu')
+#def handel_fin_jeu(data):
+   # with open('dictionnaire.txt', 'r') as f:
+     #   wordlist = [line.strip() for line in f]  # Lecture et nettoyage des mots
+
+   # words_in_grid = WordGrid.extract_words_from_grid(data['grille'])  # Extraction des mots
+   # grid = WordGrid(words_in_grid) 
+
+   # all_valid = grid.all_words_valid(wordlist)
+   # print("\nTous les mots sont valides :", all_valid)
+
+    #if all_valid:
+      #  emit('joueurGangant', {'message' :'le joueur a gagne'})
+   # else:
+        #emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
 
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
