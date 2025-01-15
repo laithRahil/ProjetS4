@@ -598,15 +598,33 @@ def handel_mot_ligne(data):
 def handle_start_game(data):
     global players_connected_CB
     global ListPlayer_CHRONOB
+    global REGIMEChrono
     sid = request.sid
     nomJoueurChrono = data
     players_connected_CB +=1
-    
-    ListPlayer_CHRONOB[sid] = nomJoueurChrono
+    if sid in ListPlayer_CHRONOB:
+        # Le joueur est déjà dans la liste, ne l'ajoutez pas à nouveau éviter les doublons
+        return
+    else :
+        ListPlayer_CHRONOB[sid] = nomJoueurChrono
     if players_connected_CB < MAX_PLAYERS :
         emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
     if players_connected_CB == MAX_PLAYERS :
+        #envoie des joueurs dans la partie et envoie pour chaque joueur ses lettres
         emit('redirigerChronoBanane',{'url':'/index'},broadcast=True)
+        if players_connected_CB >=2 and players_connected_CB <=4:
+            nbTuilesParJoueur = 21
+        elif players_connected_CB >=5 and players_connected_CB <=6:
+            nbTuilesParJoueur = 15
+        elif players_connected_CB >=7 and players_connected_CB <=8:
+            nbTuilesParJoueur = 11
+        print(ListPlayer_CHRONOB)
+        for sid, nom_joueur in ListPlayer_CHRONOB.items():
+            lettresJoueur = []
+            for _ in range(nbTuilesParJoueur):
+                lettresJoueur.append(REGIMEChrono.pop(0))
+            print(f"Lettres pour {nom_joueur} ({sid}): {lettresJoueur}")
+            emit('envoieLettresChronoBanane', {'lettresChrono': lettresJoueur}, to=sid)
 
 def genererRegime():
     frequences = {
@@ -627,11 +645,11 @@ def genererRegime():
 
 REGIMESolitaire = genererRegime()
 REGIMEChrono=genererRegime()
-
+listeTuiles = []
 @socketio.on('demandeLettresBananaSolitaire')
 def genererCarteSolitaire(data):
     global REGIMESolitaire
-    listeTuiles = []
+    global listeTuiles
     
     for _ in range(int(data['nombreLettres'])):
         listeTuiles.extend(REGIMESolitaire.pop(0))  
@@ -643,24 +661,13 @@ def piocherCarte(data):
     lettre = REGIMESolitaire.pop(0)
     emit('envoieLettresPioche',{'PiocheSolitaire':lettre},broadcast=True)
 
-@socketio.on('demandeLettresChronoBanane')
-def genererCarteJoueursChrono(data):
-    global players_connected_CB
-    global ListPlayer_CHRONOB
-    listeTuiles = []
+@socketio.on('demandeLettresPiocheChrono')
+def piocherCarte(data):
     global REGIMEChrono
-    if players_connected_CB >=2 and players_connected_CB <=4:
-        nbTuilesParJoueur = 21
-    elif players_connected_CB >=5 and players_connected_CB <=6:
-        nbTuilesParJoueur = 15
-    elif players_connected_CB >=7 and players_connected_CB <=8:
-        nbTuilesParJoueur = 11
+    sid = request.sid
+    lettre = REGIMEChrono.pop(0)
+    emit('envoieLettresPiocheChrono',{'PiocheChrono':lettre},to=sid)
     
-    for sid, nom_joueur in ListPlayer_CHRONOB.items():
-        lettresJoueur = []
-        for _ in range(nbTuilesParJoueur+1):
-            lettresJoueur.append(REGIMEChrono.pop(0))
-        emit('envoieLettresChronoBanane', {'lettresChrono': lettresJoueur}, to=sid)
 
 def handle_gille(grille):
     mot=''
@@ -690,16 +697,17 @@ def handle_gille(grille):
                         return False
             if grille[i][j] != '.' :
                 if mot == '' or grille[i][j - 1] != '.':
-                
                         mot+=grille[i][j]
-                else:  # Si ce n'est pas directement après, on considère que le mot est terminé
-                    if len(mot) > 1:  # Ajouter le mot si sa longueur est valide
-                        listeMotx.append(mot)
             elif mot and len(mot)>1:  # Si on trouve un '.' et qu'un mot a été construit
                     listeMotx.append(mot)  # Ajouter le mot à la liste
                     mot = ''  # Réinitialiser le mot
+            elif mot and len(mot)==1:
+                mot=''
         if len(mot) > 1:  # Ajouter le dernier mot de la ligne s'il est valide
             listeMotx.append(mot)
+            mot=''
+        else :
+            mot=''
     colonne1 = [[ligne[i] for ligne in grille] for i in range(len(grille[0]))]
     for i in range(21):
         mot=''
@@ -714,16 +722,24 @@ def handle_gille(grille):
                 if i == 20 :
                     if all(element =='.' for element in colonne1[i-1]):
                         return False
-                if mot == '' or grille[j-1][i ] != '.':
+                if mot == '' or grille[j-1][i] != '.':
                         mot+=grille[j][i]
                 else:  # Si ce n'est pas directement après, on considère que le mot est terminé
                     if len(mot) > 1:  # Ajouter le mot si sa longueur est valide
                         listeMoty.append(mot)
+                        mot =''
             elif mot and len(mot)>1:  # Si on trouve un '.' et qu'un mot a été construit
                     listeMoty.append(mot)  # Ajouter le mot à la liste
                     mot = ''  # Réinitialiser le mot
-        if len(mot) > 1:  # Ajouter le dernier mot de la ligne s'il est valide
+            elif mot and len(mot)==1:
+                mot=''
+                    
+        if len(mot) > 1:  # Ajouter le dernier mot de la colonne s'il est valide
             listeMoty.append(mot)
+            mot=''
+        else :
+            mot=''
+    print('test')
     print(listeMotx)
     print(listeMoty)
     
@@ -744,10 +760,38 @@ def handle_gille(grille):
 def handel_fin_jeu(data):
     
     if handle_gille(data['grille']) == True :
-       emit('joueurGangant',{'message': 'vous avez gagner'},broadcast=True)
+       emit('finPartieSolitaire',{'message': 'vous avez gagner'},broadcast=True)
     else:
        emit('GridInvalid',{'message': 'vous avez perdu'},broadcast=True)
+@socketio.on('GridDeJeuChrono')
+def handle_fin_jeu(data):
+    sid = request.sid
+    global ListPlayer_CHRONOB
+    if handle_gille(data['grilleChrono']) == True :
+        emit('joueurGangantChrono',{'message': 'BRAVO vous avez gagner !'},to=sid)
+        joueurs_perdants = [player_sid for player_sid in ListPlayer_CHRONOB.keys() if player_sid != sid]
 
+        # Envoyer un message "perdu" à chaque joueur perdant
+        for perdant_sid in joueurs_perdants:
+            emit('joueurperdantdChrono', {'message': 'Vous avez perdu, Un joueur a soumit une grille valide avant vous :( '}, to=perdant_sid)
+    else: #si le joueur soumet une grille invalide
+       emit('GridInvalidChrono',{'message': 'Votre grille est invalide. '},to=sid)
+    
+def reinitialiserSolitaire():
+    global REGIMESolitaire
+    global listeTuiles
+    REGIMESolitaire= genererRegime()
+    listeTuiles=[]
+@socketio.on('choixFinPartie')
+def handle_choix_fin(data):
+    choix = data['choix']
+    sid = request.sid
+    if choix == "rejouer":
+        reinitialiserSolitaire()
+        emit('redirigerBananaSolitaire', {'url': '/index'}, to=sid)
+    elif choix == "accueil":
+        reinitialiserSolitaire()
+        emit('redirigeracceuil', {'url': '/'}, to=sid)
 #@socketio.on('GridDeJeu')
 #def handel_fin_jeu(data):
    # with open('dictionnaire.txt', 'r') as f:

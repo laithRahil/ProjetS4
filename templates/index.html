@@ -25,7 +25,12 @@
         </div>
         <div id="attente" class="mt-3"></div>
     </div>
-
+    <div id="finPartie" class="container mt-5 text-center" style="display:none;">
+        <h2>Partie terminée</h2>
+        <p>Voulez-vous rejouer ou revenir à l'accueil ?</p>
+        <button onclick="rejouerSolitaire()" class="btn btn-primary">Rejouer</button>
+        <button onclick="retourAccueil()" class="btn btn-secondary">Accueil</button>
+    </div>
     <div id="pageJeu" class="container mt-5" style="display:none;">
         <div id="afficherLettres" class="alert alert-info text-center"></div>
         <div id="listeLettres" class="mb-3"></div>
@@ -88,7 +93,7 @@
             </div>
         </div>
         <script>
-            let listeMot=[];
+            var listeMot=[];
             for (let i = 1; i < 22; i++) {
                 listeMot.push(new Array(21).fill('.'));
             }
@@ -114,7 +119,7 @@
                     const draggableId = event.dataTransfer.getData('text/plain'); // Récupérer l'ID de l'élément
                     const draggableElement = document.getElementById(draggableId);
         
-                    if (draggableElement) {
+                    if (draggableElement && draggableElement.getAttribute('data-source') === 'bananasolitaire') {
                         let oldParent = draggableElement.parentElement;
                         if (oldParent && oldParent.tagName === 'TD') {
                             const oldCoord = oldParent.id;
@@ -147,7 +152,9 @@
 
     </div>
     <div id="pageChronoBanane" class ="container mt-5" style="display:none;">
-        <div id="lettresJoueurChrono" class="d-flex justify-content-start gap-2">
+        <div id="piocheChrono"  class="d-flex align-items-center justify-content-end bg-light border"
+         style="width: 120px; height: 180px; cursor: pointer; position: absolute; top: 10px; right: 10px;">
+            <button id='piocheLettreChrono'  class="btn btn-primary w-100 h-100">piocher une lettre</button>
         </div>
         <div class="container my-5">
             <div class="table-responsive">
@@ -205,7 +212,7 @@
                     const draggableId = event.dataTransfer.getData('text/plain'); // Récupérer l'ID de l'élément
                     const draggableElement = document.getElementById(draggableId);
         
-                    if (draggableElement) {
+                    if (draggableElement && draggableElement.getAttribute('data-source') === 'chronobanane') {
                         let oldParent = draggableElement.parentElement;
                         if (oldParent && oldParent.tagName === 'TD') {
                             const oldCoord = oldParent.id;
@@ -223,10 +230,10 @@
                         listeMotChrono[x][y-1]=draggableElement.textContent;
                         console.log('Dropped:', draggableElement.id, 'in cell:', cell);
                         console.log('liste',listeMotChrono);
-                        const emplacementLettresBanana = document.getElementById('lettresJoueurChrono');
-                        if (emplacementLettresBanana.querySelectorAll('div').length==0){
+                        const emplacementLettresBananaChrono = document.getElementById('lettresJoueurChrono');
+                        if (emplacementLettresBananaChrono.querySelectorAll('div').length==0){
                             socket.emit('GridDeJeuChrono',{ 
-                                grille : listeMotChrono
+                                grilleChrono : listeMotChrono
                             });
                         }
                     }
@@ -362,9 +369,51 @@
         document.getElementById("JeuChronoBanane").addEventListener("click",sendPlayerChronoBanane);
         document.getElementById("NombresChoisis").addEventListener("click",envoieLettres);
         document.getElementById("piocheLettre").addEventListener("click",demandeLettre);
+        document.getElementById("piocheLettreChrono").addEventListener("click",demandeLettreChrono);
         function AfficheRange2(newVal){
             document.getElementById("nombreLettresValeurSolitaire").textContent="nombre de lettres : "+newVal;
           }
+        function rejouerSolitaire() {
+            socket.emit('choixFinPartie', { choix: "rejouer" });
+            document.getElementById("finPartie").style.display = "none"; // Cache l'interface
+            const inputChoix = document.getElementById('choixLettresNombres');
+            inputChoix.style.display='block';
+            const submitInput = document.getElementById('NombresChoisis');
+            submitInput.style.display='block';
+            const lettresValeur = document.getElementById('nombreLettresValeurSolitaire');
+            lettresValeur.style.display='block';
+            const nbr = document.getElementById('nbrltr');
+            nbr.style.display='block';
+            const cells = document.querySelectorAll('#pageBananaSolitaire td'); // Sélectionner toutes les cellules du tableau
+            cells.forEach(cell => {
+                cell.innerHTML = ''; // Vider chaque cellule
+            });
+            listeMot=[];
+            for (let i = 1; i < 22; i++) {
+                listeMot.push(new Array(21).fill('.')); // Réinitialiser avec des points
+            }
+        }
+        
+        function retourAccueil() {
+            socket.emit('choixFinPartie', { choix: "accueil" });
+            document.getElementById("finPartie").style.display = "none"; // Cache l'interface
+            const inputChoix = document.getElementById('choixLettresNombres');
+            inputChoix.style.display='block';
+            const submitInput = document.getElementById('NombresChoisis');
+            submitInput.style.display='block';
+            const lettresValeur = document.getElementById('nombreLettresValeurSolitaire');
+            lettresValeur.style.display='block';
+            const nbr = document.getElementById('nbrltr');
+            nbr.style.display='block';
+            const cells = document.querySelectorAll('#pageBananaSolitaire td'); // Sélectionner toutes les cellules du tableau
+            cells.forEach(cell => {
+                cell.innerHTML = ''; // Vider chaque cellule
+            });
+            listeMot=[];
+            for (let i = 1; i < 22; i++) {
+                listeMot.push(new Array(21).fill('.')); // Réinitialiser avec des points
+            }
+        }
         function sendPlayer() { //envoie le joueur dans le jeu plus long mot
             var nomJoueur = document.getElementById("nomJoueur").value;
             if (nomJoueur) {
@@ -454,7 +503,9 @@
             document.getElementById("bouttonIndice").style.display="block";
             
         })
-
+        socket.on('redirigeracceuil',()=>{
+            document.getElementById("pageAccueuil").style.display = "block";
+        })
         // Redirection vers la "page de jeu"
         socket.on('rediriger', () => {
             document.getElementById("pageAccueuil").style.display = "none";// cache la page d'accueil
@@ -471,20 +522,20 @@
         socket.on('redirigerChronoBanane',()=>{
             document.getElementById("pageAccueuil").style.display="none"; //cache la page d'accueil
             document.getElementById("pageChronoBanane").style.display = "block";//Affiche la page de jeu BananaSolitaire
-            socket.emit('demandeLettresChronoBanane','demande de lettres pour les joueurs');
+            
         });
 
         function envoieLettres(){
             const valeurChoisie = document.getElementById('choixLettresNombres').value;
             socket.emit('demandeLettresBananaSolitaire',{nombreLettres: valeurChoisie});
             const inputChoix = document.getElementById('choixLettresNombres');
-            inputChoix.remove();
+            inputChoix.style.display='none';
             const submitInput = document.getElementById('NombresChoisis');
-            submitInput.remove();
+            submitInput.style.display='none';
             const lettresValeur = document.getElementById('nombreLettresValeurSolitaire');
-            lettresValeur.remove();
+            lettresValeur.style.display='none';
             const nbr = document.getElementById('nbrltr');
-            nbr.remove();
+            nbr.style.display='none';
         }
         let lengthlettres = 0;
         socket.on('envoieLettresBananaSolitaire',(data)=>{
@@ -497,6 +548,7 @@
                 NouvelleLettre.setAttribute('class',"draggable-element d-flex align-items-center justify-content-center bg-light border");
                 NouvelleLettre.setAttribute('draggable','true');
                 NouvelleLettre.setAttribute('style',"width: 50px; height: 60px; cursor: pointer;");
+                NouvelleLettre.setAttribute('data-source', 'bananasolitaire');
                 NouvelleLettre.textContent=lettres[i];
                 emplacementLettresBanana.appendChild(NouvelleLettre);
                 const lettresJoueur = document.getElementById(`lettresJoueur${i}`); //fait en sorte que la lettre peut etre drag
@@ -506,19 +558,24 @@
                     });
             }
         });
-
+        let lengthlettresChrono=0;
         socket.on('envoieLettresChronoBanane',(data)=>{
             const lettres = data.lettresChrono;
-            const emplacementLettresBanana= document.getElementById('lettresJoueurChrono');
-            lengthlettres=lettres.length;
-            for ( let i=0; i<lengthlettres;i++){
+            const lettresDeJoueurChrono = document.createElement('div');
+            lettresDeJoueurChrono.setAttribute('id','lettresJoueurChrono');
+            lettresDeJoueurChrono.setAttribute('class','position-relative d-flex justify-content-start gap-2 mb-3');
+            document.getElementById('pageChronoBanane').appendChild(lettresDeJoueurChrono);
+            const emplacementLettresBananaChrono= document.getElementById('lettresJoueurChrono');
+            lengthlettresChrono=lettres.length;
+            for ( let i=0; i<lengthlettresChrono;i++){
                 const NouvelleLettre=document.createElement('div');
                 NouvelleLettre.setAttribute('id',`lettreJoueurChrono${i}`);
                 NouvelleLettre.setAttribute('class',"draggable-element d-flex align-items-center justify-content-center bg-light border");
                 NouvelleLettre.setAttribute('draggable','true');
                 NouvelleLettre.setAttribute('style',"width: 50px; height: 60px; cursor: pointer;");
+                NouvelleLettre.setAttribute('data-source', 'chronobanane');
                 NouvelleLettre.textContent=lettres[i];
-                emplacementLettresBanana.appendChild(NouvelleLettre);
+                emplacementLettresBananaChrono.appendChild(NouvelleLettre);
                 const lettresJoueur = document.getElementById(`lettreJoueurChrono${i}`); //fait en sorte que la lettre peut etre drag
                 lettresJoueur.addEventListener('dragstart', (event) => {
                     event.dataTransfer.setData('text/plain', event.target.id); // Enregistrer l'ID de l'élément glissé
@@ -530,7 +587,13 @@
         function demandeLettre(){
             const emplacementLettresBanana= document.getElementById('lettresJoueur');
             if (emplacementLettresBanana.querySelectorAll('div').length>0){
-                socket.emit('demandeLettresPioche','le joueur demande une lettre') 
+                socket.emit('demandeLettresPioche','le joueur demande une lettre');
+            }
+        }
+        function demandeLettreChrono(){
+            const emplacementLettresBananaChrono= document.getElementById('lettresJoueurChrono');
+            if (emplacementLettresBananaChrono.querySelectorAll('div').length>0){
+                socket.emit('demandeLettresPiocheChrono','le joueur veut une lettre de la pioche');
             }
         }
         socket.on('envoieLettresPioche',(data)=>{
@@ -543,6 +606,7 @@
             NouvelleLettre.setAttribute('class',"draggable-element d-flex align-items-center justify-content-center bg-light border");
             NouvelleLettre.setAttribute('draggable','true');
             NouvelleLettre.setAttribute('style',"width: 50px; height: 60px; cursor: pointer;");
+            NouvelleLettre.setAttribute('data-source', 'bananasolitaire');
             NouvelleLettre.textContent=lettre;
             emplacementLettresBanana.appendChild(NouvelleLettre);
             const lettreJoueur = document.getElementById(`lettresJoueur${i}`);
@@ -551,12 +615,45 @@
                 console.log('Dragstart:', event.target.id);
                 });
         });
-        socket.on('joueurGangant',(data)=>{
+        socket.on('envoieLettresPiocheChrono',(data)=>{
+            const lettre = data.PiocheChrono;
+            const NouvelleLettre=document.createElement('div');
+            const emplacementLettresBananaChrono= document.getElementById('lettresJoueurChrono');
+            let i =lengthlettresChrono;
+            NouvelleLettre.setAttribute('id',`lettreJoueurChrono${i}`);
+            lengthlettresChrono+=1;
+            NouvelleLettre.setAttribute('class',"draggable-element d-flex align-items-center justify-content-center bg-light border");
+            NouvelleLettre.setAttribute('draggable','true');
+            NouvelleLettre.setAttribute('style',"width: 50px; height: 60px; cursor: pointer;");
+            NouvelleLettre.setAttribute('data-source', 'chronobanane');
+            NouvelleLettre.textContent=lettre;
+            emplacementLettresBananaChrono.appendChild(NouvelleLettre);
+            const lettreJoueur = document.getElementById(`lettreJoueurChrono${i}`);
+            lettreJoueur.addEventListener('dragstart', (event) => {
+                event.dataTransfer.setData('text/plain', event.target.id); // Enregistrer l'ID de l'élément glissé
+                console.log('Dragstart:', event.target.id);
+                });
+        });
+        socket.on('finPartieSolitaire',(data)=>{
             alert(data.message);
+            document.getElementById("pageBananaSolitaire").style.display = "none";
+            document.getElementById("finPartie").style.display = "block";
         });
         socket.on('GridInvalid',(data)=>{
             alert(data.message);
+            document.getElementById("pageBananaSolitaire").style.display = "none";
+            document.getElementById("finPartie").style.display = "block";
         });
+        socket.on('joueurGangantChrono',(data)=>{
+            alert(data.message);
+        });
+        socket.on('joueurperdantdChrono',(data)=>{
+            alert(data.message);
+        });
+        socket.on('GridInvalidChrono',(data)=>{
+            alert(data.message);
+        });
+        
         
         
         
