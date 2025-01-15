@@ -48,11 +48,13 @@ else:
 players_connected_PLM =0
 players_connected_OPM =0
 players_connected_CEB = 0
+players_connected_CB =0
 
 ListPlayer_PLM=[]
 ListPlayer_OPM={}
 ListPlayer_BANANE = []
 ListPlayer_CEB = []
+ListPlayer_CHRONOB ={}
 
 players_sid = {}
 players_mots={}
@@ -67,7 +69,8 @@ timer_en_cours = False
 
 TAILLE_MAX_LETTRES = random.randint(5,10)
 
-REGIME = []
+REGIMEChrono = []
+REGIMESolitaire =[]
 
 @app.route('/')
 def index():
@@ -97,7 +100,7 @@ def handle_New_Player(data):
         players_sid[sid] = nom_joueur
         tour_De_Role.append(sid)
         print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected_PLM}")
-        emit('attenteJoueur', {'message': 'En attente de joueurs...','joueursEnAttente':ListPlayer_PLM}, broadcast=True)
+        emit('attenteJoueur', {'message': 'En attente de joueurs...','joueursEnAttente':ListPlayer_PLM}, to=sid)
     if players_connected_PLM == MAX_PLAYERS:
             
             # Rediriger tous les joueurs vers `index.html`
@@ -130,7 +133,7 @@ def handle_New_Player(data):
         players_connected_OPM += 1
         players_sid[sid] = nom_joueur
         print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected_OPM}")
-        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, broadcast=True)
+        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
     if players_connected_OPM== MAX_PLAYERS:
             emit('redirigerOpti', {'url': '/index'}, broadcast=True)
             jeu = Partie(ListPlayer_OPM)
@@ -171,6 +174,10 @@ def handle_Start_Game(sid):
 def handle_start_game(sid):
     sid = request.sid
     emit('redirigerBananaSolitaire',{'url':'/index'},to=sid)
+    
+
+
+        
     
 
 @socketio.on('disconnect')
@@ -592,7 +599,19 @@ def handel_mot_ligne(data):
     #jeu.JoueurActuel().main.append(lettre)
 
 
-
+@socketio.on('NouveauJoueurChronoBanane')
+def handle_start_game(data):
+    global players_connected_CB
+    global ListPlayer_CHRONOB
+    sid = request.sid
+    nomJoueurChrono = data
+    players_connected_CB +=1
+    
+    ListPlayer_CHRONOB[sid] = nomJoueurChrono
+    if players_connected_CB < MAX_PLAYERS :
+        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
+    if players_connected_CB == MAX_PLAYERS :
+        emit('redirigerChronoBanane',{'url':'/index'},broadcast=True)
 
 def genererRegime():
     frequences = {
@@ -611,41 +630,42 @@ def genererRegime():
     return regime
 
 
-REGIME = genererRegime()
+REGIMESolitaire = genererRegime()
+REGIMEChrono=genererRegime()
 
 @socketio.on('demandeLettresBananaSolitaire')
 def genererCarteSolitaire(data):
-    global REGIME
+    global REGIMESolitaire
     listeTuiles = []
     
     for _ in range(int(data['nombreLettres'])):
-        listeTuiles.extend(REGIME.pop(0))  
+        listeTuiles.extend(REGIMESolitaire.pop(0))  
     
     emit('envoieLettresBananaSolitaire',{'listeSolitaire':listeTuiles},broadcast=True)
 @socketio.on('demandeLettresPioche')
 def piocherCarte(data):
-    global REGIME
-    lettre = REGIME.pop(0)
+    global REGIMESolitaire
+    lettre = REGIMESolitaire.pop(0)
     emit('envoieLettresPioche',{'PiocheSolitaire':lettre},broadcast=True)
 
-
-def genererCarteJoueurs(nbJoueurs):
+@socketio.on('demandeLettresChronoBanane')
+def genererCarteJoueursChrono(data):
+    global players_connected_CB
+    global ListPlayer_CHRONOB
     listeTuiles = []
-    global REGIME
-    if 2 <= nbJoueurs <= 4:
+    global REGIMEChrono
+    if players_connected_CB >=2 and players_connected_CB <=4:
         nbTuilesParJoueur = 21
-    elif 5 <= nbJoueurs <= 6:
+    elif players_connected_CB >=5 and players_connected_CB <=6:
         nbTuilesParJoueur = 15
-    elif 7 <= nbJoueurs <= 8:
+    elif players_connected_CB >=7 and players_connected_CB <=8:
         nbTuilesParJoueur = 11
     
-    for joueur in range(nbJoueurs):
+    for sid, nom_joueur in ListPlayer_CHRONOB.items():
         lettresJoueur = []
-        for _ in range(nbTuilesParJoueur):
-            lettresJoueur.append(REGIME.pop(0))  
-        listeTuiles.append(lettresJoueur)
-    
-    return listeTuiles
+        for _ in range(nbTuilesParJoueur+1):
+            lettresJoueur.append(REGIMEChrono.pop(0))
+        emit('envoieLettresChronoBanane', {'lettresChrono': lettresJoueur}, to=sid)
 
 def handle_gille(grille):
     mot=''
@@ -723,7 +743,7 @@ def handle_gille(grille):
     return True
     
                 
-grid= WordGrid()
+#grid= WordGrid()
 
 @socketio.on('GridDeJeu')
 def handel_fin_jeu(data):
