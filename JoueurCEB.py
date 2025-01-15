@@ -1,5 +1,5 @@
 class JoueurCEB:
-    def __init__(self, nom, score, solutions):
+    def __init__(self, nom):
         self.nom = nom
         self.score = 0
     
@@ -8,3 +8,9 @@ class JoueurCEB:
     
     def reset(self):
         self.score = 0
+    
+    def score_joueur(self):
+        return self.score
+    
+    def nom_joueur(self):
+        return self.nom

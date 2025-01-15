@@ -4,13 +4,13 @@ from itertools import permutations, product
 
 class CompteEstBon:
     def __init__(self, joueurs):
-        self.joueurs = [JoueurCEB(nom, score, solutions) for nom, score, solutions in joueurs]
+        self.joueurs = [JoueurCEB(nom) for nom in joueurs]
         nombres_disponibles = [i for i in range(1, 11)] * 2 + [25, 50, 75, 100]
         self.listeNombre = random.sample(nombres_disponibles, 6)
         self.nombre = random.randint(101, 999)
         self.solutions = {}
     
-    def solution_valide(self, solution, joueur):
+    def solution_valide(self, solution):
         split_solution = solution.split()
         
         for element in split_solution:
@@ -20,12 +20,15 @@ class CompteEstBon:
         try:
             resultat = eval(solution)
         except (SyntaxError, ZeroDivisionError) as e:
-            print(f"Erreur dans la solution de {joueur.nom} : {e}")
+            print(f"Erreur dans la solution de : {e}")
             return False
-        
-        self.solutions[joueur] = solution
         return True
 
+    def valider_solution(self, solution, joueur):
+        if self.solution_valide(solution):
+            self.solutions[joueur] = solution
+    
+    
     def est_trouvable(self):
         operations = ['+', '-', '*', '//']
         for perm in permutations(self.listeNombre):
@@ -90,4 +93,12 @@ class CompteEstBon:
         self.solutions = {}
     
     def reinitialiser_jeu(self):
-        
+        self.nouvelle_manche()
+        for joueur in self.joueurs:
+            joueur.reset()
+    
+    def scores(self):
+        scores_finaux = {}
+        for joueur in self.joueurs:
+            scores_finaux[joueur.nom_joueur()] = joueur.score_joueur()
+        return scores_finaux

@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-
 '''Bananagrams solver.'''
 
 import argparse
@@ -81,10 +79,10 @@ class WordGrid:
         min_x = min((x for _, x, _, _ in self._grid_words), default=0)
         min_y = min((y for _, _, y, _ in self._grid_words), default=0)
         max_x = max((x + len(word) if direction == ACROSS else x + 1
-                     for word, x, _, direction in self._grid_words),
+                    for word, x, _, direction in self._grid_words),
                     default=0)
         max_y = max((y + len(word) if direction == DOWN else y + 1
-                     for word, _, y, direction in self._grid_words),
+                    for word, _, y, direction in self._grid_words),
                     default=0)
         return min_x, min_y, max_x - min_x, max_y - min_y
 
@@ -136,7 +134,7 @@ class WordGrid:
         return all(map(lambda w: w in wordlist, self.all_words()))
 
 
-def longest_formable_words(have_letters, wordlist):
+def longest_formable_words(have_letters, wordlist): 
     '''Return the list of words it is possible to make using the given letters.
 
     This function returns those words sorted by length in descending order
@@ -147,177 +145,72 @@ def longest_formable_words(have_letters, wordlist):
     return sorted(filter(is_formable, wordlist), key=len, reverse=True)
 
 
-def solve_grid(letters, wordlist):
-    '''Generate grids using all the given letters.
-
-    This function returns all possible grids using all the given letters, only
-    generating words from the given word list.
-    '''
-
-    letters = Counter(letters)
-    # Eliminate impossible words early, so we don't check them every iteration.
-    wordlist = longest_formable_words(letters, wordlist)
-    logging.info('word list is %s words long', len(wordlist))
-
-    def solve_grid_stage(grid, letters_left):
-        '''Solve a partially completed grid.
-
-        This is a recursive function that takes a partially completed grid and
-        a Counter of letters left to use, and tries to complete the grid.
-
-        This does something like a depth-first search on possible word layouts.
-        '''
-        if not letters_left:
-            # We're done! No letters left, return this grid if it is valid.
-            logging.debug('no more letters left, grid done!')
-            # Check the grid contains only valid words.
-            if grid.all_words_valid(wordlist):
-                yield grid
-            else:
-                logging.debug('grid contains invalid words, discarding')
-            return
-
-        if grid.empty:
-            # Degenerate initial case.
-            # Start the grid off by laying out the first word.
-            for word in longest_formable_words(letters_left, wordlist):
-                this_grid = grid.copy()
-                this_grid.insert_word(word, 0, 0, ACROSS)
-                logging.debug('starting with longest remaining word %s', word)
-                yield from solve_grid_stage(this_grid, letters_left - Counter(word))
-            return
-
-        # Loop through letters we can use to form more words, and try extending
-        # the grid using the letters we have left.
-        for letter, x, y, reachable_dir in grid.reachable_letters():
-            logging.debug('can reach %s (%s), trying to find useful words', letter, reachable_dir)
-            usable_letters = letters_left + Counter(letter)
-            for word in longest_formable_words(usable_letters, wordlist):
-                logging.debug('can form "%s"', word)
-                if letter not in word:
-                    # Need to connect it to the existing grid somewhere -- if
-                    # we're not using the connecting letter, we can't connect
-                    # it to the existing grid.
-                    logging.debug("ignoring %s as it doesn't contain %s",word, letter)
-                    continue
-
-                this_grid = grid.copy()
-                indices_in_word = [word.index(letter)]
-                for _ in range(word.count(letter) - 1):
-                    next_index = word.index(letter, indices_in_word[-1] + 1)
-                    indices_in_word.append(next_index)
-
-                # If the connecting letter occurs multiple times in the word
-                # we've chosen, there are multiple ways to connect it to the
-                # existing grid. Let's try all of them.
-                if reachable_dir == DOWN:
-                    possible_coords = [(x, y - i) for i in indices_in_word]
-                elif reachable_dir == ACROSS:
-                    possible_coords = [(x - i, y) for i in indices_in_word]
-                else:
-                    raise ValueError(reachable_dir)
-
-                for new_x, new_y in possible_coords:
-                    # Find out which letters already exist in the right place,
-                    # and make sure we don't take them out of the pile of
-                    # letters left to use.
-                    existing_letters = this_grid.letters(
-                        new_x, new_y, len(word), reachable_dir)
-                    overlap = [char for i, char in enumerate(existing_letters)
-                                if char and char == word[i]]
-                    logging.debug('%s exists in the grid, removing',
-                                    ' '.join(overlap))
-                    using_letters = Counter(word) - Counter(overlap)
-                    logging.debug('letters actually used: %s', using_letters)
-                    if not using_letters:
-                        logging.debug("%s already exists here on the grid")
-                        continue
-
-                    try:
-                        # This will throw a ValueError if we pass an invalid
-                        # reachable_dir, but we checked that just above this
-                        # loop.
-                        this_grid.insert_word(word, new_x, new_y, reachable_dir)
-                    except ValueError:
-                        logging.debug("%s conflicts with existing grid", word)
-                        continue
-
-                    if not using_letters:
-                        # If we put (part of) an existing word in the same
-                        # place on the grid, that wouldn't cause an error above
-                        # but we'd be calling solve_grid_stage again with
-                        # exactly the same arguments, causing an infinite loop.
-                        logging.debug('%s already exists here', word)
-                        continue
-
-                    logging.debug('can insert "%s"', word)
-                    yield from solve_grid_stage(this_grid,
-                                                letters_left - using_letters)
-    return solve_grid_stage(WordGrid(), letters)
-
 # def solve_grid(letters, wordlist):
-#     """
-#     Génère toutes les grilles possibles en utilisant les lettres données
-#     et les mots d'une liste de mots.
+#     '''Generate grids using all the given letters.
 
-#     Retourne une liste de listes pour chaque grille valide.
-#     """
+#     This function returns all possible grids using all the given letters, only
+#     generating words from the given word list.
+#     '''
 
 #     letters = Counter(letters)
-#     # Éliminer les mots impossibles dès le départ pour optimiser les recherches.
+#     # Eliminate impossible words early, so we don't check them every iteration.
 #     wordlist = longest_formable_words(letters, wordlist)
-#     logging.info("Word list contains %s words", len(wordlist))
-
-#     def grid_to_list_of_lists(grid):
-#         """
-#         Convertit une grille WordGrid en une liste de listes.
-#         """
-#         grid_str = str(grid)  # Utilise WordGrid.__str__ pour obtenir une représentation textuelle.
-#         return [list(row) for row in grid_str.split('\n')]
+#     logging.info('word list is %s words long', len(wordlist))
 
 #     def solve_grid_stage(grid, letters_left):
-#         """
-#         Résout une grille partiellement remplie en utilisant une recherche
-#         en profondeur pour explorer toutes les dispositions possibles.
+#         '''Solve a partially completed grid.
 
-#         grid : La grille actuelle (WordGrid).
-#         letters_left : Un Counter contenant les lettres restantes.
-#         """
+#         This is a recursive function that takes a partially completed grid and
+#         a Counter of letters left to use, and tries to complete the grid.
+
+#         This does something like a depth-first search on possible word layouts.
+#         '''
 #         if not letters_left:
-#             # Si aucune lettre n'est restante, vérifier la validité de la grille.
-#             logging.debug("No letters left, checking grid validity")
+#             # We're done! No letters left, return this grid if it is valid.
+#             logging.debug('no more letters left, grid done!')
+#             # Check the grid contains only valid words.
 #             if grid.all_words_valid(wordlist):
-#                 yield grid_to_list_of_lists(grid)  # Retourne la grille sous forme de liste de listes
+#                 yield grid
 #             else:
-#                 logging.debug("Grid contains invalid words, discarding")
+#                 logging.debug('grid contains invalid words, discarding')
 #             return
 
 #         if grid.empty:
-#             # Cas initial : placer le premier mot dans la grille.
+#             # Degenerate initial case.
+#             # Start the grid off by laying out the first word.
 #             for word in longest_formable_words(letters_left, wordlist):
-#                 new_grid = grid.copy()
-#                 new_grid.insert_word(word, 0, 0, ACROSS)
-#                 logging.debug("Starting with the word: %s", word)
-#                 yield from solve_grid_stage(new_grid, letters_left - Counter(word))
+#                 this_grid = grid.copy()
+#                 this_grid.insert_word(word, 0, 0, ACROSS)
+#                 logging.debug('starting with longest remaining word %s', word)
+#                 yield from solve_grid_stage(this_grid,
+#                                             letters_left - Counter(word))
 #             return
 
-#         # Étendre la grille en utilisant les lettres atteignables.
+#         # Loop through letters we can use to form more words, and try extending
+#         # the grid using the letters we have left.
 #         for letter, x, y, reachable_dir in grid.reachable_letters():
-#             logging.debug("Attempting to extend grid using letter %s (%s)", letter, reachable_dir)
+#             logging.debug('can reach %s (%s), trying to find useful words',
+#                           letter, reachable_dir)
 #             usable_letters = letters_left + Counter(letter)
 #             for word in longest_formable_words(usable_letters, wordlist):
+#                 logging.debug('can form "%s"', word)
 #                 if letter not in word:
-#                     # Ignorer les mots qui ne se connectent pas à la lettre courante.
-#                     logging.debug("Skipping %s as it does not contain %s", word, letter)
+#                     # Need to connect it to the existing grid somewhere -- if
+#                     # we're not using the connecting letter, we can't connect
+#                     # it to the existing grid.
+#                     logging.debug("ignoring %s as it doesn't contain %s",
+#                                   word, letter)
 #                     continue
 
-#                 new_grid = grid.copy()
+#                 this_grid = grid.copy()
 #                 indices_in_word = [word.index(letter)]
 #                 for _ in range(word.count(letter) - 1):
 #                     next_index = word.index(letter, indices_in_word[-1] + 1)
 #                     indices_in_word.append(next_index)
 
-#                 # Connecter le mot à la lettre courante dans toutes les directions possibles.
+#                 # If the connecting letter occurs multiple times in the word
+#                 # we've chosen, there are multiple ways to connect it to the
+#                 # existing grid. Let's try all of them.
 #                 if reachable_dir == DOWN:
 #                     possible_coords = [(x, y - i) for i in indices_in_word]
 #                 elif reachable_dir == ACROSS:
@@ -326,23 +219,131 @@ def solve_grid(letters, wordlist):
 #                     raise ValueError(reachable_dir)
 
 #                 for new_x, new_y in possible_coords:
-#                     existing_letters = new_grid.letters(new_x, new_y, len(word), reachable_dir)
-#                     overlap = [char for i, char in enumerate(existing_letters) if char == word[i]]
+#                     # Find out which letters already exist in the right place,
+#                     # and make sure we don't take them out of the pile of
+#                     # letters left to use.
+#                     existing_letters = this_grid.letters(
+#                         new_x, new_y, len(word), reachable_dir)
+#                     overlap = [char for i, char in enumerate(existing_letters)
+#                                if char and char == word[i]]
+#                     logging.debug('%s exists in the grid, removing',
+#                                   ' '.join(overlap))
 #                     using_letters = Counter(word) - Counter(overlap)
-
+#                     logging.debug('letters actually used: %s', using_letters)
 #                     if not using_letters:
-#                         logging.debug("%s already exists here, skipping", word)
+#                         logging.debug("%s already exists here on the grid")
 #                         continue
 
 #                     try:
-#                         new_grid.insert_word(word, new_x, new_y, reachable_dir)
-#                         yield from solve_grid_stage(new_grid, letters_left - using_letters)
+#                         # This will throw a ValueError if we pass an invalid
+#                         # reachable_dir, but we checked that just above this
+#                         # loop.
+#                         this_grid.insert_word(word, new_x, new_y, reachable_dir)
 #                     except ValueError:
-#                         logging.debug("Conflict while inserting %s", word)
+#                         logging.debug("%s conflicts with existing grid", word)
 #                         continue
 
-#     # Démarrer la résolution depuis une grille vide 
-#     return list(solve_grid_stage(WordGrid(), letters))
+#                     if not using_letters:
+#                         # If we put (part of) an existing word in the same
+#                         # place on the grid, that wouldn't cause an error above
+#                         # but we'd be calling solve_grid_stage again with
+#                         # exactly the same arguments, causing an infinite loop.
+#                         logging.debug('%s already exists here', word)
+#                         continue
+
+#                     logging.debug('can insert "%s"', word)
+#                     yield from solve_grid_stage(this_grid,
+#                                                 letters_left - using_letters)
+#     return solve_grid_stage(WordGrid(), letters)
+
+def solve_grid(letters, wordlist):
+    """
+    Génère toutes les grilles possibles en utilisant les lettres données
+    et les mots d'une liste de mots.
+
+    Retourne une liste de listes pour chaque grille valide.
+    """
+
+    letters = Counter(letters)
+    # Éliminer les mots impossibles dès le départ pour optimiser les recherches.
+    wordlist = longest_formable_words(letters, wordlist)
+    logging.info("Word list contains %s words", len(wordlist))
+
+    def grid_to_list_of_lists(grid):
+        """
+        Convertit une grille WordGrid en une liste de listes.
+        """
+        grid_str = str(grid)  # Utilise WordGrid.__str__ pour obtenir une représentation textuelle.
+        return [list(row) for row in grid_str.split('\n')]
+
+    def solve_grid_stage(grid, letters_left):
+        """
+        Résout une grille partiellement remplie en utilisant une recherche
+        en profondeur pour explorer toutes les dispositions possibles.
+
+        grid : La grille actuelle (WordGrid).
+        letters_left : Un Counter contenant les lettres restantes.
+        """
+        if not letters_left:
+            # Si aucune lettre n'est restante, vérifier la validité de la grille.
+            logging.debug("No letters left, checking grid validity")
+            if grid.all_words_valid(wordlist):
+                yield grid_to_list_of_lists(grid)  # Retourne la grille sous forme de liste de listes
+            else:
+                logging.debug("Grid contains invalid words, discarding")
+            return
+
+        if grid.empty:
+            # Cas initial : placer le premier mot dans la grille.
+            for word in longest_formable_words(letters_left, wordlist):
+                new_grid = grid.copy()
+                new_grid.insert_word(word, 0, 0, ACROSS)
+                logging.debug("Starting with the word: %s", word)
+                yield from solve_grid_stage(new_grid, letters_left - Counter(word))
+            return
+
+        # Étendre la grille en utilisant les lettres atteignables.
+        for letter, x, y, reachable_dir in grid.reachable_letters():
+            logging.debug("Attempting to extend grid using letter %s (%s)", letter, reachable_dir)
+            usable_letters = letters_left + Counter(letter)
+            for word in longest_formable_words(usable_letters, wordlist):
+                if letter not in word:
+                    # Ignorer les mots qui ne se connectent pas à la lettre courante.
+                    logging.debug("Skipping %s as it does not contain %s", word, letter)
+                    continue
+
+                new_grid = grid.copy()
+                indices_in_word = [word.index(letter)]
+                for _ in range(word.count(letter) - 1):
+                    next_index = word.index(letter, indices_in_word[-1] + 1)
+                    indices_in_word.append(next_index)
+
+                # Connecter le mot à la lettre courante dans toutes les directions possibles.
+                if reachable_dir == DOWN:
+                    possible_coords = [(x, y - i) for i in indices_in_word]
+                elif reachable_dir == ACROSS:
+                    possible_coords = [(x - i, y) for i in indices_in_word]
+                else:
+                    raise ValueError(reachable_dir)
+
+                for new_x, new_y in possible_coords:
+                    existing_letters = new_grid.letters(new_x, new_y, len(word), reachable_dir)
+                    overlap = [char for i, char in enumerate(existing_letters) if char == word[i]]
+                    using_letters = Counter(word) - Counter(overlap)
+
+                    if not using_letters:
+                        logging.debug("%s already exists here, skipping", word)
+                        continue
+
+                    try:
+                        new_grid.insert_word(word, new_x, new_y, reachable_dir)
+                        yield from solve_grid_stage(new_grid, letters_left - using_letters)
+                    except ValueError:
+                        logging.debug("Conflict while inserting %s", word)
+                        continue
+
+    # Démarrer la résolution depuis une grille vide 
+    return list(solve_grid_stage(WordGrid(), letters))
 
 
 def extract_words_from_grid(grid):
@@ -393,40 +394,44 @@ def parse_args():
     return parser.parse_args()
 
 
-def main(args):
-    '''Main entry point.'''
-    logging.basicConfig(level=logging.INFO)
-    wordlist = list(map(str.strip, args.wordlist))
-    logging.info('using letters: %s', args.letters)
-
-    for i, grid in enumerate(solve_grid(args.letters, wordlist)):
-        
-        words = ', '.join(grid.all_words())
-        print(f'grid #{i}: ({words})', grid, '-' * 80, sep='\n')
-
 # def main(args):
-#     """
-#     Main entry point pour résoudre les grilles Bananagrams.
-#     Affiche les grilles et les mots associés.
-#     """
+#     '''Main entry point.'''
+#     logging.basicConfig(level=logging.INFO)
+#     wordlist = list(map(str.strip, args.wordlist))
+#     logging.info('using letters: %s', args.letters)
+
+#     for i, grid in enumerate(solve_grid(args.letters, wordlist)):
+        
+#         words = ', '.join(grid.all_words())
+#         print(f'grid #{i}: ({words})', grid, '-' * 80, sep='\n')
+
+def main(args):
+    """
+    Main entry point pour résoudre les grilles Bananagrams.
+    Affiche les grilles et les mots associés.
+    """
     
 
-#     # Charger la liste des mots depuis le fichier fourni
-#     wordlist = list(map(str.strip, args.wordlist))
-#     print(f'Lettres utiliser: ', args.letters)
+    # Charger la liste des mots depuis le fichier fourni
+    with open('dictionnaire.txt', 'r') as f:
+        wordlist = [line.strip() for line in f]  # Lecture et nettoyage des mots
 
-#     # Générer les grilles avec solve_grid
-#     grids = solve_grid(args.letters, wordlist)
+    
+    
+    print(f'Lettres utiliser: ', args.letters)
 
-#     for i, grid in enumerate(grids):
-#         # Extraire les mots contenus dans la grille
-#         words = ', '.join([''.join(row).strip('.') for row in grid if any(c != '.' for c in row)])
+    # Générer les grilles avec solve_grid
+    grids = solve_grid(args.letters, wordlist)
+
+    for i, grid in enumerate(grids):
+        # Extraire les mots contenus dans la grille
+        words = ', '.join([''.join(row).strip('.') for row in grid if any(c != '.' for c in row)])
         
-#         # Afficher la grille et les mots
-#         print(f'grid #{i}: ({words})')
-#         for row in grid:
-#             print(' '.join(row))  # Affiche chaque ligne de la grille avec des espaces
-#         print('-' * 80)
+        # Afficher la grille et les mots
+        print(f'grid #{i}: ({words})')
+        for row in grid:
+            print(' '.join(row))  # Affiche chaque ligne de la grille avec des espaces
+        print('-' * 80)
 
 
 
