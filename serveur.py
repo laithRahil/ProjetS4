@@ -17,7 +17,9 @@ from Tableau import Tableau
 from Partie import Partie
 from bs4 import BeautifulSoup
 import requests
-from bananas import WordGrid 
+from bananas import WordGrid
+from CompteEstBon import CompteEstBon
+from JoueurCEB import JoueurCEB 
 
 
 
@@ -45,10 +47,14 @@ else:
         exit(1)
 players_connected_PLM =0
 players_connected_OPM =0
+players_connected_CEB = 0
+players_connected_CB =0
 
 ListPlayer_PLM=[]
 ListPlayer_OPM={}
 ListPlayer_BANANE = []
+ListPlayer_CEB = [] 
+ListPlayer_CHRONOB ={}
 
 players_sid = {}
 players_mots={}
@@ -63,7 +69,8 @@ timer_en_cours = False
 
 TAILLE_MAX_LETTRES = random.randint(5,10)
 
-REGIME = []
+REGIMEChrono = []
+REGIMESolitaire =[]
 
 @app.route('/')
 def index():
@@ -93,7 +100,7 @@ def handle_New_Player(data):
         players_sid[sid] = nom_joueur
         tour_De_Role.append(sid)
         print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected_PLM}")
-        emit('attenteJoueur', {'message': 'En attente de joueurs...','joueursEnAttente':ListPlayer_PLM}, broadcast=True)
+        emit('attenteJoueur', {'message': 'En attente de joueurs...','joueursEnAttente':ListPlayer_PLM}, to=sid)
     if players_connected_PLM == MAX_PLAYERS:
             
             # Rediriger tous les joueurs vers `index.html`
@@ -126,7 +133,7 @@ def handle_New_Player(data):
         players_connected_OPM += 1
         players_sid[sid] = nom_joueur
         print(f"Joueur {nom_joueur} a rejoint. Nombre total de joueurs : {players_connected_OPM}")
-        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, broadcast=True)
+        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
     if players_connected_OPM== MAX_PLAYERS:
             emit('redirigerOpti', {'url': '/index'}, broadcast=True)
             jeu = Partie(ListPlayer_OPM)
@@ -167,6 +174,10 @@ def handle_Start_Game(sid):
 def handle_start_game(sid):
     sid = request.sid
     emit('redirigerBananaSolitaire',{'url':'/index'},to=sid)
+    
+
+
+        
     
 
 @socketio.on('disconnect')
@@ -609,7 +620,37 @@ def handel_fin_jeu(data):
 
     
 
-
+@socketio.on('NouveauJoueurChronoBanane')
+def handle_start_game(data):
+    global players_connected_CB
+    global ListPlayer_CHRONOB
+    global REGIMEChrono
+    sid = request.sid
+    nomJoueurChrono = data
+    players_connected_CB +=1
+    if sid in ListPlayer_CHRONOB:
+        # Le joueur est déjà dans la liste, ne l'ajoutez pas à nouveau éviter les doublons
+        return
+    else :
+        ListPlayer_CHRONOB[sid] = nomJoueurChrono
+    if players_connected_CB < MAX_PLAYERS :
+        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
+    if players_connected_CB == MAX_PLAYERS :
+        #envoie des joueurs dans la partie et envoie pour chaque joueur ses lettres
+        emit('redirigerChronoBanane',{'url':'/index'},broadcast=True)
+        if players_connected_CB >=2 and players_connected_CB <=4:
+            nbTuilesParJoueur = 21
+        elif players_connected_CB >=5 and players_connected_CB <=6:
+            nbTuilesParJoueur = 15
+        elif players_connected_CB >=7 and players_connected_CB <=8:
+            nbTuilesParJoueur = 11
+        print(ListPlayer_CHRONOB)
+        for sid, nom_joueur in ListPlayer_CHRONOB.items():
+            lettresJoueur = []
+            for _ in range(nbTuilesParJoueur):
+                lettresJoueur.append(REGIMEChrono.pop(0))
+            print(f"Lettres pour {nom_joueur} ({sid}): {lettresJoueur}")
+            emit('envoieLettresChronoBanane', {'lettresChrono': lettresJoueur}, to=sid)
 
 def genererRegime():
     frequences = {
@@ -628,120 +669,222 @@ def genererRegime():
     return regime
 
 
-REGIME = genererRegime()
-
+REGIMESolitaire = genererRegime()
+REGIMEChrono=genererRegime()
+listeTuiles = []
 @socketio.on('demandeLettresBananaSolitaire')
 def genererCarteSolitaire(data):
-    global REGIME
-    listeTuiles = []
+    global REGIMESolitaire
+    global listeTuiles
     
     for _ in range(int(data['nombreLettres'])):
-        listeTuiles.extend(REGIME.pop(0))  
+        listeTuiles.extend(REGIMESolitaire.pop(0))  
     
     emit('envoieLettresBananaSolitaire',{'listeSolitaire':listeTuiles},broadcast=True)
+@socketio.on('demandeLettresPioche')
+def piocherCarte(data):
+    global REGIMESolitaire
+    lettre = REGIMESolitaire.pop(0)
+    emit('envoieLettresPioche',{'PiocheSolitaire':lettre},broadcast=True)
 
-
-
-def genererCarteJoueurs(nbJoueurs):
-    listeTuiles = []
-    global REGIME
-    if 2 <= nbJoueurs <= 4:
-        nbTuilesParJoueur = 21
-    elif 5 <= nbJoueurs <= 6:
-        nbTuilesParJoueur = 15
-    elif 7 <= nbJoueurs <= 8:
-        nbTuilesParJoueur = 11
+@socketio.on('demandeLettresPiocheChrono')
+def piocherCarte(data):
+    global REGIMEChrono
+    sid = request.sid
+    lettre = REGIMEChrono.pop(0)
+    emit('envoieLettresPiocheChrono',{'PiocheChrono':lettre},to=sid)
     
-    for joueur in range(nbJoueurs):
-        lettresJoueur = []
-        for _ in range(nbTuilesParJoueur):
-            lettresJoueur.append(REGIME.pop(0))  
-        listeTuiles.append(lettresJoueur)
-    
-    return listeTuiles
 
-#def handle_gille(grille):
+def handle_gille(grille):
     mot=''
     listeMotx =[]
     listeMoty=[]
+    taille = len(grille)
+    
     for i in range(21):
+        mot=''
         for j in range(21):
+            if grille[i][j] != '.':
+                haut = i == 0 or grille[i - 1][j] == '.'
+                bas = i == taille - 1 or grille[i + 1][j] == '.'
+                gauche = j == 0 or grille[i][j - 1] == '.'
+                droite = j == taille - 1 or grille[i][j + 1] == '.'
+
+                if haut and bas and gauche and droite:
+                    return False  # Une lettre est isolée
+                if i == 0 : #premiere ligne on teste si celle d'apres n'a pas de lettres, dont le mot est pas connexe
+                    if all(element =='.' for element in grille[i+1]):
+                        return False
+                if i > 0 and i<20: #les autres ligne on teste si celle d'apres n'a pas de lettres, dont le mot est pas connexe
+                    if all(element =='.' for element in grille[i-1]) and all(element =='.' for element in grille[i+1]):
+                        return False
+                if i == 20 : #la derniere ligne
+                    if all(element =='.' for element in grille[i-1]):
+                        return False
             if grille[i][j] != '.' :
-                mot+=grille[i][j]
-            elif mot:  # Si on trouve un '.' et qu'un mot a été construit
-                listeMotx.append(mot)  # Ajouter le mot à la liste
-                mot = ''  # Réinitialiser le mot
-        # Après avoir terminé une ligne, ajouter le mot s'il en reste un
-        if mot:
+                if mot == '' or grille[i][j - 1] != '.':
+                        mot+=grille[i][j]
+            elif mot and len(mot)>1:  # Si on trouve un '.' et qu'un mot a été construit
+                    listeMotx.append(mot)  # Ajouter le mot à la liste
+                    mot = ''  # Réinitialiser le mot
+            elif mot and len(mot)==1:
+                mot=''
+        if len(mot) > 1:  # Ajouter le dernier mot de la ligne s'il est valide
             listeMotx.append(mot)
-            mot = ''  # Réinitialiser pour la prochaine ligne
+            mot=''
+        else :
+            mot=''
+    colonne1 = [[ligne[i] for ligne in grille] for i in range(len(grille[0]))]
     for i in range(21):
+        mot=''
         for j in range(21):
             if grille[j][i] != '.' :
-                mot+=grille[j][i]
-            elif mot:  # Si on trouve un '.' et qu'un mot a été construit
-                listeMoty.append(mot)  # Ajouter le mot à la liste
-                mot = ''  # Réinitialiser le mot
-        # Après avoir terminé une ligne, ajouter le mot s'il en reste un
-        if mot:
+                if i == 0 : # premiere colonne, voir si celle d'apres n'a pas de lettre
+                    if all(element =='.' for element in colonne1[0]):
+                        return False
+                if i > 0 and i <20 :
+                    if all(element =='.' for element in colonne1[i-1]) and all(element =='.' for element in colonne1[i+1]):
+                        return False
+                if i == 20 :
+                    if all(element =='.' for element in colonne1[i-1]):
+                        return False
+                if mot == '' or grille[j-1][i] != '.':
+                        mot+=grille[j][i]
+                else:  # Si ce n'est pas directement après, on considère que le mot est terminé
+                    if len(mot) > 1:  # Ajouter le mot si sa longueur est valide
+                        listeMoty.append(mot)
+                        mot =''
+            elif mot and len(mot)>1:  # Si on trouve un '.' et qu'un mot a été construit
+                    listeMoty.append(mot)  # Ajouter le mot à la liste
+                    mot = ''  # Réinitialiser le mot
+            elif mot and len(mot)==1:
+                mot=''
+                    
+        if len(mot) > 1:  # Ajouter le dernier mot de la colonne s'il est valide
             listeMoty.append(mot)
-            mot = ''  # Réinitialiser pour la prochaine ligne
+            mot=''
+        else :
+            mot=''
+    print('test')
+    print(listeMotx)
     print(listeMoty)
+    
     for mot in listeMotx :
-        if len(mot)!=1 :
-            if dansDictionnaire(mot) == False :
+        print(mot)
+        if dansDictionnaire(mot) == False :
                 return False
     for mot in listeMoty :
-        if len(mot)!=1 :
-            if dansDictionnaire(mot) == False :
+        print(mot)
+        if dansDictionnaire(mot) == False :
                 return False
     return True
     
                 
-grid= WordGrid()
-
-#@socketio.on('GridDeJeu')
-#def handel_fin_jeu(data):
-    
- #   if handle_gille(data['grille']) == True :
-  #      emit('joueurGangant',{'message': 'vous avez gagner'},broadcast=True)
- #   else:
-  #      emit('GridInvalid',{'message': 'vous avez perdu'},broadcast=True)
+#grid= WordGrid()
 
 @socketio.on('GridDeJeu')
 def handel_fin_jeu(data):
-    with open('dictionnaire.txt', 'r') as f:
-        wordlist = [line.strip() for line in f]  # Lecture et nettoyage des mots
-
-    words_in_grid = WordGrid.extract_words_from_grid(data['grille']) # Extraction des mots
-    print(words_in_grid)
-    grid = WordGrid(words_in_grid) 
-    words_in_grid = WordGrid.extract_words_from_grid(data['grille'])  # Extraction des mots
-    print("Mots extraits :", words_in_grid)
-
-    # Compter les lettres dans la grille initiale
-    total_letters_in_grid = sum(
-        1 for row in data['grille'] for cell in row if cell != '.'
-    )
-    print(f"Nombre total de lettres dans la grille : {total_letters_in_grid}")
-
-    # Compter les lettres dans les mots extraits
-    total_letters_in_words = sum(len(word) for word, _, _, _ in words_in_grid)
-    print(f"Nombre total de lettres dans les mots extraits : {total_letters_in_words}")
-
-    # Vérifier s'il y a des lettres isolées
-    if total_letters_in_grid != total_letters_in_words:
-        print("Erreur : La grille contient des lettres isolées ou éloignées !")
-        emit('GridInvalid', {'message': 'La grille contient des lettres isolées ou éloignées.'})
-        return
-
-    all_valid = grid.all_words_valid(wordlist)
-    print("\nTous les mots sont valides :", all_valid)
-
-    if all_valid:
-        emit('joueurGangant', {'message' :'le joueur a gagne'})
+    
+    if handle_gille(data['grille']) == True :
+       emit('finPartieSolitaire',{'message': 'vous avez gagner'},broadcast=True)
     else:
-        emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
+       emit('GridInvalid',{'message': 'vous avez perdu'},broadcast=True)
+@socketio.on('GridDeJeuChrono')
+def handle_fin_jeu(data):
+    sid = request.sid
+    global ListPlayer_CHRONOB
+    if handle_gille(data['grilleChrono']) == True :
+        emit('joueurGangantChrono',{'message': 'BRAVO vous avez gagner !'},to=sid)
+        joueurs_perdants = [player_sid for player_sid in ListPlayer_CHRONOB.keys() if player_sid != sid]
+
+        # Envoyer un message "perdu" à chaque joueur perdant
+        for perdant_sid in joueurs_perdants:
+            emit('joueurperdantdChrono', {'message': 'Vous avez perdu, Un joueur a soumit une grille valide avant vous :( '}, to=perdant_sid)
+    else: #si le joueur soumet une grille invalide
+        emit('GridInvalidChrono',{'message': 'Votre grille est invalide. '},to=sid)
+    
+def reinitialiserSolitaire():
+    global REGIMESolitaire
+    global listeTuiles
+    REGIMESolitaire= genererRegime()
+    listeTuiles=[]
+@socketio.on('choixFinPartie')
+def handle_choix_fin(data):
+    choix = data['choix']
+    sid = request.sid
+    if choix == "rejouer":
+        reinitialiserSolitaire()
+        emit('redirigerBananaSolitaire', {'url': '/index'}, to=sid)
+    elif choix == "accueil":
+        reinitialiserSolitaire()
+        emit('redirigeracceuil', {'url': '/'}, to=sid)
+#@socketio.on('GridDeJeu')
+#def handel_fin_jeu(data):
+   # with open('dictionnaire.txt', 'r') as f:
+     #   wordlist = [line.strip() for line in f]  # Lecture et nettoyage des mots
+
+   # words_in_grid = WordGrid.extract_words_from_grid(data['grille'])  # Extraction des mots
+   # grid = WordGrid(words_in_grid) 
+
+   # all_valid = grid.all_words_valid(wordlist)
+   # print("\nTous les mots sont valides :", all_valid)
+
+    #if all_valid:
+      #  emit('joueurGangant', {'message' :'le joueur a gagne'})
+   # else:
+        #emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
+
+
+compte_est_bon = CompteEstBon(ListPlayer_CEB)
+
+@socketio.on('nombre_a_trouver')
+def renvoyer_nombre_a_trouver():
+    emit('nombre', compte_est_bon.nombre, broadcast=True) #int
+
+@socketio.on('nombre_donner')
+def renvoyer_liste_nombre():
+    emit('listeNombre', compte_est_bon.listeNombre, broadcast=True) #liste int
+
+@socketio.on('valider_solution')
+def valider_solution(data):
+    sid = request.sid
+    for j in compte_est_bon.joueurs:
+        if j.nom == sid:
+            joueur = j
+    if type(data['solutionJoueur']) == str:
+        solution = data['solutionJoueur']
+    if compte_est_bon.solution_valide(solution):
+        compte_est_bon.valider_solution(solution,joueur)
+        emit('solutionValide', True)
+    else:
+        emit('solutionInvalide', False)
+
+@socketio.on('calculer_points')
+def calculer_points():
+    compte_est_bon.calcule_point()
+
+@socketio.on('nouvelle_manche')
+def nouvelle_manche():
+    compte_est_bon.nouvelle_manche()
+    emit('nouvelle_manche', {'listeNombre': compte_est_bon.listeNombre, 'nombre': compte_est_bon.nombre}, broadcast=True)
+
+@socketio.on('reinitialiser_jeu')
+def reinitialiser_jeu():
+    compte_est_bon.reinitialiser_jeu()
+
+@socketio.on('demande_score')
+def demande_score():
+    scores = compte_est_bon.scores()
+    emit('score_finaux', {'scores' : scores}, broadcast = True)
+
+@socketio.on('disconnectCEB')
+def handle_disconnect():
+    sid = request.sid
+    for j in compte_est_bon.joueurs:
+        if j.nom == sid:
+            joueur = j
+    if joueur:
+        print(f"Le joueur {joueur.nom} s'est déconnecté.")
 
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
