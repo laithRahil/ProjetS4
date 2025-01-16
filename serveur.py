@@ -56,7 +56,7 @@ ListPlayer_OPM={}
 ListPlayer_BANANE = []
 ListPlayer_CEB = [] 
 ListPlayer_CHRONOB ={}
-
+ListPlayer_CHRONOB_REJOUER={}
 players_sid = {}
 players_mots={}
 
@@ -594,14 +594,12 @@ def handle_start_game_CB(data):
     global REGIMEChrono
     nomJoueurChrono = data
     sid=request.sid
-    if sid in ListPlayer_CHRONOB:
-        # Le joueur est déjà dans la liste, ne l'ajoutez pas à nouveau éviter les doublons
-        return
-    else :
+    if sid not in ListPlayer_CHRONOB :
         ListPlayer_CHRONOB[sid] = nomJoueurChrono
         players_connected_CB += 1
-    if players_connected_CB < MAX_PLAYERS :
+    if players_connected_CB < MAX_PLAYERS and players_connected_CB > 0:
         emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
+        emit('attenteJoueurRejouer',{'message': 'En attente de joueurs...'}, to=sid)
     if players_connected_CB == MAX_PLAYERS :
         #envoie des joueurs dans la partie et envoie pour chaque joueur ses lettres
         emit('redirigerChronoBanane',{'url':'/index'},broadcast=True)
@@ -759,17 +757,26 @@ def handel_fin_jeu(data):
        emit('finPartieSolitaire',{'message': 'vous avez gagner'},to=sid)
     else:
        emit('GridInvalid',{'message': 'vous avez perdu'},to=sid)
+
 @socketio.on('GridDeJeuChrono')
 def handle_fin_jeu(data):
     sid = request.sid
     global ListPlayer_CHRONOB
+    global ListPlayer_CHRONOB_REJOUER
+    global REGIMEChrono
+    ListPlayer_CHRONOB_REJOUER = ListPlayer_CHRONOB.copy() #copier le dictionnaire des joueurs pour plus tard si ces joueurs veulent rejouer
     if handle_gille(data['grilleChrono']) == True :
+        reinitialiserChrono(sid)
         emit('joueurGangantChrono',{'message': 'BRAVO vous avez gagner !'},to=sid)
         joueurs_perdants = [player_sid for player_sid in ListPlayer_CHRONOB.keys() if player_sid != sid]
 
         # Envoyer un message "perdu" à chaque joueur perdant
         for perdant_sid in joueurs_perdants:
             emit('joueurperdantdChrono', {'message': 'Vous avez perdu, Un joueur a soumit une grille valide avant vous :( '}, to=perdant_sid)
+            reinitialiserChrono(perdant_sid)
+        
+        REGIMEChrono=genererRegime()
+            
     else: #si le joueur soumet une grille invalide
        emit('GridInvalidChrono',{'message': 'Votre grille est invalide. '},to=sid)
     
@@ -780,12 +787,12 @@ def reinitialiserSolitaire():
     listeTuiles=[]
     
 def reinitialiserChrono(sid):
-    global REGIMEChrono
+    
     global players_connected_CB
     global ListPlayer_CHRONOB
     players_connected_CB -=1
     del ListPlayer_CHRONOB[sid]
-    REGIMEChrono=genererRegime()
+    
     
     
 @socketio.on('choixFinPartie')
@@ -801,17 +808,13 @@ def handle_choix_fin(data):
     
 @socketio.on('choixFinPartieChrono')
 def handle_choix_fin(data):
-    global players_connected_CB
-    global ListPlayer_CHRONOB
+    global ListPlayer_CHRONOB_REJOUER
     sid = request.sid
     choix = data['choix']
-    nomjoueur=ListPlayer_CHRONOB[sid]
+    nomjoueur=ListPlayer_CHRONOB_REJOUER[sid]
     if choix == "rejouer":
-        reinitialiserChrono(sid)
         handle_start_game_CB(nomjoueur)
     elif choix == "accueil":
-        players_connected_CB-=1
-        ListPlayer_CHRONOB.pop(sid)
         emit('redirigeracceuil', {'url': '/'}, to=sid)
 #@socketio.on('GridDeJeu')
 #def handel_fin_jeu(data):

@@ -37,7 +37,7 @@
         <p>Voulez-vous rejouer ou revenir à l'accueil ?</p>
         <button onclick="rejouerChrono()" class="btn btn-primary">Rejouer</button>
         <button onclick="retourAccueilChrono()" class="btn btn-secondary">Accueil</button>
-        <div id="attente" class="mt-3"></div>
+        <div id="attenteRejouer" class="mt-3"></div>
     </div>
     <div id="pageJeu" class="container mt-5" style="display:none;">
         <div id="afficherLettres" class="alert alert-info text-center"></div>
@@ -429,19 +429,37 @@
         }
         function rejouerChrono(){
             socket.emit('choixFinPartieChrono', { choix: "rejouer" });
-            document.getElementById("finPartieChrono").style.display = "none";
             const cellsChrono = document.querySelectorAll('#pageChronoBanane td');
-            cellsChrono.forEach(cell => {
-                cellsChrono.innerHTML = ''; // Vider chaque cellule
+            cellsChrono.forEach((cell) => {
+                cell.innerHTML = ''; // Vider chaque cellule
             });
             listeMotChrono=[];
             for (let i = 1; i < 22; i++) {
                 listeMotChrono.push(new Array(21).fill('.')); // Réinitialiser avec des points
             }
+            const emplacementLettresBananaChrono= document.getElementById('lettresJoueurChrono');
+            while(emplacementLettresBananaChrono.firstChild){
+                emplacementLettresBananaChrono.removeChild(emplacementLettresBananaChrono.firstChild);
+            }
+            emplacementLettresBananaChrono.remove();
         }
         function retourAccueilChrono() {
             socket.emit('choixFinPartieChrono', { choix: "accueil" });
             document.getElementById("finPartieChrono").style.display = "none"; // Cache l'interface
+            const cellsChrono = document.querySelectorAll('#pageChronoBanane td');
+            cellsChrono.forEach((cell) => {
+                cell.innerHTML = ''; // Vider chaque cellule
+            });
+            liste
+            listeMotChrono=[];
+            for (let i = 1; i < 22; i++) {
+                listeMotChrono.push(new Array(21).fill('.')); // Réinitialiser avec des points
+            }
+            const emplacementLettresBananaChrono= document.getElementById('lettresJoueurChrono');
+            while(emplacementLettresBananaChrono.firstChild){
+                emplacementLettresBananaChrono.removeChild(emplacementLettresBananaChrono.firstChild);
+            }
+            emplacementLettresBananaChrono.remove();
         }
         function sendPlayer() { //envoie le joueur dans le jeu plus long mot
             var nomJoueur = document.getElementById("nomJoueur").value;
@@ -483,6 +501,14 @@
             att.textContent = data.message;
             emplacementAttente.appendChild(att);
         });
+        socket.on('attenteJoueurRejouer', (data) => {
+            var emplacementAttente = document.getElementById("attenteRejouer");
+            var att = document.createElement("p");
+            att.textContent = data.message;
+            emplacementAttente.appendChild(att);
+        });
+        
+        
         
         function demandeVoyelle() {// Fonction pour demander une voyelle
             socket.emit("demandeDeVoyelle", "le_client_demande_une_voyelle");
@@ -556,6 +582,7 @@
         });
         socket.on('redirigerChronoBanane',()=>{
             document.getElementById("pageAccueuil").style.display="none"; //cache la page d'accueil
+            document.getElementById("finPartieChrono").style.display = "none";
             document.getElementById("pageChronoBanane").style.display = "block";//Affiche la page de jeu BananaSolitaire
             
         });
