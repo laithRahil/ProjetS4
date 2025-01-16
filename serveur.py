@@ -53,7 +53,7 @@ players_connected_CB =0
 ListPlayer_PLM=[]
 ListPlayer_OPM={}
 ListPlayer_BANANE = []
-ListPlayer_CEB = []
+ListPlayer_CEB = [] 
 ListPlayer_CHRONOB ={}
 
 players_sid = {}
