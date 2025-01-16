@@ -18,6 +18,7 @@
             <button id="jeuOptiMot" class="btn btn-success btn-lg">Opti'Mot</button>    
             <button id="JeuBananeSolitraire" class="btn btn-primary btn-lg">Banane solitaire </button>
             <button id="JeuChronoBanane" class="btn btn-primary btn-lg">chrono banane </button>
+            <button id="JeuCompteEstBon" class="btn btn-primary btn-lg">Compte est Bon </button>
         </div>
         <div id="bouttonsStartPartie" class="d-flex justify-content-center gap-3">
             <button id="CommencerLaPartieSansMaxJoueurs_PLM" class="btn btn-secondary">Démarrer Plus Long Mot</button>
@@ -250,7 +251,11 @@
             });
         </script>
     </div>
-    
+    <div id ="pageCompteEstBon" class="container mt-5" style="display:none;">
+        <h1> bienvenu à compte est bon </h1>
+
+
+    </div>
     <div id="PageOptiMot" class="container mt-5" style="display:none;">
         <h1 class="text-center mb-4 display-4">Bienvenue dans Opti'Mot</h1>
         <div id="carteTable" class="text-center g-3">
@@ -374,6 +379,7 @@
         document.getElementById("jeuOptiMot").addEventListener("click",sendPlayerOpti);
         document.getElementById("JeuBananeSolitraire").addEventListener("click",sendPlayerBananeSolitaire);
         document.getElementById("JeuChronoBanane").addEventListener("click",sendPlayerChronoBanane);
+        document.getElementById("JeuCompteEstBon").addEventListener("click",sendPlayerCompteEstBon);
         document.getElementById("NombresChoisis").addEventListener("click",envoieLettres);
         document.getElementById("piocheLettre").addEventListener("click",demandeLettre);
         document.getElementById("piocheLettreChrono").addEventListener("click",demandeLettreChrono);
@@ -464,6 +470,12 @@
                 socket.emit("NouveauJoueurChronoBanane",nomJoueur);
             }
         }
+        function sendPlayerCompteEstBon(){
+            var nomJoueur = document.getElementById("nomJoueur").value;
+            if (nomJoueur){
+                socket.emit("NouveauJoueurCompteEstBon",nomJoueur);
+            }
+        }
         //si le nombre de joueurs n'est pas satisfaisant afficher un message d'attente de joueur
         socket.on('attenteJoueur', (data) => {
             var emplacementAttente = document.getElementById("attente");
@@ -546,6 +558,18 @@
             document.getElementById("pageAccueuil").style.display="none"; //cache la page d'accueil
             document.getElementById("pageChronoBanane").style.display = "block";//Affiche la page de jeu BananaSolitaire
             
+        });
+        socket.on('redirigerCEB',()=>{
+            document.getElementById("pageAccueuil").style.display="none";
+            document.getElementById("pageCompteEstBon").style.display = "block";
+        });
+        socket.on('nombre',(data)=>{
+            const nombre = data;
+            
+        });
+        socket.on('listeNombre',(data)=>{
+            console.log(data);
+            console.log(typeof data);
         });
 
         function envoieLettres(){

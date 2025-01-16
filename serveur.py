@@ -47,8 +47,9 @@ else:
         exit(1)
 players_connected_PLM =0
 players_connected_OPM =0
-players_connected_CEB = 0
 players_connected_CB =0
+players_connected_CEB = 0
+
 
 ListPlayer_PLM=[]
 ListPlayer_OPM={}
@@ -827,17 +828,29 @@ def handle_choix_fin(data):
       #  emit('joueurGangant', {'message' :'le joueur a gagne'})
    # else:
         #emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
-
-
 compte_est_bon = CompteEstBon(ListPlayer_CEB)
+@socketio.on('NouveauJoueurCompteEstBon')
+def handle_start_game_CEB(data):
+    global compte_est_bon
+    global ListPlayer_CEB
+    global players_connected_CEB
+    sid=request.sid
+    if sid in ListPlayer_CEB :
+        return
+    else :
+        ListPlayer_CEB.append(sid)
+        players_connected_CEB+=1
+    if len(ListPlayer_CEB) < MAX_PLAYERS :
+        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
+    if len(ListPlayer_CEB) == MAX_PLAYERS :
+        emit('redirigerCEB',{'url': '/index'}, broadcast=True)
+        emit('nombre', compte_est_bon.nombre, broadcast=True)
+        emit('listeNombre', compte_est_bon.listeNombre, broadcast=True)
 
-@socketio.on('nombre_a_trouver')
-def renvoyer_nombre_a_trouver():
-    emit('nombre', compte_est_bon.nombre, broadcast=True) #int
 
-@socketio.on('nombre_donner')
-def renvoyer_liste_nombre():
-    emit('listeNombre', compte_est_bon.listeNombre, broadcast=True) #liste int
+
+
+
 
 @socketio.on('valider_solution')
 def valider_solution(data):
@@ -862,7 +875,7 @@ def nouvelle_manche():
     compte_est_bon.nouvelle_manche()
     emit('nouvelle_manche', {'listeNombre': compte_est_bon.listeNombre, 'nombre': compte_est_bon.nombre}, broadcast=True)
 
-@socketio.on('reinitialiser_jeu')
+@socketio.on('reinitialiser_jeuCEB')
 def reinitialiser_jeu():
     compte_est_bon.reinitialiser_jeu()
 
