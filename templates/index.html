@@ -252,8 +252,22 @@
         </script>
     </div>
     <div id ="pageCompteEstBon" class="container mt-5" style="display:none;">
-        <h1> bienvenu à compte est bon </h1>
-
+        <h1><center> bienvenu à compte est bon</center> </h1>
+        <div class="d-flex justify-content-center align-items-center" >
+            <div id="nombreATrouver" class="d-flex align-items-center justify-content-center p-3 bg-danger border border-3 border-dark" style="width:50%; height:100px;">
+            </div>
+        </div>
+        <div class="d-flex">
+            <div id="ListeDeChiffres" class="d-flex align-items-center justify-content-between p-3 bg-dark border">
+            </div>
+            <div id="operations" class="d-flex flex-column p-3 bg-light border" style="width: 30%; margin-left: 20px;">
+                <button class="btn btn-primary mb-2" onclick="addition()">+</button>
+                <button class="btn btn-success mb-2"onclick="soustraction()">-</button>
+                <button class="btn btn-danger mb-2"onclick="multiplication()">x</button>
+                <button class="btn btn-warning mb-2"onclick="division()">÷</button
+            </div>
+        </div>
+        
 
     </div>
     <div id="PageOptiMot" class="container mt-5" style="display:none;">
@@ -591,12 +605,25 @@
             document.getElementById("pageCompteEstBon").style.display = "block";
         });
         socket.on('nombre',(data)=>{
-            const nombre = data;
+            const emplacementNombreATrouve = document.getElementById('nombreATrouver');
+            emplacementNombreATrouve.textContent='Le nombre à trouver est : '+data;
+            emplacementNombreATrouve.style.fontWeight = 'bold';
             
         });
         socket.on('listeNombre',(data)=>{
-            console.log(data);
-            console.log(typeof data);
+            const emplacementChiffres = document.getElementById('ListeDeChiffres');
+            for ( let i = 0; i < data.length;i++){
+                const chiffre = document.createElement('div');
+                chiffre.setAttribute('id',`chiffre${i}`);
+                chiffre.setAttribute('class','d-flex justify-content-center align-items-center border rounded-3 bg-light ');
+                chiffre.setAttribute('style','height:150px; width:150px; cursor:pointer;');
+                chiffre.addEventListener('click', function() {
+
+                });
+                chiffre.textContent=data[i];
+                chiffre.style.fontWeight = 'bold';
+                emplacementChiffres.appendChild(chiffre);
+            }
         });
 
         function envoieLettres(){
