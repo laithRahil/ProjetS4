@@ -713,8 +713,27 @@ def handel_fin_jeu(data):
     with open('dictionnaire.txt', 'r') as f:
         wordlist = [line.strip() for line in f]  # Lecture et nettoyage des mots
 
-    words_in_grid = WordGrid.extract_words_from_grid(data['grille'])  # Extraction des mots
+    words_in_grid = WordGrid.extract_words_from_grid(data['grille']) # Extraction des mots
+    print(words_in_grid)
     grid = WordGrid(words_in_grid) 
+    words_in_grid = WordGrid.extract_words_from_grid(data['grille'])  # Extraction des mots
+    print("Mots extraits :", words_in_grid)
+
+    # Compter les lettres dans la grille initiale
+    total_letters_in_grid = sum(
+        1 for row in data['grille'] for cell in row if cell != '.'
+    )
+    print(f"Nombre total de lettres dans la grille : {total_letters_in_grid}")
+
+    # Compter les lettres dans les mots extraits
+    total_letters_in_words = sum(len(word) for word, _, _, _ in words_in_grid)
+    print(f"Nombre total de lettres dans les mots extraits : {total_letters_in_words}")
+
+    # Vérifier s'il y a des lettres isolées
+    if total_letters_in_grid != total_letters_in_words:
+        print("Erreur : La grille contient des lettres isolées ou éloignées !")
+        emit('GridInvalid', {'message': 'La grille contient des lettres isolées ou éloignées.'})
+        return
 
     all_valid = grid.all_words_valid(wordlist)
     print("\nTous les mots sont valides :", all_valid)
