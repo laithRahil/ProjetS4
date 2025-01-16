@@ -246,21 +246,8 @@ def recherche_dichotomique(liste, valeur):
             return milieu
 
 
-def dansDictionnaire(mot):
-    index = recherche_dichotomique(dicoListe,mot[0])
-    # print(type(index))
-    milieu = index
-    while index < len(dicoListe) and dicoListe[index][0] == mot[0]:
-        if dicoListe[index] == mot:
-            return True
-        index += 1
-    index = milieu - 1
-    while index >= 0 and dicoListe[index][0] == mot[0]:
-        if dicoListe[index] == mot:
-            return True
-        index -= 1
-    return False
-
+def tous_mots_valides( liste_mots):
+        return all(map(lambda w: w in dicoListe,liste_mots ))
 
 
 
@@ -276,7 +263,7 @@ def genererMots(l, taille_max):
         for mot in mots_actuels:
             for lettre in l:
                 nouveauMot = mot + lettre
-                if dansDictionnaire(nouveauMot):
+                if tous_mots_valides(list(nouveauMot)):
                     nouveaux_mots.append(nouveauMot)
                     print(f"Mot {nouveauMot} ajouté.")      
         tous_les_mots.extend(nouveaux_mots)  # Ajoute les nouveaux mots à la liste de tous les mots
@@ -395,7 +382,7 @@ def initialiseLettre(lettres):
                 return
         motjoueur = mot
         
-        if (not dansDictionnaire(mot)): #si le mot saisi contient les lettres données mais n'est pas dans le dictionnaire
+        if (not tous_mots_valides(list(mot))): #si le mot saisi contient les lettres données mais n'est pas dans le dictionnaire
             emit('motInterdit',{'message':'mots Introuve'}, to=sid)
             return 
         else:
@@ -600,18 +587,18 @@ def handel_mot_ligne(data):
 
 
 @socketio.on('NouveauJoueurChronoBanane')
-def handle_start_game(data):
+def handle_start_game_CB(data):
     global players_connected_CB
     global ListPlayer_CHRONOB
     global REGIMEChrono
-    sid = request.sid
     nomJoueurChrono = data
-    players_connected_CB +=1
+    sid=request.sid
     if sid in ListPlayer_CHRONOB:
         # Le joueur est déjà dans la liste, ne l'ajoutez pas à nouveau éviter les doublons
         return
     else :
         ListPlayer_CHRONOB[sid] = nomJoueurChrono
+        players_connected_CB += 1
     if players_connected_CB < MAX_PLAYERS :
         emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
     if players_connected_CB == MAX_PLAYERS :
@@ -623,7 +610,6 @@ def handle_start_game(data):
             nbTuilesParJoueur = 15
         elif players_connected_CB >=7 and players_connected_CB <=8:
             nbTuilesParJoueur = 11
-        print(ListPlayer_CHRONOB)
         for sid, nom_joueur in ListPlayer_CHRONOB.items():
             lettresJoueur = []
             for _ in range(nbTuilesParJoueur):
@@ -744,18 +730,22 @@ def handle_gille(grille):
             mot=''
         else :
             mot=''
-    print('test')
     print(listeMotx)
     print(listeMoty)
     
-    for mot in listeMotx :
-        print(mot)
-        if dansDictionnaire(mot) == False :
-                return False
-    for mot in listeMoty :
-        print(mot)
-        if dansDictionnaire(mot) == False :
-                return False
+    ##for mot in listeMotx :
+       # print(mot)
+        #if dansDictionnaire(mot) == False :
+               # return False
+    #for mot in listeMoty :
+       # print(mot)
+       # if dansDictionnaire(mot) == False :
+                #print(mot)
+                #return False
+    if tous_mots_valides(listeMotx)==False :
+        return False
+    if tous_mots_valides(listeMoty)==False :
+        return False
     return True
     
                 
@@ -763,11 +753,11 @@ def handle_gille(grille):
 
 @socketio.on('GridDeJeu')
 def handel_fin_jeu(data):
-    
+    sid = request.sid
     if handle_gille(data['grille']) == True :
-       emit('finPartieSolitaire',{'message': 'vous avez gagner'},broadcast=True)
+       emit('finPartieSolitaire',{'message': 'vous avez gagner'},to=sid)
     else:
-       emit('GridInvalid',{'message': 'vous avez perdu'},broadcast=True)
+       emit('GridInvalid',{'message': 'vous avez perdu'},to=sid)
 @socketio.on('GridDeJeuChrono')
 def handle_fin_jeu(data):
     sid = request.sid
@@ -787,6 +777,16 @@ def reinitialiserSolitaire():
     global listeTuiles
     REGIMESolitaire= genererRegime()
     listeTuiles=[]
+    
+def reinitialiserChrono(sid):
+    global REGIMEChrono
+    global players_connected_CB
+    global ListPlayer_CHRONOB
+    players_connected_CB -=1
+    del ListPlayer_CHRONOB[sid]
+    REGIMEChrono=genererRegime()
+    
+    
 @socketio.on('choixFinPartie')
 def handle_choix_fin(data):
     choix = data['choix']
@@ -796,6 +796,21 @@ def handle_choix_fin(data):
         emit('redirigerBananaSolitaire', {'url': '/index'}, to=sid)
     elif choix == "accueil":
         reinitialiserSolitaire()
+        emit('redirigeracceuil', {'url': '/'}, to=sid)
+    
+@socketio.on('choixFinPartieChrono')
+def handle_choix_fin(data):
+    global players_connected_CB
+    global ListPlayer_CHRONOB
+    sid = request.sid
+    choix = data['choix']
+    nomjoueur=ListPlayer_CHRONOB[sid]
+    if choix == "rejouer":
+        reinitialiserChrono(sid)
+        handle_start_game_CB(nomjoueur)
+    elif choix == "accueil":
+        players_connected_CB-=1
+        ListPlayer_CHRONOB.pop(sid)
         emit('redirigeracceuil', {'url': '/'}, to=sid)
 #@socketio.on('GridDeJeu')
 #def handel_fin_jeu(data):

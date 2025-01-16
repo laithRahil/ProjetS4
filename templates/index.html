@@ -31,6 +31,13 @@
         <button onclick="rejouerSolitaire()" class="btn btn-primary">Rejouer</button>
         <button onclick="retourAccueil()" class="btn btn-secondary">Accueil</button>
     </div>
+    <div id="finPartieChrono" class="container mt-5 text-center" style="display:none;">
+        <h2>Partie terminée</h2>
+        <p>Voulez-vous rejouer ou revenir à l'accueil ?</p>
+        <button onclick="rejouerChrono()" class="btn btn-primary">Rejouer</button>
+        <button onclick="retourAccueilChrono()" class="btn btn-secondary">Accueil</button>
+        <div id="attente" class="mt-3"></div>
+    </div>
     <div id="pageJeu" class="container mt-5" style="display:none;">
         <div id="afficherLettres" class="alert alert-info text-center"></div>
         <div id="listeLettres" class="mb-3"></div>
@@ -414,6 +421,22 @@
                 listeMot.push(new Array(21).fill('.')); // Réinitialiser avec des points
             }
         }
+        function rejouerChrono(){
+            socket.emit('choixFinPartieChrono', { choix: "rejouer" });
+            document.getElementById("finPartieChrono").style.display = "none";
+            const cellsChrono = document.querySelectorAll('#pageChronoBanane td');
+            cellsChrono.forEach(cell => {
+                cellsChrono.innerHTML = ''; // Vider chaque cellule
+            });
+            listeMotChrono=[];
+            for (let i = 1; i < 22; i++) {
+                listeMotChrono.push(new Array(21).fill('.')); // Réinitialiser avec des points
+            }
+        }
+        function retourAccueilChrono() {
+            socket.emit('choixFinPartieChrono', { choix: "accueil" });
+            document.getElementById("finPartieChrono").style.display = "none"; // Cache l'interface
+        }
         function sendPlayer() { //envoie le joueur dans le jeu plus long mot
             var nomJoueur = document.getElementById("nomJoueur").value;
             if (nomJoueur) {
@@ -646,9 +669,13 @@
         });
         socket.on('joueurGangantChrono',(data)=>{
             alert(data.message);
+            document.getElementById("pageChronoBanane").style.display = "none";
+            document.getElementById("finPartieChrono").style.display = "block";
         });
         socket.on('joueurperdantdChrono',(data)=>{
             alert(data.message);
+            document.getElementById("pageChronoBanane").style.display = "none";
+            document.getElementById("finPartieChrono").style.display = "block";
         });
         socket.on('GridInvalidChrono',(data)=>{
             alert(data.message);
