@@ -264,7 +264,7 @@ def genererMots(l, taille_max):
         for mot in mots_actuels:
             for lettre in l:
                 nouveauMot = mot + lettre
-                if tous_mots_valides(list(nouveauMot)):
+                if tous_mots_valides([nouveauMot]):
                     nouveaux_mots.append(nouveauMot)
                     print(f"Mot {nouveauMot} ajouté.")      
         tous_les_mots.extend(nouveaux_mots)  # Ajoute les nouveaux mots à la liste de tous les mots
@@ -344,65 +344,61 @@ def plusLongMots(lettres, taille_max):
 
 
 
-FDJ_lettres = []
-FDJ_sid = []
 
+
+listPlusLongMot=[]
 @socketio.on('ListeDeLettre')
 def initialiseLettre(lettres):
+    sid =request.sid 
     print(lettres)
     global listPlusLongMot
-    global FDJ_lettres
-    FDJ_lettres = lettres
+    global players_mots
     listPlusLongMot=plusLongMots(lettres,7)# 7 a la place de len(lettres)
     print("taille de listPlusLongMot = ",len(listPlusLongMot))
     # socketio.emit('ListeDeLettre',listPlusLongMot)
     print(f"Lettres initialisées : {lettres}")
     print(f"Mots les plus longs trouvés : {listPlusLongMot}")
     lancer_timer_global()
+    players_mots[sid]=[]#initialise les identifiants dans le dictionnaire players_mot
 
     @socketio.on('motDuJoueur')
     def handle_mot(mot):
-        global players_mots
-        global motjoueur
+        
         global ListPlayer_PLM
         global timer_en_cours
-        global FDJ_sid 
+        
         print("le mot que tu cherches : ", mot)
         if (not timer_en_cours):
             emit('pasDeSoummision', {'message': 'la periode de soumission est termine '}, broadcast=True)
             return 
 
         sid =request.sid    #demande l'identifiant de session du joueur qui actionne l'evenement
-        FDJ_sid.append(sid)   #peut aoir des doublons
-        FDJ_sid = list(set(FDJ_sid)) #enleve les doublons, cad quand un joueurs renvoie un mot
-        global players_mots
-        global ListPlayer_PLM
         for i in range (len(mot)): #si le joueur saisi un mot en utilisant une ou plusieurs lettre qui ne sont pas dans celles proposées
             if mot[i] not in lettres:
                 emit('motInterdit',{'message':'Le mot saisi doit contenir les lettres proposées'}, to=sid)
                 return
-        motjoueur = mot
         
-        if (not tous_mots_valides(list(mot))): #si le mot saisi contient les lettres données mais n'est pas dans le dictionnaire
+        if ( tous_mots_valides([mot])==False): #si le mot saisi contient les lettres données mais n'est pas dans le dictionnaire
             emit('motInterdit',{'message':'mots Introuve'}, to=sid)
             return 
         else:
-            if sid not in  players_mots:
-                players_mots[sid]=mot  #initialise les identifiants dans le dictionnaire players_mot
-        
-        for sid in players_sid.keys():
-                if sid not in players_mots.keys():
-                    players_mots[sid]=[]
-indice = 1
+            players_mots[sid].append(mot)
+
+indiceParJoueur={}
 @socketio.on('demandeIndice')
 def ReqHint(data):
     global listPlusLongMot
-    global indice
-    if indice == 1 :
-        emit('indiceNombreLettres',{'nbr': "le mot le plus long a "+str(len(listPlusLongMot[0]))+" lettres"})
-        indice +=1
+    global indiceParJoueur
+    sid = request.sid
+    if sid in indiceParJoueur: #si le sid a déja demandé un indice, incrémenter, sinon initialisé son indice à 1
+        indiceParJoueur[sid] += 1
+    else:
+        indiceParJoueur[sid] = 1
+    print(indiceParJoueur)
+    if indiceParJoueur[sid] == 1 :
+        emit('indiceNombreLettres',{'nbr': "le mot le plus long a "+str(len(listPlusLongMot[0]))+" lettres"},to=sid)
         return
-    if indice == 2 :
+    if indiceParJoueur[sid] == 2 :
         urlpage='https://fr.wikwik.org/'+listPlusLongMot[0].lower()
         print(urlpage)
         page =requests.get(urlpage)
@@ -415,72 +411,58 @@ def ReqHint(data):
         print(listedef)
         if listedef[1]=='v.' or listedef[1]=='part.' or listedef[1]=='adj.':
             if listedef[-3]=='du'  and listedef[-2]=='verbe':
-                emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-3])})
-                indice +=1
+                emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-3])},to=sid)
+                
                 return
             if listedef[-2]=='de' or listedef[-2]=='of':
-                emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-2])})
-                indice +=1
+                emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-2])},to=sid)
+                
                 return
             else :
-                emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])})
-                indice +=1
+                emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])},to=sid)
+                
                 return
                 
                 
         else :
-            emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])})
-            indice +=1
+            emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])},to=sid)
+            
             return
         
     
-    if indice == 3:
-        emit('indicePremiereLettre',{'PremiereLettre': " la premiere lettre d'un des mot les plus longs est : "+listPlusLongMot[0][0]})
-        indice +=1
+    if indiceParJoueur[sid] == 3:
+        emit('indicePremiereLettre',{'PremiereLettre': " la premiere lettre d'un des mot les plus longs est : "+listPlusLongMot[0][0]},to=sid)
+      
         return
         
 
-def fin_de_jeu():
-        global FDJ_lettres
-        global FDJ_sid 
-        global players_sid
+def fin_de_jeu(): 
         global players_mots
-        global motjoueur
         liste_mot_plus_long_joueurs = {}
-        
         for sid, mots in players_mots.items():     #prend les mots les plus longs de chaque joueurs
             if mots:  # Vérifier si le joueur a saisi des mots
                 max_length = max(len(mot) for mot in mots)  # Longueur maximale des mots du joueur
-                mots_plus_longs = [mot for mot in mots if len(mot) == max_length]  # Mots les plus longs
+                mots_plus_longs = [mot for mot in mots if len(mot) == max_length]  # Mots les plus longs de meme taille du jouer
                 liste_mot_plus_long_joueurs[sid] = mots_plus_longs
             else:
-                liste_mot_plus_long_joueurs[sid] = []  # Pas de mots saisis par le joueur
+                liste_mot_plus_long_joueurs[sid] = None # Pas de mots saisis par le joueur
+           
+        if not liste_mot_plus_long_joueurs : # si tous les joueurs ne soumettent pas de mots
+            socketio.emit('messagePerdant', {'message':'vous avez perdue '})
+            return
         
-        def filtrer_mots_max(joueurs_mots):     #fonction pour mettres les mots les plus longs de tous les jours dans une liste
-            resultat = {}
-            for joueur, mots in joueurs_mots.items():
-                if mots :
-                    max_length = max(len(mot) for mot in mots) # Trouver la longueur maximale
-                    resultat[joueur] = [mot for mot in mots if len(mot) == max_length]  # Filtrer les mots ayant la longueur maximale
-                else :
-                    resultat[joueur]=[]
-                return resultat
-
-        mots_max = filtrer_mots_max(liste_mot_plus_long_joueurs)
-        
-        mots_plus_long_des_joueurs = [mot for mots in mots_max.values()for mot in mots ] #crée une liste qui contient tous les plus longs mots saisis par les joueurs
-        
-        mot_le_plus_long =  max(mots_plus_long_des_joueurs, key=len) if mots_plus_long_des_joueurs else "" #prend le mot LE plus long de la liste contenant tous les mots les plus longs saisis par les joueurs
-        gagnants=[sid for sid , mots in liste_mot_plus_long_joueurs.items() if mot_le_plus_long in mots or len(mots)>= len(mot_le_plus_long)] # initialise une liste contenants tous les gagnants qui ont saisis le mot le plus long ou bien un mot de meme longueur
+        for sid in list(liste_mot_plus_long_joueurs.keys()): #transformer en liste sinon dictionnazy changed size during interation ERROR
+            if liste_mot_plus_long_joueurs[sid] is None : #si le joueur ne soumet pas de mot
+                liste_mot_plus_long_joueurs.pop(sid)
+                socketio.emit('messagePerdant', {'message':'vous avez perdue '}, to=sid)
+        mots_plus_long_des_joueurs = [mot for mots in liste_mot_plus_long_joueurs.values()for mot in mots ] #crée une liste qui contient tous les plus longs mots saisis par les joueurs
+        mot_le_plus_long =  max(mots_plus_long_des_joueurs, key=len) #prend le mot LE plus long de la liste contenant tous les mots les plus longs saisis par les joueurs
+        gagnants=[sid for sid , mots in liste_mot_plus_long_joueurs.items() if mot_le_plus_long in mots or max(mots,key=len) >= len(mot_le_plus_long)] # initialise une liste contenants tous les gagnants qui ont saisis le mot le plus long ou bien un mot de meme longueur
         for gagnant in gagnants : #parcours les gagnants
             mots_du_gagnant = players_mots[gagnant] #liste contenant les mots du gagnant
             a_trouve_long_mot = any(mot in listeMotsPlusLong for mot in mots_du_gagnant  ) # renvoie true si le gagnant i a trouvé un mot de longueur max généré par la fonction qui renvoie la liste des mots les plus longs ( listPlusLongMot=plusLongMots(lettres,len(lettres))
             mot_a_la_bonne_longueur = any( len(mot)  >= len(listeMotsPlusLong[0])  for mot in mots_du_gagnant) #si la taille d'au moins un des mot saisi par le joueur est égale ou supérieur à la taille des mots générés par la fonction alors renvoie true
-                    
-                
-            if a_trouve_long_mot  : #si le joueur a trouvé un des plus longs mots généré par la fonction listepluslongmot alors il gagne 
-                socketio.emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
-            elif mot_a_la_bonne_longueur: #si le joueur saisi un long mot de meme longueur ou superieur aux mots générés par la fonction, il gagne aussi
+            if a_trouve_long_mot or  mot_a_la_bonne_longueur: #si le joueur a trouvé un des plus longs mots généré par la fonction listepluslongmot ou un mot plus long ou égale alors il gagne 
                 socketio.emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
             else:  #sinon il gagne parcequ'il a le mot le plus long parmis les joueurs
                 socketio.emit('messageCorrect', {'message':'bravo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
