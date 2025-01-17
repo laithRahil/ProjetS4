@@ -394,7 +394,6 @@ def ReqHint(data):
         indiceParJoueur[sid] += 1
     else:
         indiceParJoueur[sid] = 1
-    print(indiceParJoueur)
     if indiceParJoueur[sid] == 1 :
         emit('indiceNombreLettres',{'nbr': "le mot le plus long a "+str(len(listPlusLongMot[0]))+" lettres"},to=sid)
         return
