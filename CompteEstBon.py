@@ -38,7 +38,6 @@ class CompteEstBon:
         return True
     
     def valider_solution(self, solution, joueur):
-        if self.solution_est_valide(solution,joueur):
             split_solution = solution.split()
             
             if int(split_solution[0]) in self.solutions[joueur]:
