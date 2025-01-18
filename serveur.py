@@ -17,7 +17,6 @@ from Tableau import Tableau
 from Partie import Partie
 from bs4 import BeautifulSoup
 import requests
-from bananas import WordGrid
 from CompteEstBon import CompteEstBon
 from JoueurCEB import JoueurCEB 
 
@@ -49,7 +48,7 @@ players_connected_PLM =0
 players_connected_OPM =0
 players_connected_CB =0
 players_connected_CEB = 0
-
+players_connected_BC = 0
 
 ListPlayer_PLM=[]
 ListPlayer_OPM={}
@@ -57,6 +56,8 @@ ListPlayer_BANANE = []
 ListPlayer_CEB = [] 
 ListPlayer_CHRONOB ={}
 ListPlayer_CHRONOB_REJOUER={}
+ListPlayer_BC = {}
+ListPlayer_BC_REJOUER = {}
 players_sid = {}
 players_mots={}
 
@@ -72,6 +73,7 @@ TAILLE_MAX_LETTRES = random.randint(5,10)
 
 REGIMEChrono = []
 REGIMESolitaire =[]
+REGIMECafe = []
 
 @app.route('/')
 def index():
@@ -557,7 +559,7 @@ def handel_mot_ligne(data):
                 'nouvelleLigne': data.get("MAJligne"),
                 'table': jeu.tableau.colonnes}, broadcast=True)
         else : 
-             emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
+            emit('MotValide', {'message' : ' le mot est valide '}, broadcast=True)
         Manche_terminer=jeu.ValiderManche()
         if (Manche_terminer):
             if (jeu.FinPartie(gangant)):
@@ -566,20 +568,19 @@ def handel_mot_ligne(data):
             else:
                 emit('PartieNonTerminer', {'message':'fin de manche sans Gagnant'}, broadcast=True)
     
-    else : 
-             
-             
-     lettre=plateau.PiocherLettre()
-     jeu.JoueurActuel().main.append(lettre)
-     jeu.tableau.SupprimerLettre(data.get("MAJIndex"),len(data.get("MAJligne"))-1) ## AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-     emit('MotInvalide', {'message' : 'Mot invalide'} , to=sid) 
-     jeu.PasserTour()
-     emit('miseAJourTable', {
-            'ligneIndex': data.get("MAJIndex"),
-            'nouvelleLigne': jeu.tableau.colonnes[data.get("MAJIndex")],
-            'table': jeu.tableau.colonnes
-        }, broadcast=True)
+    else :          
         
+        lettre=plateau.PiocherLettre()
+        jeu.JoueurActuel().main.append(lettre)
+        jeu.tableau.SupprimerLettre(data.get("MAJIndex"),len(data.get("MAJligne"))-1) ## AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        emit('MotInvalide', {'message' : 'Mot invalide'} , to=sid) 
+        jeu.PasserTour()
+        emit('miseAJourTable', {
+                'ligneIndex': data.get("MAJIndex"),
+                'nouvelleLigne': jeu.tableau.colonnes[data.get("MAJIndex")],
+                'table': jeu.tableau.colonnes
+            }, broadcast=True)
+            
 #data recois 3 choses 1 le index de tableau toucher et un dictionnaire qiui contient le letrte ajouter avec leur index dams la lign et le list de tout les lettres
         
 
@@ -589,6 +590,11 @@ def handel_mot_ligne(data):
     #lettre=jeu.tableau.PiocherLettre()
     #jeu.JoueurActuel().main.append(lettre)
 
+##############################################################################################
+############################################################################################
+
+
+    
 
 @socketio.on('NouveauJoueurChronoBanane')
 def handle_start_game_CB(data):
@@ -781,7 +787,7 @@ def handle_fin_jeu(data):
         REGIMEChrono=genererRegime()
             
     else: #si le joueur soumet une grille invalide
-       emit('GridInvalidChrono',{'message': 'Votre grille est invalide. '},to=sid)
+        emit('GridInvalidChrono',{'message': 'Votre grille est invalide. '},to=sid)
     
 def reinitialiserSolitaire():
     global REGIMESolitaire
@@ -819,21 +825,7 @@ def handle_choix_fin(data):
         handle_start_game_CB(nomjoueur)
     elif choix == "accueil":
         emit('redirigeracceuil', {'url': '/'}, to=sid)
-#@socketio.on('GridDeJeu')
-#def handel_fin_jeu(data):
-   # with open('dictionnaire.txt', 'r') as f:
-     #   wordlist = [line.strip() for line in f]  # Lecture et nettoyage des mots
 
-   # words_in_grid = WordGrid.extract_words_from_grid(data['grille'])  # Extraction des mots
-   # grid = WordGrid(words_in_grid) 
-
-   # all_valid = grid.all_words_valid(wordlist)
-   # print("\nTous les mots sont valides :", all_valid)
-
-    #if all_valid:
-      #  emit('joueurGangant', {'message' :'le joueur a gagne'})
-   # else:
-        #emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
 compte_est_bon = CompteEstBon(ListPlayer_CEB)
 @socketio.on('NouveauJoueurCompteEstBon')
 def handle_start_game_CEB(data):
@@ -921,6 +913,112 @@ def handle_disconnect():
             break
     if joueur:
         print(f"Le joueur {joueur.nom} s'est déconnecté.")
+
+REGIMECafe = genererRegime()
+
+@socketio.on('NouveauJoueurBananeCafe')
+def handle_start_game_BC(data):
+    global players_connected_BC
+    global ListPlayer_BC
+    global REGIMECafe
+    nomJoueurCafe = data
+    sid=request.sid
+    if sid not in ListPlayer_BC :
+        ListPlayer_BC[sid] = nomJoueurCafe
+        players_connected_BC += 1
+    
+    if players_connected_BC < MAX_PLAYERS and players_connected_BC > 0:
+        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
+        emit('attenteJoueurRejouer',{'message': 'En attente de joueurs...'}, to=sid)
+        return
+    
+    if players_connected_BC == MAX_PLAYERS :
+        #envoie des joueurs dans la partie et envoie pour chaque joueur ses lettres
+        emit('redirigerBananeCafe',{'url':'/index'},broadcast=True)
+        if players_connected_BC >=2 and players_connected_BC <=4:
+            nbTuilesParJoueur = 21
+        elif players_connected_BC >=5 and players_connected_BC <=6:
+            nbTuilesParJoueur = 15
+        elif players_connected_BC >=7 and players_connected_BC <=8:
+            nbTuilesParJoueur = 11
+        for sid, nom_joueur in ListPlayer_BC.items():
+            lettresJoueur = []
+            for _ in range(nbTuilesParJoueur):
+                lettresJoueur.append(REGIMECafe.pop(0))
+            print(f"Lettres pour {nom_joueur} ({sid}): {lettresJoueur}")
+            emit('envoieLettresBananeCafe', {'lettresCafe': lettresJoueur}, to=sid)
+
+@socketio.on('demandeLettresEchangeCafe')
+def echagerCarteCafe(data):
+    global REGIMECafe
+    sid = request.sid
+    lettre_a_echanger = str(data['echangeLettre'])
+    lettres_joueur = list(data['lettresJoueur'])
+
+    if lettre_a_echanger in lettres_joueur:
+        lettres_joueur.remove(lettre_a_echanger)
+    else:
+        emit('error', {'message': 'Lettre à échanger introuvable.'}, to=sid)
+        return
+    
+    if len(REGIMECafe) < 3:
+        emit('error', {'message': 'La pioche ne contient plus assez de tuiles pour un échange.'}, to=sid)
+        return
+    
+    for _ in range(3):
+        lettres_joueur.append(REGIMECafe.pop(0))
+    
+    emit('envoieLettresEchangeCafe',{'EchangeCafe':lettres_joueur},to=sid)
+
+def reinitialiserCafe(sid):
+    global players_connected_BC
+    global ListPlayer_BC
+    players_connected_BC -=1
+    del ListPlayer_BC[sid]
+
+
+@socketio.on('GridDeJeuCafe')
+def handle_fin_jeu_cafe(data):
+    sid = request.sid
+    global ListPlayer_BC
+    global REGIMECafe
+    global ListPlayer_BC_REJOUER
+    ListPlayer_BC_REJOUER = ListPlayer_BC.copy()
+    if handle_gille(data['grilleCafe']) == True :
+        # reinitialiserCafe(sid)
+        emit('joueurGangantCafe',{'message': 'BRAVO vous avez gagner !'},to=sid)
+        joueurs_perdants = [player_sid for player_sid in ListPlayer_BC.keys() if player_sid != sid]
+        # Envoyer un message "perdu" à chaque joueur perdant
+        for perdant_sid in joueurs_perdants:
+            emit('joueurperdantCafe', {'message': 'Vous avez perdu, Un joueur a soumit une grille valide avant vous :( '}, to=perdant_sid)
+            # reinitialiserCafe(perdant_sid)
+
+    else: #si le joueur soumet une grille invalide
+        emit('GridInvalidCafe',{'message': 'Votre grille est invalide. '},to=sid)
+
+
+
+@socketio.on('disconnectBC')
+def handle_disconnect():
+    global players_connected_BC, ListPlayer_BC
+    sid = request.sid
+    if sid in ListPlayer_BC:
+        players_connected_BC -= 1
+        del ListPlayer_BC[sid]
+
+
+
+@socketio.on('choixFinPartieCafe')
+def handle_choix_fin(data):
+    global ListPlayer_BC_REJOUER
+    sid = request.sid
+    choix = data['choix']
+    nomjoueur=ListPlayer_BC_REJOUER[sid]
+    if choix == "rejouer":
+        handle_start_game_BC(nomjoueur)
+    elif choix == "accueil":
+        emit('redirigeracceuil', {'url': '/'}, to=sid)
+
 
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
