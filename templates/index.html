@@ -829,7 +829,7 @@
         }
         function demandeLettreChrono(){
             const emplacementLettresBananaChrono= document.getElementById('lettresJoueurChrono');
-            if (emplacementLettresBananaChrono.querySelectorAll('div').length>0){
+            if (emplacementLettresBananaChrono.querySelectorAll('div').length>=0){
                 socket.emit('demandeLettresPiocheChrono','le joueur veut une lettre de la pioche');
             }
         }
