@@ -17,7 +17,6 @@ from Tableau import Tableau
 from Partie import Partie
 from bs4 import BeautifulSoup
 import requests
-from bananas import WordGrid
 from CompteEstBon import CompteEstBon
 from JoueurCEB import JoueurCEB 
 

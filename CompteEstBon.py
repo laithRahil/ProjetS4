@@ -24,6 +24,11 @@ class CompteEstBon:
             return False
         return True
 
+    
+
+
+
+
     def valider_solution(self, solution, joueur):
         if self.solution_valide(solution):
             self.solutions[joueur] = solution
