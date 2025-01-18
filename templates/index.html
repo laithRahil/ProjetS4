@@ -261,14 +261,16 @@
             <div id="ListeDeChiffres" class="d-flex align-items-center justify-content-between p-3 bg-dark border">
             </div>
             <div id="operations" class="d-flex flex-column p-3 bg-light border" style="width: 30%; margin-left: 20px;">
-                <button class="btn btn-primary mb-2" onclick="addition()">+</button>
-                <button class="btn btn-success mb-2"onclick="soustraction()">-</button>
-                <button class="btn btn-danger mb-2"onclick="multiplication()">x</button>
-                <button class="btn btn-warning mb-2"onclick="division()">÷</button
+                <button id="additionBtn" class="btn btn-primary mb-2" onclick="addition()">+</button>
+                <button id="soustractionBtn" class="btn btn-success mb-2"onclick="soustraction()">-</button>
+                <button id="multiplicationBtn" class="btn btn-danger mb-2"onclick="multiplication()">x</button>
+                <button id="divisionBtn" class="btn btn-warning mb-2"onclick="division()">÷</button>
             </div>
+                  
         </div>
-        
+        <div id ="emplacementOperation" class="mt-3 p-3 bg-light border">
 
+        </div> 
     </div>
     <div id="PageOptiMot" class="container mt-5" style="display:none;">
         <h1 class="text-center mb-4 display-4">Bienvenue dans Opti'Mot</h1>
@@ -610,22 +612,137 @@
             emplacementNombreATrouve.style.fontWeight = 'bold';
             
         });
+        let NombresCliques =0;
+        let z = 1;
+        function AfficheNombre(i) {
+            
+            const emplacementOperation = document.getElementById('emplacementOperation');
+            let nouvelleSolution = document.getElementById(`solution${z}`);
+            if (!nouvelleSolution) {
+                nouvelleSolution = document.createElement('div');
+                nouvelleSolution.setAttribute('id',`solution${z}`);
+                emplacementOperation.appendChild(nouvelleSolution);
+            }
+            const chiffre = document.getElementById(`chiffre${i}`);
+            if (chiffre) {
+                const texte = chiffre.textContent+' ';
+                nouvelleSolution.innerHTML += texte;
+                if (nouvelleSolution.textContent.length === 6
+                    ||nouvelleSolution.textContent.length === 7
+                    ||nouvelleSolution.textContent.length === 8
+                    ||nouvelleSolution.textContent.length === 9
+                    ||nouvelleSolution.textContent.length === 10){
+                    z++;
+                }
+                chiffre.remove();
+            }
+        }
         socket.on('listeNombre',(data)=>{
+            document.getElementById("additionBtn").disabled = true;
+            document.getElementById("soustractionBtn").disabled = true;
+            document.getElementById("multiplicationBtn").disabled = true;
+            document.getElementById("divisionBtn").disabled = true;
             const emplacementChiffres = document.getElementById('ListeDeChiffres');
             for ( let i = 0; i < data.length;i++){
                 const chiffre = document.createElement('div');
                 chiffre.setAttribute('id',`chiffre${i}`);
                 chiffre.setAttribute('class','d-flex justify-content-center align-items-center border rounded-3 bg-light ');
                 chiffre.setAttribute('style','height:150px; width:150px; cursor:pointer;');
-                chiffre.addEventListener('click', function() {
-
-                });
                 chiffre.textContent=data[i];
                 chiffre.style.fontWeight = 'bold';
+                chiffre.addEventListener("click",() => handleClick(i));
                 emplacementChiffres.appendChild(chiffre);
             }
+            
         });
+        function handleClick (i)  {
+            AfficheNombre(i);
+            const chiffresRestants = document.querySelectorAll('#ListeDeChiffres div');
+            NombresCliques+=1;
+            console.log(NombresCliques);
+            if (NombresCliques %2 ===  1){
+                chiffresRestants.forEach(chiffreElement => {
+                    chiffreElement.style.opacity = '0.6';
+                });
+                document.getElementById("ListeDeChiffres").style.pointerEvents = "none";
+                document.getElementById("additionBtn").disabled = false;
+                document.getElementById("soustractionBtn").disabled = false; 
+                document.getElementById("multiplicationBtn").disabled = false; 
+                document.getElementById("divisionBtn").disabled = false;
+            }
+            if (NombresCliques % 2===0){
+                console.log("Deux nombres sélectionnés :", NombresCliques);
+               
+                chiffresRestants.forEach((chiffreElement, index) => {
+                    chiffreElement.style.opacity = '1';
+                });
+                document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
+            }
 
+        }
+        function addition(){
+            let nouvelleSolution = document.getElementById(`solution${z}`);
+            const plus = document.createTextNode('+ ');
+            nouvelleSolution.appendChild(plus);
+            const chiffres = document.getElementById('ListeDeChiffres').querySelectorAll('div');
+            chiffres.forEach((chiffreElement, index) => {
+                    chiffreElement.style.opacity = '1'; 
+            
+                
+            });
+            document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
+            document.getElementById("additionBtn").disabled = true;
+            document.getElementById("soustractionBtn").disabled = true;
+            document.getElementById("multiplicationBtn").disabled = true;
+            document.getElementById("divisionBtn").disabled = true;
+        }
+        function soustraction() {
+            let nouvelleSolution = document.getElementById(`solution${z}`);
+            const moins = document.createTextNode('- ');
+            nouvelleSolution.appendChild(moins);
+            const chiffres = document.getElementById('ListeDeChiffres').querySelectorAll('div');
+            chiffres.forEach((chiffreElement, index) => {
+                    chiffreElement.style.opacity = '1';
+            
+                
+            });
+            document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
+            document.getElementById("additionBtn").disabled = true;
+            document.getElementById("soustractionBtn").disabled = true;
+            document.getElementById("multiplicationBtn").disabled = true;
+            document.getElementById("divisionBtn").disabled = true;
+        }
+        function multiplication() {
+            let nouvelleSolution = document.getElementById(`solution${z}`);
+            const fois = document.createTextNode('× ');
+            nouvelleSolution.appendChild(fois);
+            const chiffres = document.getElementById('ListeDeChiffres').querySelectorAll('div');
+            chiffres.forEach((chiffreElement, index) => {
+                    chiffreElement.style.opacity = '1'; 
+                    
+               
+            });
+            document.getElementById("ListeDeChiffres").style.pointerEvents = "auto"; 
+            document.getElementById("additionBtn").disabled = true;
+            document.getElementById("soustractionBtn").disabled = true;
+            document.getElementById("multiplicationBtn").disabled = true;
+            document.getElementById("divisionBtn").disabled = true;
+        }
+        function division() {
+            let nouvelleSolution = document.getElementById(`solution${z}`);
+            const divise = document.createTextNode('÷ ');
+            nouvelleSolution.appendChild(divise);
+            const chiffres = document.getElementById('ListeDeChiffres').querySelectorAll('div');
+            chiffres.forEach((chiffreElement, index) => {
+                    chiffreElement.style.opacity = '1';     
+            });
+            document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
+            document.getElementById("additionBtn").disabled = true;
+            document.getElementById("soustractionBtn").disabled = true;
+            document.getElementById("multiplicationBtn").disabled = true;
+            document.getElementById("divisionBtn").disabled = true;
+        }
+        
         function envoieLettres(){
             const valeurChoisie = document.getElementById('choixLettresNombres').value;
             socket.emit('demandeLettresBananaSolitaire',{nombreLettres: valeurChoisie});
