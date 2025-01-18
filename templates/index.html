@@ -18,6 +18,7 @@
             <button id="jeuOptiMot" class="btn btn-success btn-lg">Opti'Mot</button>    
             <button id="JeuBananeSolitraire" class="btn btn-primary btn-lg">Banane solitaire </button>
             <button id="JeuChronoBanane" class="btn btn-primary btn-lg">chrono banane </button>
+            <button id="JeuCompteEstBon" class="btn btn-primary btn-lg">Compte est Bon </button>
         </div>
         <div id="bouttonsStartPartie" class="d-flex justify-content-center gap-3">
             <button id="CommencerLaPartieSansMaxJoueurs_PLM" class="btn btn-secondary">Démarrer Plus Long Mot</button>
@@ -30,6 +31,13 @@
         <p>Voulez-vous rejouer ou revenir à l'accueil ?</p>
         <button onclick="rejouerSolitaire()" class="btn btn-primary">Rejouer</button>
         <button onclick="retourAccueil()" class="btn btn-secondary">Accueil</button>
+    </div>
+    <div id="finPartieChrono" class="container mt-5 text-center" style="display:none;">
+        <h2>Partie terminée</h2>
+        <p>Voulez-vous rejouer ou revenir à l'accueil ?</p>
+        <button onclick="rejouerChrono()" class="btn btn-primary">Rejouer</button>
+        <button onclick="retourAccueilChrono()" class="btn btn-secondary">Accueil</button>
+        <div id="attenteRejouer" class="mt-3"></div>
     </div>
     <div id="pageJeu" class="container mt-5" style="display:none;">
         <div id="afficherLettres" class="alert alert-info text-center"></div>
@@ -243,7 +251,27 @@
             });
         </script>
     </div>
-    
+    <div id ="pageCompteEstBon" class="container mt-5" style="display:none;">
+        <h1><center> bienvenu à compte est bon</center> </h1>
+        <div class="d-flex justify-content-center align-items-center" >
+            <div id="nombreATrouver" class="d-flex align-items-center justify-content-center p-3 bg-danger border border-3 border-dark" style="width:50%; height:100px;">
+            </div>
+        </div>
+        <div class="d-flex">
+            <div id="ListeDeChiffres" class="d-flex align-items-center justify-content-between p-3 bg-dark border">
+            </div>
+            <div id="operations" class="d-flex flex-column p-3 bg-light border" style="width: 30%; margin-left: 20px;">
+                <button id="additionBtn" class="btn btn-primary mb-2" onclick="addition()">+</button>
+                <button id="soustractionBtn" class="btn btn-success mb-2"onclick="soustraction()">-</button>
+                <button id="multiplicationBtn" class="btn btn-danger mb-2"onclick="multiplication()">x</button>
+                <button id="divisionBtn" class="btn btn-warning mb-2"onclick="division()">÷</button>
+            </div>
+                  
+        </div>
+        <div id ="emplacementOperation" class="mt-3 p-3 bg-light border">
+
+        </div> 
+    </div>
     <div id="PageOptiMot" class="container mt-5" style="display:none;">
         <h1 class="text-center mb-4 display-4">Bienvenue dans Opti'Mot</h1>
         <div id="carteTable" class="text-center g-3">
@@ -367,6 +395,7 @@
         document.getElementById("jeuOptiMot").addEventListener("click",sendPlayerOpti);
         document.getElementById("JeuBananeSolitraire").addEventListener("click",sendPlayerBananeSolitaire);
         document.getElementById("JeuChronoBanane").addEventListener("click",sendPlayerChronoBanane);
+        document.getElementById("JeuCompteEstBon").addEventListener("click",sendPlayerCompteEstBon);
         document.getElementById("NombresChoisis").addEventListener("click",envoieLettres);
         document.getElementById("piocheLettre").addEventListener("click",demandeLettre);
         document.getElementById("piocheLettreChrono").addEventListener("click",demandeLettreChrono);
@@ -414,6 +443,40 @@
                 listeMot.push(new Array(21).fill('.')); // Réinitialiser avec des points
             }
         }
+        function rejouerChrono(){
+            socket.emit('choixFinPartieChrono', { choix: "rejouer" });
+            const cellsChrono = document.querySelectorAll('#pageChronoBanane td');
+            cellsChrono.forEach((cell) => {
+                cell.innerHTML = ''; // Vider chaque cellule
+            });
+            listeMotChrono=[];
+            for (let i = 1; i < 22; i++) {
+                listeMotChrono.push(new Array(21).fill('.')); // Réinitialiser avec des points
+            }
+            const emplacementLettresBananaChrono= document.getElementById('lettresJoueurChrono');
+            while(emplacementLettresBananaChrono.firstChild){
+                emplacementLettresBananaChrono.removeChild(emplacementLettresBananaChrono.firstChild);
+            }
+            emplacementLettresBananaChrono.remove();
+        }
+        function retourAccueilChrono() {
+            socket.emit('choixFinPartieChrono', { choix: "accueil" });
+            document.getElementById("finPartieChrono").style.display = "none"; // Cache l'interface
+            const cellsChrono = document.querySelectorAll('#pageChronoBanane td');
+            cellsChrono.forEach((cell) => {
+                cell.innerHTML = ''; // Vider chaque cellule
+            });
+            liste
+            listeMotChrono=[];
+            for (let i = 1; i < 22; i++) {
+                listeMotChrono.push(new Array(21).fill('.')); // Réinitialiser avec des points
+            }
+            const emplacementLettresBananaChrono= document.getElementById('lettresJoueurChrono');
+            while(emplacementLettresBananaChrono.firstChild){
+                emplacementLettresBananaChrono.removeChild(emplacementLettresBananaChrono.firstChild);
+            }
+            emplacementLettresBananaChrono.remove();
+        }
         function sendPlayer() { //envoie le joueur dans le jeu plus long mot
             var nomJoueur = document.getElementById("nomJoueur").value;
             if (nomJoueur) {
@@ -441,6 +504,12 @@
                 socket.emit("NouveauJoueurChronoBanane",nomJoueur);
             }
         }
+        function sendPlayerCompteEstBon(){
+            var nomJoueur = document.getElementById("nomJoueur").value;
+            if (nomJoueur){
+                socket.emit("NouveauJoueurCompteEstBon",nomJoueur);
+            }
+        }
         //si le nombre de joueurs n'est pas satisfaisant afficher un message d'attente de joueur
         socket.on('attenteJoueur', (data) => {
             var emplacementAttente = document.getElementById("attente");
@@ -448,6 +517,14 @@
             att.textContent = data.message;
             emplacementAttente.appendChild(att);
         });
+        socket.on('attenteJoueurRejouer', (data) => {
+            var emplacementAttente = document.getElementById("attenteRejouer");
+            var att = document.createElement("p");
+            att.textContent = data.message;
+            emplacementAttente.appendChild(att);
+        });
+        
+        
         
         function demandeVoyelle() {// Fonction pour demander une voyelle
             socket.emit("demandeDeVoyelle", "le_client_demande_une_voyelle");
@@ -456,7 +533,6 @@
              const voyelle = data.Voyelle;      //récupere la voyelle envoyée par le serveur 
              const emplacementLettres= document.getElementById("listeLettres");//récupere l'element d'id listeLettres
              const emplacementLettresDemandees=document.createElement("div"); // crée une div qui contiendra au fur et à mesure les lettres (je crée une div pour la configurer dans l'affichage graphique)
-             emplacementLettresDemandees.setAttribute("id","divLettres");//associé chaque div crée à un id "divLettres" qui sera utilisé pour le css
              const AffichageDesLettres = document.createElement("p");  // crée un paragraphe
              AffichageDesLettres.textContent=`un joueur a choisis une voyelle, les lettres sont : ${voyelle}`;    //chaque paragraphe contient les lettres envoyées
              emplacementLettresDemandees.appendChild(AffichageDesLettres); //le paragraphe contenant les lettres sont mis dans la div
@@ -469,14 +545,13 @@
             const consonne = data.Consonne; //récupere la consonne envoyée par le serveur 
             const emplacementLettres= document.getElementById("listeLettres"); //récupere l'element d'id listeLettres
             const emplacementLettresDemandees=document.createElement("div");    // crée une div qui contiendra au fur et à mesure les lettres (je crée une div pour la configurer dans l'affichage graphique)
-            emplacementLettresDemandees.setAttribute("id","divLettres");  //associé chaque div crée à un id "divLettres" qui sera utilisé pour le css
             const AffichageDesLettres = document.createElement("p");    // crée un paragraphe
             AffichageDesLettres.textContent=`un joueur a choisis une consonne, les lettres sont : ${consonne}`;   //chaque paragraphe contient les lettres envoyées
             emplacementLettresDemandees.appendChild(AffichageDesLettres);      //le paragraphe contenant les lettres sont mis dans la div
             emplacementLettres.appendChild(emplacementLettresDemandees);    //la div emplacementLettresDemandees contenant les lettres est mise dans la div emplacementLettres pour l'affichage
         });
         socket.on('tonTour', (data) => {
-            alert(data.message);  // Affiche un message indiquant au joueur que c'est son tour lorsqu'il essaie de demander une lettre
+              // Affiche un message indiquant au joueur que c'est son tour lorsqu'il essaie de demander une lettre
             document.getElementById("boutton_voyelle").disabled = false;  // Active les boutons
             document.getElementById("boutton_consonne").disabled = false;
         });
@@ -488,21 +563,42 @@
         });
         socket.on("tailleMaxAtteinte",(data)=>{    // quand le nombre de lettres demandé par les joueur est égale aux nombre de lettres imposé par le serveur
             const emplacementLettres = document.getElementById("afficherLettres");
-            emplacementLettres.remove();                 //supprime le message de bienvenu
+            emplacementLettres.style.display='none';;                 //supprime le message de bienvenu
             const bouttonVoyelle = document.getElementById("boutton_voyelle");
-            bouttonVoyelle.remove();            //supprime le boutton pour demander une voyelle
+            bouttonVoyelle.style.display='none';;            //supprime le boutton pour demander une voyelle
             const bouttonConsonne = document.getElementById("boutton_consonne");
-            bouttonConsonne.remove();    //supprime le boutton pour demander une consonne
+            bouttonConsonne.style.display='none';;    //supprime le boutton pour demander une consonne
             const ancienneListesLettres = document.getElementById("listeLettres");
-            ancienneListesLettres.remove(); //supprime l'historique des lettres demandées
+            ancienneListesLettres.style.display='none';; //supprime l'historique des lettres demandées
             const listeFinaleLettres = document.getElementById("listeLettresFinale"); // prend la div listeLettresFinale
             const phraseListeFinale = document.createElement("p") //crée un paragraphe
-            phraseListeFinale.textContent=`les lettres finalles sont ${data.lettresFinales}, la partie commence, le plus long mot gagne !`; //dans le paragraphe, affiché la liste finale et la partie qui commence
+            phraseListeFinale.textContent+=`les lettres finalles sont ${data.lettresFinales}, la partie commence, le plus long mot gagne !`; //dans le paragraphe, affiché la liste finale et la partie qui commence
             listeFinaleLettres.appendChild(phraseListeFinale);  // met le message dans la div listeLettresFinale
             socket.emit("ListeDeLettre",data.lettresFinales);//envoie au serveur les lettres finales demandées par les joueurs pour générer les mots les plus longs
             document.getElementById("bouttonIndice").style.display="block";
             
         })
+        socket.on("rejouer",(data)=>{
+            const ancienneListesLettres = document.getElementById("listeLettres");
+            ancienneListesLettres.innerHTML = '';
+            ancienneListesLettres.style.display='block';
+            const listeFinaleLettres = document.getElementById("listeLettresFinale");
+            listeFinaleLettres.textContent='';
+            const emplacementLettres = document.getElementById("afficherLettres");
+            emplacementLettres.style.display='block';
+            const bouttonVoyelle = document.getElementById("boutton_voyelle");
+            bouttonVoyelle.style.display='block';          
+            const bouttonConsonne = document.getElementById("boutton_consonne");
+            bouttonConsonne.style.display='block';
+
+            
+        });
+        socket.on("ReinitialiseIndice",(data)=>{
+            const emplacementIndice = document.getElementById("Indices");
+            emplacementIndice.innerHTML = '';
+            constboutonIndice = document.getElementById('bouttonIndice');
+            constboutonIndice.style.display='none';
+        });
         socket.on('redirigeracceuil',()=>{
             document.getElementById("pageAccueuil").style.display = "block";
         })
@@ -521,10 +617,151 @@
         });
         socket.on('redirigerChronoBanane',()=>{
             document.getElementById("pageAccueuil").style.display="none"; //cache la page d'accueil
+            document.getElementById("finPartieChrono").style.display = "none";
             document.getElementById("pageChronoBanane").style.display = "block";//Affiche la page de jeu BananaSolitaire
             
         });
+        socket.on('redirigerCEB',()=>{
+            document.getElementById("pageAccueuil").style.display="none";
+            document.getElementById("pageCompteEstBon").style.display = "block";
+        });
+        socket.on('nombre',(data)=>{
+            const emplacementNombreATrouve = document.getElementById('nombreATrouver');
+            emplacementNombreATrouve.textContent='Le nombre à trouver est : '+data;
+            emplacementNombreATrouve.style.fontWeight = 'bold';
+            
+        });
+        let NombresCliques =0;
+        let z = 1;
+        function AfficheNombre(i) {
+            
+            const emplacementOperation = document.getElementById('emplacementOperation');
+            let nouvelleSolution = document.getElementById(`solution${z}`);
+            if (!nouvelleSolution) {
+                nouvelleSolution = document.createElement('div');
+                nouvelleSolution.setAttribute('id',`solution${z}`);
+                emplacementOperation.appendChild(nouvelleSolution);
+            }
+            const chiffre = document.getElementById(`chiffre${i}`);
+            if (chiffre) {
+                const texte = chiffre.textContent+' ';
+                nouvelleSolution.innerHTML += texte;
+                if (nouvelleSolution.textContent.length === 6
+                    ||nouvelleSolution.textContent.length === 7
+                    ||nouvelleSolution.textContent.length === 8
+                    ||nouvelleSolution.textContent.length === 9
+                    ||nouvelleSolution.textContent.length === 10){
+                    z++;
+                }
+                chiffre.remove();
+            }
+        }
+        socket.on('listeNombre',(data)=>{
+            document.getElementById("additionBtn").disabled = true;
+            document.getElementById("soustractionBtn").disabled = true;
+            document.getElementById("multiplicationBtn").disabled = true;
+            document.getElementById("divisionBtn").disabled = true;
+            const emplacementChiffres = document.getElementById('ListeDeChiffres');
+            for ( let i = 0; i < data.length;i++){
+                const chiffre = document.createElement('div');
+                chiffre.setAttribute('id',`chiffre${i}`);
+                chiffre.setAttribute('class','d-flex justify-content-center align-items-center border rounded-3 bg-light ');
+                chiffre.setAttribute('style','height:150px; width:150px; cursor:pointer;');
+                chiffre.textContent=data[i];
+                chiffre.style.fontWeight = 'bold';
+                chiffre.addEventListener("click",() => handleClick(i));
+                emplacementChiffres.appendChild(chiffre);
+            }
+            
+        });
+        function handleClick (i)  {
+            AfficheNombre(i);
+            const chiffresRestants = document.querySelectorAll('#ListeDeChiffres div');
+            NombresCliques+=1;
+            console.log(NombresCliques);
+            if (NombresCliques %2 ===  1){
+                chiffresRestants.forEach(chiffreElement => {
+                    chiffreElement.style.opacity = '0.6';
+                });
+                document.getElementById("ListeDeChiffres").style.pointerEvents = "none";
+                document.getElementById("additionBtn").disabled = false;
+                document.getElementById("soustractionBtn").disabled = false; 
+                document.getElementById("multiplicationBtn").disabled = false; 
+                document.getElementById("divisionBtn").disabled = false;
+            }
+            if (NombresCliques % 2===0){
+                console.log("Deux nombres sélectionnés :", NombresCliques);
+               
+                chiffresRestants.forEach((chiffreElement, index) => {
+                    chiffreElement.style.opacity = '1';
+                });
+                document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
+            }
 
+        }
+        function addition(){
+            let nouvelleSolution = document.getElementById(`solution${z}`);
+            const plus = document.createTextNode('+ ');
+            nouvelleSolution.appendChild(plus);
+            const chiffres = document.getElementById('ListeDeChiffres').querySelectorAll('div');
+            chiffres.forEach((chiffreElement, index) => {
+                    chiffreElement.style.opacity = '1'; 
+            
+                
+            });
+            document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
+            document.getElementById("additionBtn").disabled = true;
+            document.getElementById("soustractionBtn").disabled = true;
+            document.getElementById("multiplicationBtn").disabled = true;
+            document.getElementById("divisionBtn").disabled = true;
+        }
+        function soustraction() {
+            let nouvelleSolution = document.getElementById(`solution${z}`);
+            const moins = document.createTextNode('- ');
+            nouvelleSolution.appendChild(moins);
+            const chiffres = document.getElementById('ListeDeChiffres').querySelectorAll('div');
+            chiffres.forEach((chiffreElement, index) => {
+                    chiffreElement.style.opacity = '1';
+            
+                
+            });
+            document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
+            document.getElementById("additionBtn").disabled = true;
+            document.getElementById("soustractionBtn").disabled = true;
+            document.getElementById("multiplicationBtn").disabled = true;
+            document.getElementById("divisionBtn").disabled = true;
+        }
+        function multiplication() {
+            let nouvelleSolution = document.getElementById(`solution${z}`);
+            const fois = document.createTextNode('× ');
+            nouvelleSolution.appendChild(fois);
+            const chiffres = document.getElementById('ListeDeChiffres').querySelectorAll('div');
+            chiffres.forEach((chiffreElement, index) => {
+                    chiffreElement.style.opacity = '1'; 
+                    
+               
+            });
+            document.getElementById("ListeDeChiffres").style.pointerEvents = "auto"; 
+            document.getElementById("additionBtn").disabled = true;
+            document.getElementById("soustractionBtn").disabled = true;
+            document.getElementById("multiplicationBtn").disabled = true;
+            document.getElementById("divisionBtn").disabled = true;
+        }
+        function division() {
+            let nouvelleSolution = document.getElementById(`solution${z}`);
+            const divise = document.createTextNode('÷ ');
+            nouvelleSolution.appendChild(divise);
+            const chiffres = document.getElementById('ListeDeChiffres').querySelectorAll('div');
+            chiffres.forEach((chiffreElement, index) => {
+                    chiffreElement.style.opacity = '1';     
+            });
+            document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
+            document.getElementById("additionBtn").disabled = true;
+            document.getElementById("soustractionBtn").disabled = true;
+            document.getElementById("multiplicationBtn").disabled = true;
+            document.getElementById("divisionBtn").disabled = true;
+        }
+        
         function envoieLettres(){
             const valeurChoisie = document.getElementById('choixLettresNombres').value;
             socket.emit('demandeLettresBananaSolitaire',{nombreLettres: valeurChoisie});
@@ -646,9 +883,13 @@
         });
         socket.on('joueurGangantChrono',(data)=>{
             alert(data.message);
+            document.getElementById("pageChronoBanane").style.display = "none";
+            document.getElementById("finPartieChrono").style.display = "block";
         });
         socket.on('joueurperdantdChrono',(data)=>{
             alert(data.message);
+            document.getElementById("pageChronoBanane").style.display = "none";
+            document.getElementById("finPartieChrono").style.display = "block";
         });
         socket.on('GridInvalidChrono',(data)=>{
             alert(data.message);
@@ -730,14 +971,15 @@
 
         // Affichage des lettres envoyées par le serveur
         socket.on('Debutjeu', (data) => {
-            // console.log(data.lettres);
-            // const lettresEnvoyes = data.lettres;
+            let item =document.getElementById('messageBVN');
             const messageDebutJeu = data.message;
             const tailllettres = data.tailleLettres;
-            const item = document.createElement('h1');
+            if (!item){
+             item = document.createElement('h1');
+             item.setAttribute('id','messageBVN');
+            }
             item.textContent = `${messageDebutJeu}, vous avez le droit de choisir ${tailllettres} lettres max`;
             document.getElementById("afficherLettres").appendChild(item);
-            // socket.emit("ListeDeLettre", data.lettres);
         });
 
         

@@ -46,15 +46,18 @@ else:
         exit(1)
 players_connected_PLM =0
 players_connected_OPM =0
-players_connected_CEB = 0
 players_connected_CB =0
+players_connected_CEB = 0
+players_connected_BC = 0
 
 ListPlayer_PLM=[]
 ListPlayer_OPM={}
 ListPlayer_BANANE = []
 ListPlayer_CEB = [] 
 ListPlayer_CHRONOB ={}
-
+ListPlayer_CHRONOB_REJOUER={}
+ListPlayer_BC = {}
+ListPlayer_BC_REJOUER = {}
 players_sid = {}
 players_mots={}
 
@@ -70,6 +73,7 @@ TAILLE_MAX_LETTRES = random.randint(5,10)
 
 REGIMEChrono = []
 REGIMESolitaire =[]
+REGIMECafe = []
 
 @app.route('/')
 def index():
@@ -245,21 +249,8 @@ def recherche_dichotomique(liste, valeur):
             return milieu
 
 
-def dansDictionnaire(mot):
-    index = recherche_dichotomique(dicoListe,mot[0])
-    # print(type(index))
-    milieu = index
-    while index < len(dicoListe) and dicoListe[index][0] == mot[0]:
-        if dicoListe[index] == mot:
-            return True
-        index += 1
-    index = milieu - 1
-    while index >= 0 and dicoListe[index][0] == mot[0]:
-        if dicoListe[index] == mot:
-            return True
-        index -= 1
-    return False
-
+def tous_mots_valides( liste_mots):
+        return all(map(lambda w: w in dicoListe,liste_mots ))
 
 
 
@@ -275,7 +266,7 @@ def genererMots(l, taille_max):
         for mot in mots_actuels:
             for lettre in l:
                 nouveauMot = mot + lettre
-                if dansDictionnaire(nouveauMot):
+                if tous_mots_valides([nouveauMot]):
                     nouveaux_mots.append(nouveauMot)
                     print(f"Mot {nouveauMot} ajouté.")      
         tous_les_mots.extend(nouveaux_mots)  # Ajoute les nouveaux mots à la liste de tous les mots
@@ -287,7 +278,7 @@ def genererMots(l, taille_max):
 def randomVoyelle(sid):
     global TAILLE_MAX_LETTRES
     global lettres_choisie
-    global tour_Actuel
+    global tour_Actuel  
     global tour_De_Role
     global MAX_PLAYERS
     sid = request.sid
@@ -305,7 +296,7 @@ def randomVoyelle(sid):
             prochain_joueur = tour_De_Role[tour_Actuel] #notifier le joueur qu'il peut faire une demande de lettre
             emit('tonTour',{'message':"c'est votre tour"}, to=prochain_joueur)
     else :
-        voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']#si c'est son tour on génére une voyelle aléatoire et on l'envoie à tout le monde
+        voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']
         lettres_choisie.append(random.choice(voyelles))
         emit('receptionVoyelle',{'Voyelle' : lettres_choisie}, broadcast=True)
         if len(lettres_choisie) >=TAILLE_MAX_LETTRES :
@@ -355,65 +346,60 @@ def plusLongMots(lettres, taille_max):
 
 
 
-FDJ_lettres = []
-FDJ_sid = []
 
+
+listPlusLongMot=[]
 @socketio.on('ListeDeLettre')
 def initialiseLettre(lettres):
+    sid =request.sid 
     print(lettres)
     global listPlusLongMot
-    global FDJ_lettres
-    FDJ_lettres = lettres
+    global players_mots
     listPlusLongMot=plusLongMots(lettres,7)# 7 a la place de len(lettres)
     print("taille de listPlusLongMot = ",len(listPlusLongMot))
     # socketio.emit('ListeDeLettre',listPlusLongMot)
     print(f"Lettres initialisées : {lettres}")
     print(f"Mots les plus longs trouvés : {listPlusLongMot}")
     lancer_timer_global()
+    players_mots[sid]=[]#initialise les identifiants dans le dictionnaire players_mot
 
     @socketio.on('motDuJoueur')
     def handle_mot(mot):
-        global players_mots
-        global motjoueur
+        
         global ListPlayer_PLM
         global timer_en_cours
-        global FDJ_sid 
+        
         print("le mot que tu cherches : ", mot)
         if (not timer_en_cours):
             emit('pasDeSoummision', {'message': 'la periode de soumission est termine '}, broadcast=True)
             return 
 
         sid =request.sid    #demande l'identifiant de session du joueur qui actionne l'evenement
-        FDJ_sid.append(sid)   #peut aoir des doublons
-        FDJ_sid = list(set(FDJ_sid)) #enleve les doublons, cad quand un joueurs renvoie un mot
-        global players_mots
-        global ListPlayer_PLM
         for i in range (len(mot)): #si le joueur saisi un mot en utilisant une ou plusieurs lettre qui ne sont pas dans celles proposées
             if mot[i] not in lettres:
                 emit('motInterdit',{'message':'Le mot saisi doit contenir les lettres proposées'}, to=sid)
                 return
-        motjoueur = mot
         
-        if (not dansDictionnaire(mot)): #si le mot saisi contient les lettres données mais n'est pas dans le dictionnaire
+        if ( tous_mots_valides([mot])==False): #si le mot saisi contient les lettres données mais n'est pas dans le dictionnaire
             emit('motInterdit',{'message':'mots Introuve'}, to=sid)
             return 
         else:
-            if sid not in  players_mots:
-                players_mots[sid]=mot  #initialise les identifiants dans le dictionnaire players_mot
-        
-        for sid in players_sid.keys():
-                if sid not in players_mots.keys():
-                    players_mots[sid]=[]
-indice = 1
+            players_mots[sid].append(mot)
+
+indiceParJoueur={}
 @socketio.on('demandeIndice')
 def ReqHint(data):
     global listPlusLongMot
-    global indice
-    if indice == 1 :
-        emit('indiceNombreLettres',{'nbr': "le mot le plus long a "+str(len(listPlusLongMot[0]))+" lettres"})
-        indice +=1
+    global indiceParJoueur
+    sid = request.sid
+    if sid in indiceParJoueur: #si le sid a déja demandé un indice, incrémenter, sinon initialisé son indice à 1
+        indiceParJoueur[sid] += 1
+    else:
+        indiceParJoueur[sid] = 1
+    if indiceParJoueur[sid] == 1 :
+        emit('indiceNombreLettres',{'nbr': "l'un des mots le plus long a "+str(len(listPlusLongMot[0]))+" lettres"},to=sid)
         return
-    if indice == 2 :
+    if indiceParJoueur[sid] == 2 :
         urlpage='https://fr.wikwik.org/'+listPlusLongMot[0].lower()
         print(urlpage)
         page =requests.get(urlpage)
@@ -426,82 +412,90 @@ def ReqHint(data):
         print(listedef)
         if listedef[1]=='v.' or listedef[1]=='part.' or listedef[1]=='adj.':
             if listedef[-3]=='du'  and listedef[-2]=='verbe':
-                emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-3])})
-                indice +=1
+                emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-3])},to=sid)
+                
                 return
             if listedef[-2]=='de' or listedef[-2]=='of':
-                emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-2])})
-                indice +=1
+                emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-2])},to=sid)
+                
                 return
             else :
-                emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])})
-                indice +=1
+                emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])},to=sid)
+                
                 return
                 
                 
         else :
-            emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])})
-            indice +=1
+            emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])},to=sid)
+            
             return
         
     
-    if indice == 3:
-        emit('indicePremiereLettre',{'PremiereLettre': " la premiere lettre d'un des mot les plus longs est : "+listPlusLongMot[0][0]})
-        indice +=1
+    if indiceParJoueur[sid] == 3:
+        emit('indicePremiereLettre',{'PremiereLettre': " la premiere lettre d'un des mot les plus longs est : "+listPlusLongMot[0][0]},to=sid)
+      
         return
         
+liste_mot_plus_long_joueurs = {}
 
-def fin_de_jeu():
-        global FDJ_lettres
-        global FDJ_sid 
-        global players_sid
+def fin_de_jeu(): 
         global players_mots
-        global motjoueur
-        liste_mot_plus_long_joueurs = {}
-        
-        for sid, mots in players_mots.items():     #prend les mots les plus longs de chaque joueurs
+        global liste_mot_plus_long_joueurs 
+        gagnants=[]                                       #convertir en liste l'itérateur pour éviter dictionary changed size during iteration
+        for sid, mots in list(players_mots.items()):     #prend les mots les plus longs de chaque joueurs
             if mots:  # Vérifier si le joueur a saisi des mots
                 max_length = max(len(mot) for mot in mots)  # Longueur maximale des mots du joueur
-                mots_plus_longs = [mot for mot in mots if len(mot) == max_length]  # Mots les plus longs
+                mots_plus_longs = [mot for mot in mots if len(mot) == max_length]  # Mots les plus longs de meme taille du jouer
                 liste_mot_plus_long_joueurs[sid] = mots_plus_longs
             else:
-                liste_mot_plus_long_joueurs[sid] = []  # Pas de mots saisis par le joueur
+                liste_mot_plus_long_joueurs[sid] = None # Pas de mots saisis par le joueur
+                players_mots.pop(sid)
+                print(players_mots)
+           
+        if all(value is None for value in liste_mot_plus_long_joueurs.values()):# si aucun joueurs ne soumettent de mots
+            socketio.emit('ReinitialiseIndice')
+            RejouerPLM()
+            return
         
-        def filtrer_mots_max(joueurs_mots):     #fonction pour mettres les mots les plus longs de tous les jours dans une liste
-            resultat = {}
-            for joueur, mots in joueurs_mots.items():
-                if mots :
-                    max_length = max(len(mot) for mot in mots) # Trouver la longueur maximale
-                    resultat[joueur] = [mot for mot in mots if len(mot) == max_length]  # Filtrer les mots ayant la longueur maximale
-                else :
-                    resultat[joueur]=[]
-                return resultat
-
-        mots_max = filtrer_mots_max(liste_mot_plus_long_joueurs)
-        
-        mots_plus_long_des_joueurs = [mot for mots in mots_max.values()for mot in mots ] #crée une liste qui contient tous les plus longs mots saisis par les joueurs
-        
-        mot_le_plus_long =  max(mots_plus_long_des_joueurs, key=len) if mots_plus_long_des_joueurs else "" #prend le mot LE plus long de la liste contenant tous les mots les plus longs saisis par les joueurs
-        gagnants=[sid for sid , mots in liste_mot_plus_long_joueurs.items() if mot_le_plus_long in mots or len(mots)>= len(mot_le_plus_long)] # initialise une liste contenants tous les gagnants qui ont saisis le mot le plus long ou bien un mot de meme longueur
-        for gagnant in gagnants : #parcours les gagnants
-            mots_du_gagnant = players_mots[gagnant] #liste contenant les mots du gagnant
-            a_trouve_long_mot = any(mot in listeMotsPlusLong for mot in mots_du_gagnant  ) # renvoie true si le gagnant i a trouvé un mot de longueur max généré par la fonction qui renvoie la liste des mots les plus longs ( listPlusLongMot=plusLongMots(lettres,len(lettres))
-            mot_a_la_bonne_longueur = any( len(mot)  >= len(listeMotsPlusLong[0])  for mot in mots_du_gagnant) #si la taille d'au moins un des mot saisi par le joueur est égale ou supérieur à la taille des mots générés par la fonction alors renvoie true
-                    
-                
-            if a_trouve_long_mot  : #si le joueur a trouvé un des plus longs mots généré par la fonction listepluslongmot alors il gagne 
-                socketio.emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
-            elif mot_a_la_bonne_longueur: #si le joueur saisi un long mot de meme longueur ou superieur aux mots générés par la fonction, il gagne aussi
-                socketio.emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
-            else:  #sinon il gagne parcequ'il a le mot le plus long parmis les joueurs
-                socketio.emit('messageCorrect', {'message':'bravo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
-        for cle in  players_mots.keys(): #parcours les clef pour prendre meme les joueurs ayant saisi aucun mot
+        for sid in list(liste_mot_plus_long_joueurs.keys()): #transformer en liste sinon dictionnazy changed size during interation ERROR
+            if liste_mot_plus_long_joueurs[sid] is None : #si le joueur ne soumet pas de mot
+                socketio.emit('messagePerdant', {'message':'vous avez perdue sans jouer '}, to=sid)
+                liste_mot_plus_long_joueurs.pop(sid)
+        mots_plus_long_des_joueurs = [mot for mots in liste_mot_plus_long_joueurs.values()for mot in mots ] #liste qui contient tous les plus longs mots saisis par les joueurs
+        if mots_plus_long_des_joueurs :
+            mot_le_plus_long =  max(mots_plus_long_des_joueurs , key=len) #prend le mot LE plus long de la liste contenant tous les mots les plus longs saisis par les joueurs
+            gagnants=[sid for sid , mots in liste_mot_plus_long_joueurs.items() if mot_le_plus_long in mots or len(max(mots,key=len)) >= len(mot_le_plus_long)] # initialise une liste contenants tous les gagnants qui ont saisis le mot le plus long ou bien un mot de meme longueur
+        if gagnants :
+            for gagnant in gagnants : #parcours les gagnants
+                mots_du_gagnant = players_mots[gagnant] #liste contenant les mots du gagnant
+                a_trouve_long_mot = any(mot in listeMotsPlusLong for mot in mots_du_gagnant  ) # renvoie true si le gagnant i a trouvé un mot de longueur max généré par la fonction qui renvoie la liste des mots les plus longs ( listPlusLongMot=plusLongMots(lettres,len(lettres))
+                mot_a_la_bonne_longueur = any( len(mot)  >= len(listeMotsPlusLong[0])  for mot in mots_du_gagnant) #si la taille d'au moins un des mot saisi par le joueur est égale ou supérieur à la taille des mots générés par la fonction alors renvoie true
+                if a_trouve_long_mot or  mot_a_la_bonne_longueur: #si le joueur a trouvé un des plus longs mots généré par la fonction listepluslongmot ou un mot plus long ou égale alors il gagne 
+                    socketio.emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
+                else:  #sinon il gagne parcequ'il a le mot le plus long parmis les joueurs
+                    socketio.emit('messageCorrect', {'message':'bravo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
+            for cle in  players_mots.keys(): #parcours les clef pour prendre meme les joueurs ayant saisi aucun mot
                 if cle not  in gagnants  : #affiche aux perdantx qu'il a perdu
-                    socketio.emit('messagePerdant', {'message':'vous avez perdue '}, to=cle)
-
+                    socketio.emit('messagePerdant', {'message':'vous avez perdue en jouant'}, to=cle)
+        socketio.emit('ReinitialiseIndice')
+        RejouerPLM()
+        return
+def RejouerPLM():
+    global indiceParJoueur
+    global players_mots
+    global liste_mot_plus_long_joueurs
+    global lettres_choisie
+    global TAILLE_MAX_LETTRES 
+    players_mots={}
+    liste_mot_plus_long_joueurs = {}  
+    lettres_choisie =[]
+    TAILLE_MAX_LETTRES = random.randint(5,10)
+    indiceParJoueur={}
+    socketio.emit('rejouer')
+    socketio.emit('Debutjeu', {'message': 'La partie commence, demandez les lettres que vous voulez ',"tailleLettres":TAILLE_MAX_LETTRES})
 
 def lancer_timer_global():
-    global timer_en_cours, players_mots
+    global timer_en_cours
     timer_en_cours = True
     
 
@@ -620,20 +614,18 @@ def handel_fin_jeu(data):
     
 
 @socketio.on('NouveauJoueurChronoBanane')
-def handle_start_game(data):
+def handle_start_game_CB(data):
     global players_connected_CB
     global ListPlayer_CHRONOB
     global REGIMEChrono
-    sid = request.sid
     nomJoueurChrono = data
-    players_connected_CB +=1
-    if sid in ListPlayer_CHRONOB:
-        # Le joueur est déjà dans la liste, ne l'ajoutez pas à nouveau éviter les doublons
-        return
-    else :
+    sid=request.sid
+    if sid not in ListPlayer_CHRONOB :
         ListPlayer_CHRONOB[sid] = nomJoueurChrono
-    if players_connected_CB < MAX_PLAYERS :
+        players_connected_CB += 1
+    if players_connected_CB < MAX_PLAYERS and players_connected_CB > 0:
         emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
+        emit('attenteJoueurRejouer',{'message': 'En attente de joueurs...'}, to=sid)
     if players_connected_CB == MAX_PLAYERS :
         #envoie des joueurs dans la partie et envoie pour chaque joueur ses lettres
         emit('redirigerChronoBanane',{'url':'/index'},broadcast=True)
@@ -643,7 +635,6 @@ def handle_start_game(data):
             nbTuilesParJoueur = 15
         elif players_connected_CB >=7 and players_connected_CB <=8:
             nbTuilesParJoueur = 11
-        print(ListPlayer_CHRONOB)
         for sid, nom_joueur in ListPlayer_CHRONOB.items():
             lettresJoueur = []
             for _ in range(nbTuilesParJoueur):
@@ -764,18 +755,22 @@ def handle_gille(grille):
             mot=''
         else :
             mot=''
-    print('test')
     print(listeMotx)
     print(listeMoty)
     
-    for mot in listeMotx :
-        print(mot)
-        if dansDictionnaire(mot) == False :
-                return False
-    for mot in listeMoty :
-        print(mot)
-        if dansDictionnaire(mot) == False :
-                return False
+    ##for mot in listeMotx :
+       # print(mot)
+        #if dansDictionnaire(mot) == False :
+               # return False
+    #for mot in listeMoty :
+       # print(mot)
+       # if dansDictionnaire(mot) == False :
+                #print(mot)
+                #return False
+    if tous_mots_valides(listeMotx)==False :
+        return False
+    if tous_mots_valides(listeMoty)==False :
+        return False
     return True
     
                 
@@ -783,22 +778,31 @@ def handle_gille(grille):
 
 @socketio.on('GridDeJeu')
 def handel_fin_jeu(data):
-    
+    sid = request.sid
     if handle_gille(data['grille']) == True :
-       emit('finPartieSolitaire',{'message': 'vous avez gagner'},broadcast=True)
+       emit('finPartieSolitaire',{'message': 'vous avez gagner'},to=sid)
     else:
-       emit('GridInvalid',{'message': 'vous avez perdu'},broadcast=True)
+       emit('GridInvalid',{'message': 'vous avez perdu'},to=sid)
+
 @socketio.on('GridDeJeuChrono')
 def handle_fin_jeu(data):
     sid = request.sid
     global ListPlayer_CHRONOB
+    global ListPlayer_CHRONOB_REJOUER
+    global REGIMEChrono
+    ListPlayer_CHRONOB_REJOUER = ListPlayer_CHRONOB.copy() #copier le dictionnaire des joueurs pour plus tard si ces joueurs veulent rejouer
     if handle_gille(data['grilleChrono']) == True :
+        reinitialiserChrono(sid)
         emit('joueurGangantChrono',{'message': 'BRAVO vous avez gagner !'},to=sid)
         joueurs_perdants = [player_sid for player_sid in ListPlayer_CHRONOB.keys() if player_sid != sid]
 
         # Envoyer un message "perdu" à chaque joueur perdant
         for perdant_sid in joueurs_perdants:
             emit('joueurperdantdChrono', {'message': 'Vous avez perdu, Un joueur a soumit une grille valide avant vous :( '}, to=perdant_sid)
+            reinitialiserChrono(perdant_sid)
+        
+        REGIMEChrono=genererRegime()
+            
     else: #si le joueur soumet une grille invalide
         emit('GridInvalidChrono',{'message': 'Votre grille est invalide. '},to=sid)
     
@@ -807,6 +811,16 @@ def reinitialiserSolitaire():
     global listeTuiles
     REGIMESolitaire= genererRegime()
     listeTuiles=[]
+    
+def reinitialiserChrono(sid):
+    
+    global players_connected_CB
+    global ListPlayer_CHRONOB
+    players_connected_CB -=1
+    del ListPlayer_CHRONOB[sid]
+    
+    
+    
 @socketio.on('choixFinPartie')
 def handle_choix_fin(data):
     choix = data['choix']
@@ -817,64 +831,95 @@ def handle_choix_fin(data):
     elif choix == "accueil":
         reinitialiserSolitaire()
         emit('redirigeracceuil', {'url': '/'}, to=sid)
-#@socketio.on('GridDeJeu')
-#def handel_fin_jeu(data):
-   # with open('dictionnaire.txt', 'r') as f:
-     #   wordlist = [line.strip() for line in f]  # Lecture et nettoyage des mots
-
-   # words_in_grid = WordGrid.extract_words_from_grid(data['grille'])  # Extraction des mots
-   # grid = WordGrid(words_in_grid) 
-
-   # all_valid = grid.all_words_valid(wordlist)
-   # print("\nTous les mots sont valides :", all_valid)
-
-    #if all_valid:
-      #  emit('joueurGangant', {'message' :'le joueur a gagne'})
-   # else:
-        #emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
-
+    
+@socketio.on('choixFinPartieChrono')
+def handle_choix_fin(data):
+    global ListPlayer_CHRONOB_REJOUER
+    sid = request.sid
+    choix = data['choix']
+    nomjoueur=ListPlayer_CHRONOB_REJOUER[sid]
+    if choix == "rejouer":
+        handle_start_game_CB(nomjoueur)
+    elif choix == "accueil":
+        emit('redirigeracceuil', {'url': '/'}, to=sid)
 
 compte_est_bon = CompteEstBon(ListPlayer_CEB)
+@socketio.on('NouveauJoueurCompteEstBon')
+def handle_start_game_CEB(data):
+    global compte_est_bon
+    global ListPlayer_CEB
+    global players_connected_CEB
+    sid=request.sid
+    if sid in ListPlayer_CEB :
+        return
+    else :
+        ListPlayer_CEB.append(sid)
+        players_connected_CEB+=1
+    if len(ListPlayer_CEB) < MAX_PLAYERS :
+        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
+    if len(ListPlayer_CEB) == MAX_PLAYERS :
+        emit('redirigerCEB',{'url': '/index'}, broadcast=True)
+        emit('nombre', compte_est_bon.nombre, broadcast=True)
+        emit('listeNombre', compte_est_bon.listeNombre, broadcast=True)
 
-@socketio.on('nombre_a_trouver')
-def renvoyer_nombre_a_trouver():
-    emit('nombre', compte_est_bon.nombre, broadcast=True) #int
 
-@socketio.on('nombre_donner')
-def renvoyer_liste_nombre():
-    emit('listeNombre', compte_est_bon.listeNombre, broadcast=True) #liste int
+
+
+
 
 @socketio.on('valider_solution')
-def valider_solution(data):
+def valider_la_solution(data):
     sid = request.sid
     for j in compte_est_bon.joueurs:
         if j.nom == sid:
             joueur = j
-    if type(data['solutionJoueur']) == str:
-        solution = data['solutionJoueur']
-    if compte_est_bon.solution_valide(solution):
+            break
+    
+    solution = str(data['solutionJoueur'])
+    
+    if compte_est_bon.solution_est_valide(solution,joueur):
+        if solution in joueur.solution_joueurs(): 
+            emit('solutionInvalide', {'message': 'Solution déjà soumise'})
+            return
+        
         compte_est_bon.valider_solution(solution,joueur)
-        emit('solutionValide', True)
+        emit('solutionValide', {'message': 'Solution validée'})
     else:
-        emit('solutionInvalide', False)
+        emit('solutionInvalide', {'message': 'Solution invalide'})
+
+
+@socketio.on('derniere_solution')
+def derniere_solution():
+    sid = request.sid
+    for j in compte_est_bon.joueurs:
+        if j.nom == sid:
+            joueur = j
+            break
+    
+    if joueur.solution_joueurs():
+        emit('derniereSolution',joueur.solutions[-1], to = sid)
+    else:
+        return
 
 @socketio.on('calculer_points')
-def calculer_points():
+def calculer_les_points():
     compte_est_bon.calcule_point()
 
 @socketio.on('nouvelle_manche')
-def nouvelle_manche():
+def commencer_nouvelle_manche():
     compte_est_bon.nouvelle_manche()
     emit('nouvelle_manche', {'listeNombre': compte_est_bon.listeNombre, 'nombre': compte_est_bon.nombre}, broadcast=True)
 
-@socketio.on('reinitialiser_jeu')
+@socketio.on('reinitialiser_jeuCEB')
 def reinitialiser_jeu():
     compte_est_bon.reinitialiser_jeu()
 
 @socketio.on('demande_score')
 def demande_score():
+    sid = request.sid
     scores = compte_est_bon.scores()
     emit('score_finaux', {'scores' : scores}, broadcast = True)
+    emit('mon_score', {'score': scores[sid]}, to=sid)
 
 @socketio.on('disconnectCEB')
 def handle_disconnect():
@@ -882,8 +927,115 @@ def handle_disconnect():
     for j in compte_est_bon.joueurs:
         if j.nom == sid:
             joueur = j
+            break
     if joueur:
         print(f"Le joueur {joueur.nom} s'est déconnecté.")
+
+REGIMECafe = genererRegime()
+
+@socketio.on('NouveauJoueurBananeCafe')
+def handle_start_game_BC(data):
+    global players_connected_BC
+    global ListPlayer_BC
+    global REGIMECafe
+    nomJoueurCafe = data
+    sid=request.sid
+    if sid not in ListPlayer_BC :
+        ListPlayer_BC[sid] = nomJoueurCafe
+        players_connected_BC += 1
+    
+    if players_connected_BC < MAX_PLAYERS and players_connected_BC > 0:
+        emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
+        emit('attenteJoueurRejouer',{'message': 'En attente de joueurs...'}, to=sid)
+        return
+    
+    if players_connected_BC == MAX_PLAYERS :
+        #envoie des joueurs dans la partie et envoie pour chaque joueur ses lettres
+        emit('redirigerBananeCafe',{'url':'/index'},broadcast=True)
+        if players_connected_BC >=2 and players_connected_BC <=4:
+            nbTuilesParJoueur = 21
+        elif players_connected_BC >=5 and players_connected_BC <=6:
+            nbTuilesParJoueur = 15
+        elif players_connected_BC >=7 and players_connected_BC <=8:
+            nbTuilesParJoueur = 11
+        for sid, nom_joueur in ListPlayer_BC.items():
+            lettresJoueur = []
+            for _ in range(nbTuilesParJoueur):
+                lettresJoueur.append(REGIMECafe.pop(0))
+            print(f"Lettres pour {nom_joueur} ({sid}): {lettresJoueur}")
+            emit('envoieLettresBananeCafe', {'lettresCafe': lettresJoueur}, to=sid)
+
+@socketio.on('demandeLettresEchangeCafe')
+def echagerCarteCafe(data):
+    global REGIMECafe
+    sid = request.sid
+    lettre_a_echanger = str(data['echangeLettre'])
+    lettres_joueur = list(data['lettresJoueur'])
+
+    if lettre_a_echanger in lettres_joueur:
+        lettres_joueur.remove(lettre_a_echanger)
+    else:
+        emit('error', {'message': 'Lettre à échanger introuvable.'}, to=sid)
+        return
+    
+    if len(REGIMECafe) < 3:
+        emit('error', {'message': 'La pioche ne contient plus assez de tuiles pour un échange.'}, to=sid)
+        return
+    
+    for _ in range(3):
+        lettres_joueur.append(REGIMECafe.pop(0))
+    
+    emit('envoieLettresEchangeCafe',{'EchangeCafe':lettres_joueur},to=sid)
+
+def reinitialiserCafe(sid):
+    global players_connected_BC
+    global ListPlayer_BC
+    players_connected_BC -=1
+    del ListPlayer_BC[sid]
+
+
+@socketio.on('GridDeJeuCafe')
+def handle_fin_jeu_cafe(data):
+    sid = request.sid
+    global ListPlayer_BC
+    global REGIMECafe
+    global ListPlayer_BC_REJOUER
+    ListPlayer_BC_REJOUER = ListPlayer_BC.copy()
+    if handle_gille(data['grilleCafe']) == True :
+        # reinitialiserCafe(sid)
+        emit('joueurGangantCafe',{'message': 'BRAVO vous avez gagner !'},to=sid)
+        joueurs_perdants = [player_sid for player_sid in ListPlayer_BC.keys() if player_sid != sid]
+        # Envoyer un message "perdu" à chaque joueur perdant
+        for perdant_sid in joueurs_perdants:
+            emit('joueurperdantCafe', {'message': 'Vous avez perdu, Un joueur a soumit une grille valide avant vous :( '}, to=perdant_sid)
+            # reinitialiserCafe(perdant_sid)
+
+    else: #si le joueur soumet une grille invalide
+        emit('GridInvalidCafe',{'message': 'Votre grille est invalide. '},to=sid)
+
+
+
+@socketio.on('disconnectBC')
+def handle_disconnect():
+    global players_connected_BC, ListPlayer_BC
+    sid = request.sid
+    if sid in ListPlayer_BC:
+        players_connected_BC -= 1
+        del ListPlayer_BC[sid]
+
+
+
+@socketio.on('choixFinPartieCafe')
+def handle_choix_fin(data):
+    global ListPlayer_BC_REJOUER
+    sid = request.sid
+    choix = data['choix']
+    nomjoueur=ListPlayer_BC_REJOUER[sid]
+    if choix == "rejouer":
+        handle_start_game_BC(nomjoueur)
+    elif choix == "accueil":
+        emit('redirigeracceuil', {'url': '/'}, to=sid)
+
 
 if __name__ == '__main__':  
     socketio.run(app, debug=True)
