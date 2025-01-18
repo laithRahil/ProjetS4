@@ -826,7 +826,7 @@ def handle_choix_fin(data):
     elif choix == "accueil":
         emit('redirigeracceuil', {'url': '/'}, to=sid)
 
-compte_est_bon = CompteEstBon(ListPlayer_CEB)
+compte_est_bon = None
 @socketio.on('NouveauJoueurCompteEstBon')
 def handle_start_game_CEB(data):
     global compte_est_bon
@@ -841,13 +841,14 @@ def handle_start_game_CEB(data):
     if len(ListPlayer_CEB) < MAX_PLAYERS :
         emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
     if len(ListPlayer_CEB) == MAX_PLAYERS :
+        compte_est_bon = CompteEstBon(ListPlayer_CEB)
         emit('redirigerCEB',{'url': '/index'}, broadcast=True)
         emit('nombre', compte_est_bon.nombre, broadcast=True)
         emit('listeNombre', compte_est_bon.listeNombre, broadcast=True)
 
 
-
-
+if compte_est_bon:
+    print(compte_est_bon.joueurs)
 
 
 @socketio.on('valider_solution')
@@ -859,16 +860,14 @@ def valider_la_solution(data):
             break
     
     solution = str(data['solutionJoueur'])
-    
+    print(solution)
     if compte_est_bon.solution_est_valide(solution,joueur):
-        if solution in joueur.solution_joueurs(): 
-            emit('solutionInvalide', {'message': 'Solution déjà soumise'})
-            return
-        
         compte_est_bon.valider_solution(solution,joueur)
-        emit('solutionValide', {'message': 'Solution validée'})
+        print(compte_est_bon.joueurs[joueur].solution)
+        emit('solutionValide', {'resultat': 'Solution validée'},to=sid)
     else:
-        emit('solutionInvalide', {'message': 'Solution invalide'})
+        emit('solutionInvalide', {'resultat': 'Solution invalide'},to=sid)
+    print(compte_est_bon.joueurs[joueur].solution)
 
 
 @socketio.on('derniere_solution')

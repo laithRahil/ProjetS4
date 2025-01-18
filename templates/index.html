@@ -651,6 +651,8 @@
                     ||nouvelleSolution.textContent.length === 8
                     ||nouvelleSolution.textContent.length === 9
                     ||nouvelleSolution.textContent.length === 10){
+                    socket.emit('valider_solution',{'solutionJoueur': nouvelleSolution.textContent });
+                    socket.on('solutionValide',(data)=>{ });
                     z++;
                 }
                 chiffre.remove();
@@ -695,6 +697,7 @@
                 chiffresRestants.forEach((chiffreElement, index) => {
                     chiffreElement.style.opacity = '1';
                 });
+                
                 document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
             }
 
@@ -733,7 +736,7 @@
         }
         function multiplication() {
             let nouvelleSolution = document.getElementById(`solution${z}`);
-            const fois = document.createTextNode('× ');
+            const fois = document.createTextNode('* ');
             nouvelleSolution.appendChild(fois);
             const chiffres = document.getElementById('ListeDeChiffres').querySelectorAll('div');
             chiffres.forEach((chiffreElement, index) => {
@@ -749,7 +752,7 @@
         }
         function division() {
             let nouvelleSolution = document.getElementById(`solution${z}`);
-            const divise = document.createTextNode('÷ ');
+            const divise = document.createTextNode('/ ');
             nouvelleSolution.appendChild(divise);
             const chiffres = document.getElementById('ListeDeChiffres').querySelectorAll('div');
             chiffres.forEach((chiffreElement, index) => {
