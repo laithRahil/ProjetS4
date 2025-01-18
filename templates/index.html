@@ -533,7 +533,6 @@
              const voyelle = data.Voyelle;      //récupere la voyelle envoyée par le serveur 
              const emplacementLettres= document.getElementById("listeLettres");//récupere l'element d'id listeLettres
              const emplacementLettresDemandees=document.createElement("div"); // crée une div qui contiendra au fur et à mesure les lettres (je crée une div pour la configurer dans l'affichage graphique)
-             emplacementLettresDemandees.setAttribute("id","divLettres");//associé chaque div crée à un id "divLettres" qui sera utilisé pour le css
              const AffichageDesLettres = document.createElement("p");  // crée un paragraphe
              AffichageDesLettres.textContent=`un joueur a choisis une voyelle, les lettres sont : ${voyelle}`;    //chaque paragraphe contient les lettres envoyées
              emplacementLettresDemandees.appendChild(AffichageDesLettres); //le paragraphe contenant les lettres sont mis dans la div
@@ -546,14 +545,13 @@
             const consonne = data.Consonne; //récupere la consonne envoyée par le serveur 
             const emplacementLettres= document.getElementById("listeLettres"); //récupere l'element d'id listeLettres
             const emplacementLettresDemandees=document.createElement("div");    // crée une div qui contiendra au fur et à mesure les lettres (je crée une div pour la configurer dans l'affichage graphique)
-            emplacementLettresDemandees.setAttribute("id","divLettres");  //associé chaque div crée à un id "divLettres" qui sera utilisé pour le css
             const AffichageDesLettres = document.createElement("p");    // crée un paragraphe
             AffichageDesLettres.textContent=`un joueur a choisis une consonne, les lettres sont : ${consonne}`;   //chaque paragraphe contient les lettres envoyées
             emplacementLettresDemandees.appendChild(AffichageDesLettres);      //le paragraphe contenant les lettres sont mis dans la div
             emplacementLettres.appendChild(emplacementLettresDemandees);    //la div emplacementLettresDemandees contenant les lettres est mise dans la div emplacementLettres pour l'affichage
         });
         socket.on('tonTour', (data) => {
-            alert(data.message);  // Affiche un message indiquant au joueur que c'est son tour lorsqu'il essaie de demander une lettre
+              // Affiche un message indiquant au joueur que c'est son tour lorsqu'il essaie de demander une lettre
             document.getElementById("boutton_voyelle").disabled = false;  // Active les boutons
             document.getElementById("boutton_consonne").disabled = false;
         });
@@ -565,21 +563,42 @@
         });
         socket.on("tailleMaxAtteinte",(data)=>{    // quand le nombre de lettres demandé par les joueur est égale aux nombre de lettres imposé par le serveur
             const emplacementLettres = document.getElementById("afficherLettres");
-            emplacementLettres.remove();                 //supprime le message de bienvenu
+            emplacementLettres.style.display='none';;                 //supprime le message de bienvenu
             const bouttonVoyelle = document.getElementById("boutton_voyelle");
-            bouttonVoyelle.remove();            //supprime le boutton pour demander une voyelle
+            bouttonVoyelle.style.display='none';;            //supprime le boutton pour demander une voyelle
             const bouttonConsonne = document.getElementById("boutton_consonne");
-            bouttonConsonne.remove();    //supprime le boutton pour demander une consonne
+            bouttonConsonne.style.display='none';;    //supprime le boutton pour demander une consonne
             const ancienneListesLettres = document.getElementById("listeLettres");
-            ancienneListesLettres.remove(); //supprime l'historique des lettres demandées
+            ancienneListesLettres.style.display='none';; //supprime l'historique des lettres demandées
             const listeFinaleLettres = document.getElementById("listeLettresFinale"); // prend la div listeLettresFinale
             const phraseListeFinale = document.createElement("p") //crée un paragraphe
-            phraseListeFinale.textContent=`les lettres finalles sont ${data.lettresFinales}, la partie commence, le plus long mot gagne !`; //dans le paragraphe, affiché la liste finale et la partie qui commence
+            phraseListeFinale.textContent+=`les lettres finalles sont ${data.lettresFinales}, la partie commence, le plus long mot gagne !`; //dans le paragraphe, affiché la liste finale et la partie qui commence
             listeFinaleLettres.appendChild(phraseListeFinale);  // met le message dans la div listeLettresFinale
             socket.emit("ListeDeLettre",data.lettresFinales);//envoie au serveur les lettres finales demandées par les joueurs pour générer les mots les plus longs
             document.getElementById("bouttonIndice").style.display="block";
             
         })
+        socket.on("rejouer",(data)=>{
+            const ancienneListesLettres = document.getElementById("listeLettres");
+            ancienneListesLettres.innerHTML = '';
+            ancienneListesLettres.style.display='block';
+            const listeFinaleLettres = document.getElementById("listeLettresFinale");
+            listeFinaleLettres.textContent='';
+            const emplacementLettres = document.getElementById("afficherLettres");
+            emplacementLettres.style.display='block';
+            const bouttonVoyelle = document.getElementById("boutton_voyelle");
+            bouttonVoyelle.style.display='block';          
+            const bouttonConsonne = document.getElementById("boutton_consonne");
+            bouttonConsonne.style.display='block';
+
+            
+        });
+        socket.on("ReinitialiseIndice",(data)=>{
+            const emplacementIndice = document.getElementById("Indices");
+            emplacementIndice.innerHTML = '';
+            constboutonIndice = document.getElementById('bouttonIndice');
+            constboutonIndice.style.display='none';
+        });
         socket.on('redirigeracceuil',()=>{
             document.getElementById("pageAccueuil").style.display = "block";
         })
@@ -952,14 +971,15 @@
 
         // Affichage des lettres envoyées par le serveur
         socket.on('Debutjeu', (data) => {
-            // console.log(data.lettres);
-            // const lettresEnvoyes = data.lettres;
+            let item =document.getElementById('messageBVN');
             const messageDebutJeu = data.message;
             const tailllettres = data.tailleLettres;
-            const item = document.createElement('h1');
+            if (!item){
+             item = document.createElement('h1');
+             item.setAttribute('id','messageBVN');
+            }
             item.textContent = `${messageDebutJeu}, vous avez le droit de choisir ${tailllettres} lettres max`;
             document.getElementById("afficherLettres").appendChild(item);
-            // socket.emit("ListeDeLettre", data.lettres);
         });
 
         

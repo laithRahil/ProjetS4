@@ -276,7 +276,7 @@ def genererMots(l, taille_max):
 def randomVoyelle(sid):
     global TAILLE_MAX_LETTRES
     global lettres_choisie
-    global tour_Actuel
+    global tour_Actuel  
     global tour_De_Role
     global MAX_PLAYERS
     sid = request.sid
@@ -294,7 +294,7 @@ def randomVoyelle(sid):
             prochain_joueur = tour_De_Role[tour_Actuel] #notifier le joueur qu'il peut faire une demande de lettre
             emit('tonTour',{'message':"c'est votre tour"}, to=prochain_joueur)
     else :
-        voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']#si c'est son tour on génére une voyelle aléatoire et on l'envoie à tout le monde
+        voyelles = ['A', 'E', 'I', 'O', 'U', 'Y']
         lettres_choisie.append(random.choice(voyelles))
         emit('receptionVoyelle',{'Voyelle' : lettres_choisie}, broadcast=True)
         if len(lettres_choisie) >=TAILLE_MAX_LETTRES :
@@ -395,7 +395,7 @@ def ReqHint(data):
     else:
         indiceParJoueur[sid] = 1
     if indiceParJoueur[sid] == 1 :
-        emit('indiceNombreLettres',{'nbr': "le mot le plus long a "+str(len(listPlusLongMot[0]))+" lettres"},to=sid)
+        emit('indiceNombreLettres',{'nbr': "l'un des mots le plus long a "+str(len(listPlusLongMot[0]))+" lettres"},to=sid)
         return
     if indiceParJoueur[sid] == 2 :
         urlpage='https://fr.wikwik.org/'+listPlusLongMot[0].lower()
@@ -434,44 +434,66 @@ def ReqHint(data):
       
         return
         
+liste_mot_plus_long_joueurs = {}
 
 def fin_de_jeu(): 
         global players_mots
-        liste_mot_plus_long_joueurs = {}
-        for sid, mots in players_mots.items():     #prend les mots les plus longs de chaque joueurs
+        global liste_mot_plus_long_joueurs 
+        gagnants=[]                                       #convertir en liste l'itérateur pour éviter dictionary changed size during iteration
+        for sid, mots in list(players_mots.items()):     #prend les mots les plus longs de chaque joueurs
             if mots:  # Vérifier si le joueur a saisi des mots
                 max_length = max(len(mot) for mot in mots)  # Longueur maximale des mots du joueur
                 mots_plus_longs = [mot for mot in mots if len(mot) == max_length]  # Mots les plus longs de meme taille du jouer
                 liste_mot_plus_long_joueurs[sid] = mots_plus_longs
             else:
                 liste_mot_plus_long_joueurs[sid] = None # Pas de mots saisis par le joueur
+                players_mots.pop(sid)
+                print(players_mots)
            
-        if not liste_mot_plus_long_joueurs : # si tous les joueurs ne soumettent pas de mots
-            socketio.emit('messagePerdant', {'message':'vous avez perdue '})
+        if all(value is None for value in liste_mot_plus_long_joueurs.values()):# si aucun joueurs ne soumettent de mots
+            socketio.emit('ReinitialiseIndice')
+            RejouerPLM()
             return
         
         for sid in list(liste_mot_plus_long_joueurs.keys()): #transformer en liste sinon dictionnazy changed size during interation ERROR
             if liste_mot_plus_long_joueurs[sid] is None : #si le joueur ne soumet pas de mot
+                socketio.emit('messagePerdant', {'message':'vous avez perdue sans jouer '}, to=sid)
                 liste_mot_plus_long_joueurs.pop(sid)
-                socketio.emit('messagePerdant', {'message':'vous avez perdue '}, to=sid)
-        mots_plus_long_des_joueurs = [mot for mots in liste_mot_plus_long_joueurs.values()for mot in mots ] #crée une liste qui contient tous les plus longs mots saisis par les joueurs
-        mot_le_plus_long =  max(mots_plus_long_des_joueurs, key=len) #prend le mot LE plus long de la liste contenant tous les mots les plus longs saisis par les joueurs
-        gagnants=[sid for sid , mots in liste_mot_plus_long_joueurs.items() if mot_le_plus_long in mots or max(mots,key=len) >= len(mot_le_plus_long)] # initialise une liste contenants tous les gagnants qui ont saisis le mot le plus long ou bien un mot de meme longueur
-        for gagnant in gagnants : #parcours les gagnants
-            mots_du_gagnant = players_mots[gagnant] #liste contenant les mots du gagnant
-            a_trouve_long_mot = any(mot in listeMotsPlusLong for mot in mots_du_gagnant  ) # renvoie true si le gagnant i a trouvé un mot de longueur max généré par la fonction qui renvoie la liste des mots les plus longs ( listPlusLongMot=plusLongMots(lettres,len(lettres))
-            mot_a_la_bonne_longueur = any( len(mot)  >= len(listeMotsPlusLong[0])  for mot in mots_du_gagnant) #si la taille d'au moins un des mot saisi par le joueur est égale ou supérieur à la taille des mots générés par la fonction alors renvoie true
-            if a_trouve_long_mot or  mot_a_la_bonne_longueur: #si le joueur a trouvé un des plus longs mots généré par la fonction listepluslongmot ou un mot plus long ou égale alors il gagne 
-                socketio.emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
-            else:  #sinon il gagne parcequ'il a le mot le plus long parmis les joueurs
-                socketio.emit('messageCorrect', {'message':'bravo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
-        for cle in  players_mots.keys(): #parcours les clef pour prendre meme les joueurs ayant saisi aucun mot
+        mots_plus_long_des_joueurs = [mot for mots in liste_mot_plus_long_joueurs.values()for mot in mots ] #liste qui contient tous les plus longs mots saisis par les joueurs
+        if mots_plus_long_des_joueurs :
+            mot_le_plus_long =  max(mots_plus_long_des_joueurs , key=len) #prend le mot LE plus long de la liste contenant tous les mots les plus longs saisis par les joueurs
+            gagnants=[sid for sid , mots in liste_mot_plus_long_joueurs.items() if mot_le_plus_long in mots or len(max(mots,key=len)) >= len(mot_le_plus_long)] # initialise une liste contenants tous les gagnants qui ont saisis le mot le plus long ou bien un mot de meme longueur
+        if gagnants :
+            for gagnant in gagnants : #parcours les gagnants
+                mots_du_gagnant = players_mots[gagnant] #liste contenant les mots du gagnant
+                a_trouve_long_mot = any(mot in listeMotsPlusLong for mot in mots_du_gagnant  ) # renvoie true si le gagnant i a trouvé un mot de longueur max généré par la fonction qui renvoie la liste des mots les plus longs ( listPlusLongMot=plusLongMots(lettres,len(lettres))
+                mot_a_la_bonne_longueur = any( len(mot)  >= len(listeMotsPlusLong[0])  for mot in mots_du_gagnant) #si la taille d'au moins un des mot saisi par le joueur est égale ou supérieur à la taille des mots générés par la fonction alors renvoie true
+                if a_trouve_long_mot or  mot_a_la_bonne_longueur: #si le joueur a trouvé un des plus longs mots généré par la fonction listepluslongmot ou un mot plus long ou égale alors il gagne 
+                    socketio.emit('messageMax',{'message':'bravo vous avez trouvez un des mots le plus long '}, to =gagnant)
+                else:  #sinon il gagne parcequ'il a le mot le plus long parmis les joueurs
+                    socketio.emit('messageCorrect', {'message':'bravo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
+            for cle in  players_mots.keys(): #parcours les clef pour prendre meme les joueurs ayant saisi aucun mot
                 if cle not  in gagnants  : #affiche aux perdantx qu'il a perdu
-                    socketio.emit('messagePerdant', {'message':'vous avez perdue '}, to=cle)
-
+                    socketio.emit('messagePerdant', {'message':'vous avez perdue en jouant'}, to=cle)
+        socketio.emit('ReinitialiseIndice')
+        RejouerPLM()
+        return
+def RejouerPLM():
+    global indiceParJoueur
+    global players_mots
+    global liste_mot_plus_long_joueurs
+    global lettres_choisie
+    global TAILLE_MAX_LETTRES 
+    players_mots={}
+    liste_mot_plus_long_joueurs = {}  
+    lettres_choisie =[]
+    TAILLE_MAX_LETTRES = random.randint(5,10)
+    indiceParJoueur={}
+    socketio.emit('rejouer')
+    socketio.emit('Debutjeu', {'message': 'La partie commence, demandez les lettres que vous voulez ',"tailleLettres":TAILLE_MAX_LETTRES})
 
 def lancer_timer_global():
-    global timer_en_cours, players_mots
+    global timer_en_cours
     timer_en_cours = True
     
 
