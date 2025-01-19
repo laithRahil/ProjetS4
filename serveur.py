@@ -424,9 +424,27 @@ def ReqHint(data):
                 
                 return
                 
-        if listedef[1]=='n.':
+        if listedef[1]=='n.' or listedef[1]=='n.m.'  :
             if listedef[2]=='Pluriel':
                 emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:3])},to=sid)   
+                return
+            if listedef[-1] == listedef [0] or listedef[-1]=='qui':
+                emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:-1])},to=sid)
+                return
+            if listedef[-2]=='de' and listedef[-3]=='Pluriel' :
+                emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:-2])},to=sid)
+                return
+            emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])},to=sid)
+            return
+        if listedef[1]=='n.f.' :
+            if listedef[2]=='Pluriel':
+                emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:3])},to=sid)  
+                return
+            if listedef[-2]=='de' or listedef[-2]=='qui' or listedef[-3]=='masculin':
+                 emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:-1])},to=sid)
+                 return
+            emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])},to=sid)
+            return
         else :
             emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])},to=sid)
             
@@ -444,7 +462,7 @@ def fin_de_jeu():
         global players_mots
         global liste_mot_plus_long_joueurs 
         gagnants=[]                                       #convertir en liste l'itérateur pour éviter dictionary changed size during iteration
-        for sid, mots in list(players_mots.items()):     #prend les mots les plus longs de chaque joueurs
+        for sid, mots in list(players_mots.items()):     #prend les mots  de chaque joueurs
             if mots:  # Vérifier si le joueur a saisi des mots
                 max_length = max(len(mot) for mot in mots)  # Longueur maximale des mots du joueur
                 mots_plus_longs = [mot for mot in mots if len(mot) == max_length]  # Mots les plus longs de meme taille du jouer
@@ -456,7 +474,8 @@ def fin_de_jeu():
            
         if all(value is None for value in liste_mot_plus_long_joueurs.values()):# si aucun joueurs ne soumettent de mots
             socketio.emit('ReinitialiseIndice')
-            socketio.emit('messagePerdant', {'message':'vous avez perdue sans jouer '})
+            for sid in liste_mot_plus_long_joueurs.keys():  # Envoyer le message aux joueurs concernés
+                socketio.emit('messagePerdant', {'message': 'Vous avez perdu sans jouer.'}, to=sid)
             RejouerPLM()
             return
         
@@ -479,7 +498,7 @@ def fin_de_jeu():
                     socketio.emit('messageCorrect', {'message':'bravo vous avez gagner sans trouvez le plus long mot  ','pluslongMOT':listPlusLongMot},to=gagnant)
             for cle in  players_mots.keys(): #parcours les clef pour prendre meme les joueurs ayant saisi aucun mot
                 if cle not  in gagnants  : #affiche aux perdantx qu'il a perdu
-                    socketio.emit('messagePerdant', {'message':'vous avez perdue en jouant'}, to=cle)
+                    socketio.emit('messagePerdant', {'message':'vous navez pas trouve le mot le plus long'}, to=cle)
         socketio.emit('ReinitialiseIndice')
         RejouerPLM()
         return
@@ -496,6 +515,7 @@ def RejouerPLM():
     indiceParJoueur={}
     socketio.emit('rejouer')
     socketio.emit('Debutjeu', {'message': 'La partie commence, demandez les lettres que vous voulez ',"tailleLettres":TAILLE_MAX_LETTRES})
+    return
 
 def lancer_timer_global():
     global timer_en_cours
@@ -509,8 +529,10 @@ def lancer_timer_global():
     def fin_du_timer():
         global timer_en_cours
         timer_en_cours = False
-        print("Temps écoulé ! Traitement des mots...")
-        fin_de_jeu()
+        if not timer_en_cours :
+            print("Temps écoulé ! Traitement des mots...")
+            fin_de_jeu()
+        
 
     # Démarrer le timer
     Timer(40, fin_du_timer).start()
