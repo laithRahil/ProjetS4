@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 import requests
 from CompteEstBon import CompteEstBon
 from JoueurCEB import JoueurCEB 
-from BananaSolver import resoudre_grille
+from BananaSolver import GrilleDeMots, resoudre_grille
 
 
 
@@ -865,7 +865,7 @@ def valider_la_solution(data):
     print(compte_est_bon.solutions)
     emit('derniere_solution',{'last': compte_est_bon.solutions[joueur][-1]},to=sid)
     return
-
+   
 
 
 joueurs_qui_ont_finis = 0
@@ -1011,16 +1011,14 @@ def handle_choix_fin(data):
     elif choix == "accueil":
         emit('redirigeracceuil', {'url': '/'}, to=sid)
         
-
+solution = resoudre_grille("MORELETTERS",dicoListe)
+if solution is not None :
+    print(solution)
+else :
+    print('aucune solution trouvé')
 
 
 
 
 if __name__ == '__main__':  
-    solution = resoudre_grille("STAVNEQSMGUAR")
-    if solution is not None :
-        print(solution)
-        already_executed = True
-    else :
-       print('aucune solution trouvé')
-    socketio.run(app, debug=True,use_reloader=False)  #RELOAD empeche le serveur de recharger les données et donc de redémarrer
+    socketio.run(app, debug=True)

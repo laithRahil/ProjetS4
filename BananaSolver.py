@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 '''Solveur de Bananagrams.'''
-import os
+
 import argparse
 import logging
 import random
@@ -136,17 +136,16 @@ def mots_les_plus_long_possibles(posseder_lettres, liste_mots):
     return sorted(filter(est_formable, liste_mots), key=len, reverse=True)
 
 
-def resoudre_grille(lettres):
+def resoudre_grille(lettres, liste_mots):
     '''Génère des grilles en utilisant toutes les lettres données.
 
     Cette fonction renvoie toutes les grilles possibles en utilisant toutes les lettres données, en ne générant que des mots de la liste de mots fournie.
     '''
-    from serveur import dicoListe
-    liste_mots=dicoListe
+
     lettres = Counter(lettres)
     # Éliminer les mots impossibles dès le début, pour ne pas les vérifier à chaque itération.
-    liste_mots2 = mots_les_plus_long_possibles(lettres, liste_mots)
-    logging.info('la liste de mots contient %s mots', len(liste_mots2))
+    liste_mots = mots_les_plus_long_possibles(lettres, liste_mots)
+    logging.info('la liste de mots contient %s mots', len(liste_mots))
 
     def etape_resoudre_grille(grille, lettres_restantes):
         '''Résout une grille partiellement complétée.
@@ -159,7 +158,7 @@ def resoudre_grille(lettres):
             # Nous avons fini ! Aucune lettre restante, retourne cette grille si elle est valide.
             logging.debug('plus de lettres restantes, grille terminée !')
             # Vérifier que la grille contient uniquement des mots valides.
-            if grille.tous_mots_valides(liste_mots2):
+            if grille.tous_mots_valides(liste_mots):
                 return  grille
             else:
                     return None
@@ -169,7 +168,7 @@ def resoudre_grille(lettres):
             # Cas initial dégénéré.
             # Commencez la grille en disposant le premier mot.
             #lettre restantes est un counter
-            for mot in mots_les_plus_long_possibles(lettres_restantes, liste_mots2):
+            for mot in mots_les_plus_long_possibles(lettres_restantes, liste_mots):
                 cette_grille = grille.copier()
                 cette_grille.inserer_mot(mot, 0, 0, DROITE)
                 logging.debug('commence avec le mot restant le plus long %s', mot)
@@ -184,7 +183,7 @@ def resoudre_grille(lettres):
             logging.debug('peut atteindre %s (%s), essayant de trouver des mots utiles',
                           lettre, direction_accessible)
             lettres_utilisables = lettres_restantes + Counter(lettre)
-            for mot in mots_les_plus_long_possibles(lettres_utilisables, liste_mots2):
+            for mot in mots_les_plus_long_possibles(lettres_utilisables, liste_mots):
                 logging.debug('peut former "%s"', mot)
                 if lettre not in mot:
                     # Besoin de le connecter à la grille existante quelque part -- si
