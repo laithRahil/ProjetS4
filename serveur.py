@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 import requests
 from CompteEstBon import CompteEstBon
 from JoueurCEB import JoueurCEB 
-
+from BananaSolver import resoudre_grille
 
 
 # Détermine le chemin absolu du répertoire où se trouve le script
@@ -1009,7 +1009,14 @@ def handle_choix_fin(data):
         handle_start_game_BC(nomjoueur)
     elif choix == "accueil":
         emit('redirigeracceuil', {'url': '/'}, to=sid)
+        
 
 
 if __name__ == '__main__':  
-    socketio.run(app, debug=True)
+    solution = resoudre_grille("STAVNEQSMGUAR")
+    if solution is not None :
+        print(solution)
+        already_executed = True
+    else :
+       print('aucune solution trouvé')
+    socketio.run(app, debug=True,use_reloader=False)  #RELOAD empeche le serveur de recharger les données et donc de redémarrer
