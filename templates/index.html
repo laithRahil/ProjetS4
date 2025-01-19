@@ -272,14 +272,15 @@
         <div id ="emplacementOperation" class="mt-3 p-3 bg-light border">
 
         </div> 
-        <div id="finPartieCEB" class="container mt-5 text-center" style="display:none;">
-            <h2>Partie terminée</h2>
-            <p>Voulez-vous rejouer ou revenir à l'accueil ?</p>
-            <button onclick="rejouerCEB()" class="btn btn-primary">Rejouer</button>
-            <button onclick="retourAccueilCEB()" class="btn btn-secondary">Accueil</button>
-            <div id="attenteRejouerCEB" class="mt-3"></div>
-        </div>
         
+        
+    </div>
+    <div id="finPartieCEB" class="container mt-5 text-center" style="display:none;">
+        <h2>Partie terminée</h2>
+        <p>Voulez-vous rejouer ou revenir à l'accueil ?</p>
+        <button onclick="rejouerCEB()" class="btn btn-primary">Rejouer</button>
+        <button onclick="retourAccueilCEB()" class="btn btn-secondary">Accueil</button>
+        <div id="attenteRejouerCEB" class="mt-3"></div>
     </div>
     <div id="pageBananeCafe" class="container mt-5" style="display:none;">
         <div id ="boutonSplit">
@@ -593,8 +594,7 @@
         }
 
         socket.on('finPartieCEB', () => {
-            console.log("Événement 'finPartieCEB' reçu."); // Vérifie si l'événement est reçu
-            document.getElementById("pageCompteEstBon").style.display = "block"; // Cache l'écran du jeu
+            document.getElementById("pageCompteEstBon").style.display = "none"; // Cache l'écran du jeu
             document.getElementById("finPartieCEB").style.display = "block"; // Affiche l'écran de fin de partie
         });
 

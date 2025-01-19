@@ -912,7 +912,6 @@ def handle_choix_fin(data):
     choix = data['choix']
     
     if choix == "rejouer":
-        print(f"Rejouer choisi par le joueur : {sid}")
         commencer_nouvelle_manche()
     elif choix == "accueil":
         emit('redirigeracceuil', {'url': '/'}, to=sid)
