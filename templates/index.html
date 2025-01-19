@@ -57,7 +57,7 @@
     </div>
     <div id="pageBananaSolitaire" class="container mt-5" style="display:none;">
         <div id="NombreLettres">
-            <input type="range" id="choixLettresNombres"  min="16" max="25" value="21" step="1" onchange="AfficheRange2(this.value)"
+            <input type="range" id="choixLettresNombres"  min="10" max="25" value="21" step="1" onchange="AfficheRange2(this.value)"
             onkeyup="AfficheRange2(this.value)"/>
             <label id='nbrltr'>nombre de lettres à prendre </label>
             <div id="nombreLettresValeurSolitaire"> nombre de lettres : 21</div></br>
@@ -252,7 +252,7 @@
         </script>
     </div>
     <div id ="pageCompteEstBon" class="container mt-5" style="display:none;">
-        <h1><center> bienvenu à compte est bon</center> </h1>
+        <h1><center> Bienvenu à Compte est Bon</center> </h1>
         <div class="d-flex justify-content-center align-items-center" >
             <div id="nombreATrouver" class="d-flex align-items-center justify-content-center p-3 bg-danger border border-3 border-dark" style="width:50%; height:100px;">
             </div>
@@ -271,6 +271,14 @@
         <div id ="emplacementOperation" class="mt-3 p-3 bg-light border">
 
         </div> 
+        <div id="finPartieCEB" class="container mt-5 text-center" style="display:none;">
+            <h2>Partie terminée</h2>
+            <p>Voulez-vous rejouer ou revenir à l'accueil ?</p>
+            <button onclick="rejouerCEB()" class="btn btn-primary">Rejouer</button>
+            <button onclick="retourAccueilCEB()" class="btn btn-secondary">Accueil</button>
+            <div id="attenteRejouerCEB" class="mt-3"></div>
+        </div>
+        
     </div>
     <div id="PageOptiMot" class="container mt-5" style="display:none;">
         <h1 class="text-center mb-4 display-4">Bienvenue dans Opti'Mot</h1>
@@ -477,6 +485,98 @@
             }
             emplacementLettresBananaChrono.remove();
         }
+        // Rejouer la partie
+        function rejouerCEB() {
+            socket.emit('choixFinPartieCEB', { choix: "rejouer" });
+            const chiffresRestants = document.querySelectorAll('#ListeDeChiffres div');
+            chiffresRestants.forEach((chiffre) => chiffre.remove()); // Vider les chiffres restants
+            const emplacementSolutions = document.getElementById('emplacementOperation');
+            emplacementSolutions.innerHTML = ''; // Vider les solutions affichées
+            document.getElementById("finPartieCEB").style.display = "none";
+            document.getElementById("pageCompteEstBon").style.display = "block";
+        }
+
+        // Retourner à l'accueil
+        function retourAccueilCEB() {
+            socket.emit('choixFinPartieCEB', { choix: "accueil" });
+            document.getElementById("finPartieCEB").style.display = "none"; // Cache l'interface de fin
+            document.getElementById("pageCompteEstBon").style.display = "none"; // Cache la page du jeu
+            document.getElementById("pageAccueuil").style.display = "block"; // Affiche la page d'accueil
+        }
+
+        socket.on('finPartieCEB', () => {
+            console.log("Événement 'finPartieCEB' reçu."); // Vérifie si l'événement est reçu
+            document.getElementById("pageCompteEstBon").style.display = "block"; // Cache l'écran du jeu
+            document.getElementById("finPartieCEB").style.display = "block"; // Affiche l'écran de fin de partie
+        });
+
+        socket.on('nouvelle_manche', (data) => {
+            console.log("Nouvelle manche reçue :", data);
+
+            const listeNombre = data.listeNombre;
+            const nombreATrouver = data.nombre;
+
+            // Mettre à jour l'affichage pour les chiffres
+            const emplacementChiffres = document.getElementById('ListeDeChiffres');
+            emplacementChiffres.innerHTML = ""; // Réinitialiser les chiffres affichés
+            listeNombre.forEach((num, i) => {
+                const chiffre = document.createElement('div');
+                chiffre.setAttribute('id', `chiffre${i}`);
+                chiffre.setAttribute('class', 'd-flex justify-content-center align-items-center border rounded-3 bg-light');
+                chiffre.setAttribute('style', 'height:150px; width:150px; cursor:pointer;');
+                chiffre.textContent = num;
+                chiffre.style.fontWeight = 'bold';
+                const id = chiffre.id; 
+                const prefix = 'chiffre';
+                let nbr = null;
+                if (id.startsWith(prefix)) {    //parcours les div enfants et récupere l'indice du résultat pour écouter l'event click
+                    nbr = parseInt(id.substring(prefix.length), 10); 
+                }
+                chiffre.onclick = () => handleClick(i);
+                emplacementChiffres.appendChild(chiffre);
+            });
+
+            // Mettre à jour le nombre à trouver
+            document.getElementById('nombreATrouver').textContent = `Le nombre à trouver est : ${nombreATrouver}`;
+
+            // Réactiver les boutons si nécessaire
+            document.getElementById("additionBtn").disabled = false;
+            document.getElementById("soustractionBtn").disabled = false;
+            document.getElementById("multiplicationBtn").disabled = false;
+            document.getElementById("divisionBtn").disabled = false;
+
+            // Afficher la page du jeu et cacher la fin de partie
+            document.getElementById('finPartieCEB').style.display = "none";
+            document.getElementById('pageCompteEstBon').style.display = "block";
+        });
+
+        function handleClick (i)  {
+            AfficheNombre(i);
+            const chiffresRestants = document.querySelectorAll('#ListeDeChiffres div');
+            NombresCliques+=1;
+            
+            if (NombresCliques %2 ===  1){
+                chiffresRestants.forEach(chiffreElement => {
+                    chiffreElement.style.opacity = '0.6';
+                });
+                document.getElementById("ListeDeChiffres").style.pointerEvents = "none";
+                document.getElementById("additionBtn").disabled = false;
+                document.getElementById("soustractionBtn").disabled = false; 
+                document.getElementById("multiplicationBtn").disabled = false; 
+                document.getElementById("divisionBtn").disabled = false;
+                return;
+            }
+            if (NombresCliques % 2===0){
+                chiffresRestants.forEach((chiffreElement, index) => {
+                    chiffreElement.style.opacity = '1';
+                });
+                
+                document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
+                return;
+            }
+        return;
+        }
+        
         function sendPlayer() { //envoie le joueur dans le jeu plus long mot
             var nomJoueur = document.getElementById("nomJoueur").value;
             if (nomJoueur) {

@@ -876,21 +876,42 @@ def calculer_les_points():
     if joueurs_qui_ont_finis == MAX_PLAYERS :
         compte_est_bon.calcule_point()
         socketio.emit("ScoresPret")
+        socketio.emit("finPartieCEB")
         print('calcul points...')
+
+@socketio.on('choixFinPartieCEB')
+def handle_choix_fin(data):
+    global ListPlayer_CEB
+    sid = request.sid
+    choix = data['choix']
+    
+    if choix == "rejouer":
+        print(f"Rejouer choisi par le joueur : {sid}")
+        commencer_nouvelle_manche()
+    elif choix == "accueil":
+        emit('redirigeracceuil', {'url': '/'}, to=sid)
 
 @socketio.on('nouvelle_manche')
 def commencer_nouvelle_manche():
-    compte_est_bon.nouvelle_manche()
-    emit('nouvelle_manche', {'listeNombre': compte_est_bon.listeNombre, 'nombre': compte_est_bon.nombre}, broadcast=True)
+    if compte_est_bon:
+        compte_est_bon.nouvelle_manche()
+        emit('nouvelle_manche', {'listeNombre': compte_est_bon.listeNombre, 'nombre': compte_est_bon.nombre}, broadcast=True)
+        print("Une nouvelle manche a commencé.")
 
 @socketio.on('reinitialiser_jeuCEB')
 def reinitialiser_jeu():
-    compte_est_bon.reinitialiser_jeu()
+    global compte_est_bon, joueurs_qui_ont_finis, ListPlayer_CEB
+    if compte_est_bon:
+        compte_est_bon.reinitialiser_jeu()
+    joueurs_qui_ont_finis = 0
+    ListPlayer_CEB = []
+    print("Le jeu Compte est Bon a été complètement réinitialisé.")
+
 
 @socketio.on('demande_score')
 def demande_score():
     sid = request.sid
-    print(compte_est_bon.est_trouvable())
+    # print(compte_est_bon.est_trouvable())
     scores = compte_est_bon.scores()
     emit('score_finaux', {'scores' : scores}, broadcast = True)
     emit('mon_score', {'score': scores[sid]}, to=sid)
