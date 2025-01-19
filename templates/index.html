@@ -19,6 +19,7 @@
             <button id="JeuBananeSolitraire" class="btn btn-primary btn-lg">Banane solitaire </button>
             <button id="JeuChronoBanane" class="btn btn-primary btn-lg">chrono banane </button>
             <button id="JeuCompteEstBon" class="btn btn-primary btn-lg">Compte est Bon </button>
+            <button id="jeuBananeCafe" class="btn btn-primary btn-lg">banane Café </button>
         </div>
         <div id="bouttonsStartPartie" class="d-flex justify-content-center gap-3">
             <button id="CommencerLaPartieSansMaxJoueurs_PLM" class="btn btn-secondary">Démarrer Plus Long Mot</button>
@@ -272,6 +273,9 @@
 
         </div> 
     </div>
+    <div id="pageBananeCafe" class="container mt-5" style="display:none;">
+
+    </div>
     <div id="PageOptiMot" class="container mt-5" style="display:none;">
         <h1 class="text-center mb-4 display-4">Bienvenue dans Opti'Mot</h1>
         <div id="carteTable" class="text-center g-3">
@@ -396,6 +400,7 @@
         document.getElementById("JeuBananeSolitraire").addEventListener("click",sendPlayerBananeSolitaire);
         document.getElementById("JeuChronoBanane").addEventListener("click",sendPlayerChronoBanane);
         document.getElementById("JeuCompteEstBon").addEventListener("click",sendPlayerCompteEstBon);
+        document.getElementById("jeuBananeCafe").addEventListener("click",sendPlayerBananeCafe);
         document.getElementById("NombresChoisis").addEventListener("click",envoieLettres);
         document.getElementById("piocheLettre").addEventListener("click",demandeLettre);
         document.getElementById("piocheLettreChrono").addEventListener("click",demandeLettreChrono);
@@ -510,6 +515,13 @@
                 socket.emit("NouveauJoueurCompteEstBon",nomJoueur);
             }
         }
+        function sendPlayerBananeCafe(){
+            var nomJoueur = document.getElementById("nomJoueur").value;
+            if (nomJoueur){
+                socket.emit("NouveauJoueurBananeCafe",nomJoueur);
+            }
+        }
+        
         //si le nombre de joueurs n'est pas satisfaisant afficher un message d'attente de joueur
         socket.on('attenteJoueur', (data) => {
             var emplacementAttente = document.getElementById("attente");
@@ -624,6 +636,10 @@
         socket.on('redirigerCEB',()=>{
             document.getElementById("pageAccueuil").style.display="none";
             document.getElementById("pageCompteEstBon").style.display = "block";
+        });
+        socket.on('redirigerBananeCafe',()=>{
+            document.getElementById("pageAccueuil").style.display = "none";
+            document.getElementById("pageBananeCafe").style.display = "block";
         });
         socket.on('nombre',(data)=>{
             const emplacementNombreATrouve = document.getElementById('nombreATrouver');
@@ -875,7 +891,31 @@
                     });
             }
         });
-
+        let lengthlettresCafo=0;
+        socket.on('envoieLettresBananeCafe',(data)=>{
+            const lettrescaf = data.lettresChrono;
+            const lettresDeJoueurCafe = document.createElement('div');
+            lettresDeJoueurCafe.setAttribute('id','lettresJoueurCafe');
+            lettresDeJoueurCafe.setAttribute('class','position-relative d-flex justify-content-start gap-2 mb-3');
+            document.getElementById('pageBananeCafe').appendChild(lettresDeJoueurCafe);
+            const emplacementLettresBananaChrono= document.getElementById('lettresJoueurCafe');
+            lengthlettresCaf=lettrescaf.length;
+            for ( let i=0; i<lengthlettresCaf;i++){
+                const NouvelleLettre=document.createElement('div');
+                NouvelleLettre.setAttribute('id',`lettreJoueurCafe${i}`);
+                NouvelleLettre.setAttribute('class',"draggable-element d-flex align-items-center justify-content-center bg-light border");
+                NouvelleLettre.setAttribute('draggable','true');
+                NouvelleLettre.setAttribute('style',"width: 50px; height: 60px; cursor: pointer;");
+                NouvelleLettre.setAttribute('data-source', 'bananeCaf');
+                NouvelleLettre.textContent=lettrescaf[i];
+                emplacementLettresBananaChrono.appendChild(NouvelleLettre);
+                const lettresJoueur = document.getElementById(`lettreJoueurCafe${i}`); //fait en sorte que la lettre peut etre drag
+                lettresJoueur.addEventListener('dragstart', (event) => {
+                    event.dataTransfer.setData('text/plain', event.target.id); // Enregistrer l'ID de l'élément glissé
+                    console.log('Dragstart:', event.target.id);
+                    });
+            }
+        });
         function demandeLettre(){
             const emplacementLettresBanana= document.getElementById('lettresJoueur');
             if (emplacementLettresBanana.querySelectorAll('div').length>0){
