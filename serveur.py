@@ -962,7 +962,7 @@ def handle_start_game_BC(data):
             lettresJoueur = []
             for _ in range(nbTuilesParJoueur):
                 lettresJoueur.append(REGIMECafe.pop(0))
-            print(f"Lettres pour {nom_joueur} ({sid}): {lettresJoueur}")
+            print(f"Lettres pour cafe {nom_joueur} ({sid}): {lettresJoueur}")
             emit('envoieLettresBananeCafe', {'lettresCafe': lettresJoueur}, to=sid)
 
 @socketio.on('demandeLettresEchangeCafe')
