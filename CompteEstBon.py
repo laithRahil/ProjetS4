@@ -56,23 +56,53 @@ class CompteEstBon:
     def est_trouvable(self):
         operations = ['+', '-', '*', '//']
         for perm in permutations(self.listeNombre):
-            for ops in product(operations, repeat=len(perm) - 1): #perm contient 6 nombre il y aura 5 operations a appliquer entre ces nombres
+
+            # initialiser une pile pour suivre les resultats intermediaires
+            pile_resultats = [perm[0]]
+
+            for ops in product(operations, repeat=len(perm) - 1):  # generer toutes les combinaisons d'operations
                 try:
-                    resultat = perm[0] # initialisation du calcul avec le premier nombre de la permutation
-                    for i, op in enumerate(ops): # applique les operations entre les nombres
+                    # reinitialiser la pile avec le premier element de la permutation
+                    pile_resultats = [perm[0]]
+                    expression = str(perm[0])
+                    
+                    for i, op in enumerate(ops):
+                        gauche = pile_resultats.pop()  # recuperer le dernier resultat stocker
+                        droite = perm[i + 1]  # le prochain nombre de la permutation
+
                         if op == '+':
-                            resultat += perm[i + 1]
+                            res = gauche + droite
                         elif op == '-':
-                            resultat -= perm[i + 1]
+                            res = gauche - droite
                         elif op == '*':
-                            resultat *= perm[i + 1]
-                        elif op == '//' and perm[i + 1] != 0:
-                            resultat //= perm[i + 1]
-                    if resultat == self.nombre:
-                        return True  # nombre atteignable
+                            res = gauche * droite
+                        elif op == '//' and droite != 0:
+                            res = gauche // droite
+                        else:
+                            raise ZeroDivisionError("Division par zero detectee")
+
+                        # stocker le resultat intermediaire dans la pile
+                        pile_resultats.append(res)
+                        expression += f" {op} {droite}"
+
+                    # verifier si le resultat final correspond au nombre a trouver
+                    if pile_resultats[-1] == self.nombre:
+                        print(f"operations: {ops}")  # affiche uniquement les operations correctes
+                        print(f"pile initiale: {[perm[0]]}")  # affiche la pile initiale
+                        for i, op in enumerate(ops):
+                            print(f"operation appliquer: {expression.split()[i * 2]} {op} {perm[i + 1]}")
+                            operation = str(expression.split()[i * 2]) + str(op) + str(perm[i + 1])
+                            print("resultat de l'operation :","(",eval(operation),")")
+
+                        print(f"resultats finale : {pile_resultats}")  
+                        print(f"solution trouvee: {expression} = {pile_resultats[-1]}")
+                        return True
+                    
                 except ZeroDivisionError:
                     continue
-        return False 
+        # si aucune solution n'est trouvee
+        print("Aucune solution trouvee")
+        return False
     
     def calcule_point(self):
         meilleure_diff = 0

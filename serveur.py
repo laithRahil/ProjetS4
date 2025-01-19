@@ -864,7 +864,7 @@ def valider_la_solution(data):
     print(compte_est_bon.solutions)
     emit('derniere_solution',{'last': compte_est_bon.solutions[joueur][-1]},to=sid)
     return
-   
+
 
 
 joueurs_qui_ont_finis = 0
