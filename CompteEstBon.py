@@ -38,7 +38,19 @@ class CompteEstBon:
     #    return True
     
     def calcul_solution(self, solution, joueur):
-            resultat = eval(solution)
+            #split_solution = solution.split()
+            
+            #if int(split_solution[0]) in self.solutions[joueur]:
+                #self.solutions[joueur].remove(int(split_solution[0]))
+           # elif int(split_solution[0]) in self.listeNombre:
+                #self.listeNombre.remove(int(split_solution[0]))
+            
+            #if int(split_solution[2]) in self.solutions[joueur]:
+                #self.solutions[joueur].remove(int(split_solution[2]))
+           # elif int(split_solution[2]) in self.listeNombre:
+                #self.listeNombre.remove(int(split_solution[2]))
+            calcul = eval(solution)
+            resultat = round(calcul)
             self.solutions[joueur].append(resultat)
     
     def est_trouvable(self):
@@ -64,41 +76,49 @@ class CompteEstBon:
     
     def calcule_point(self):
         meilleure_diff = 0
-        meilleur_joueur = None
+        meilleur_joueurs = []
         nombre_exact = False
         joueur_nb = 1
         if self.est_trouvable():
             for joueur, solutions in self.solutions.items():
-                resultat = solutions[-1]
-                
-                diff = abs(self.nombre - resultat)
-                if diff == 0:  
-                    joueur.ajout_score(10)
-                    nombre_exact = True
-                    break
-                elif joueur_nb == 1:
-                    meilleure_diff = diff
-                    meilleur_joueur = joueur
-                elif diff < meilleure_diff:
-                    meilleure_diff = diff
-                    meilleur_joueur = joueur
-                joueur_nb += 1
-            if not nombre_exact and meilleur_joueur:
-                meilleur_joueur.ajout_score(7)
+                if solutions :
+                    resultat = solutions[-1]
+                    diff = abs(self.nombre - resultat)
+                    if diff == 0:  
+                        joueur.ajout_score(10)
+                        nombre_exact = True
+                        break
+                    elif joueur_nb == 1:
+                        meilleure_diff = diff
+                        meilleur_joueurs.append(joueur)
+                    elif diff < meilleure_diff:
+                        meilleure_diff = diff
+                        meilleur_joueurs=[]
+                        meilleur_joueurs.append(joueur)
+                    elif diff == meilleure_diff :
+                        meilleur_joueurs.append(joueur)
+                    joueur_nb += 1
+            if not nombre_exact :
+                for joueur in meilleur_joueurs :
+                    joueur.ajout_score(7)
         else:
             for joueur, solutions in self.solutions.items():
-                resultat = solutions[-1]
-                
-                diff = abs(self.nombre - resultat)
-                if joueur_nb == 1:
-                    meilleure_diff = diff
-                    meilleur_joueur = joueur
-                elif diff < meilleure_diff:
-                    meilleure_diff = diff
-                    meilleur_joueur = joueur
-                joueur_nb += 1
-            if meilleur_joueur:
-                meilleur_joueur.ajout_score(10)
+                if solutions :
+                    resultat = solutions[-1]
+                    diff = abs(self.nombre - resultat)
+                    if joueur_nb == 1:
+                        meilleure_diff = diff
+                        meilleur_joueurs.append(joueur)
+                    elif diff < meilleure_diff:
+                        meilleure_diff = diff
+                        meilleur_joueurs=[]
+                        meilleur_joueurs.append(joueur)
+                    elif diff == meilleure_diff :
+                        meilleur_joueurs.append(joueur)
+                    joueur_nb += 1
+            if not nombre_exact :
+                for joueur in meilleur_joueurs :
+                    joueur.ajout_score(7)
     
     def nouvelle_manche(self):
         nombres_disponibles = [i for i in range(1, 11)] * 2 + [25, 50, 75, 100]
