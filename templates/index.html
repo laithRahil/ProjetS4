@@ -19,6 +19,7 @@
             <button id="JeuBananeSolitraire" class="btn btn-primary btn-lg">Banane solitaire </button>
             <button id="JeuChronoBanane" class="btn btn-primary btn-lg">chrono banane </button>
             <button id="JeuCompteEstBon" class="btn btn-primary btn-lg">Compte est Bon </button>
+            <button id="jeuBananeCafe" class="btn btn-primary btn-lg">banane Café </button>
         </div>
         <div id="bouttonsStartPartie" class="d-flex justify-content-center gap-3">
             <button id="CommencerLaPartieSansMaxJoueurs_PLM" class="btn btn-secondary">Démarrer Plus Long Mot</button>
@@ -280,6 +281,92 @@
         </div>
         
     </div>
+    <div id="pageBananeCafe" class="container mt-5" style="display:none;">
+        <div id ="boutonSplit">
+            <button id ="btnSplit"  class="btn btn-danger mb-2" onclick="BANANASPLIT()">BANANA SPLIT ! </button>
+        </div>
+        <div class="container my-5">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <script>
+                                for (let i = 0; i <= 20; i++) {
+                                    document.write(`<th>${i}</th>`);
+                                }
+                            </script>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <script>
+                            for (let i = 0; i <= 20; i++) {
+                                document.write('<tr>');
+                                document.write(`<th>${i}</th>`); // Colonne de l'index des lignes
+                                for (let j = 1; j <= 21; j++) {
+                                    document.write(`<td id="td${i}-${j}"></td>`); // donne à chaque ligne un id unique qu'on utilisera pour tester le mot formé
+
+                                }
+                                document.write('</tr>');
+                            }
+                        </script>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <script>
+            let listeMotCafe=[];
+            for (let i = 1; i < 22; i++) {
+                listeMotCafe.push(new Array(21).fill('.'));
+            }
+            console.log(listeMotCafe);
+            // Activer le Drag and Drop
+            const cellsCafe = document.querySelectorAll('td');
+    
+            cellsCafe.forEach((cell) => {
+                // Permettre le drop
+                cell.addEventListener('dragover', (event) => {
+                    event.preventDefault(); // Empêche le comportement par défaut pour autoriser le drop
+                    cell.classList.add('drag-over'); // Ajouter un style pour indiquer la cible
+                });
+        
+                // Supprimer le style lorsqu'on quitte la cellule
+                cell.addEventListener('dragleave', () => {
+                    cell.classList.remove('drag-over');
+                });
+        
+                // Gérer le drop
+                cell.addEventListener('drop', (event) => {
+                    event.preventDefault();
+                    const draggableId = event.dataTransfer.getData('text/plain'); // Récupérer l'ID de l'élément
+                    const draggableElement = document.getElementById(draggableId);
+        
+                    if (draggableElement && draggableElement.getAttribute('data-source') === 'bananeCaf') {
+                        let oldParent = draggableElement.parentElement;
+                        if (oldParent && oldParent.tagName === 'TD') {
+                            const oldCoord = oldParent.id;
+                            const oldDash = oldCoord.indexOf('-');
+                            const oldX = parseInt(oldCoord.substring(2, oldDash), 10);
+                            const oldY = parseInt(oldCoord.substring(oldDash + 1), 10);
+                            listeMotCafe[oldX][oldY - 1] = '.'; // Supprimer l'ancien emplacement
+                        }
+                        cell.appendChild(draggableElement); // Déplacer l'élément dans la cellule
+                        draggableElement.setAttribute('class','bg-warning w-100 h-100')
+                        const coord = cell.id;
+                        const firstDash = coord.indexOf('-'); // Position du premier '-'
+                        const x = parseInt(coord.substring(2, firstDash), 10); 
+                        const y = parseInt(coord.substring(firstDash + 1), 10);
+                        listeMotCafe[x][y-1]=draggableElement.textContent;
+                        console.log('Dropped:', draggableElement.id, 'in cell:', cell);
+                        console.log('liste',listeMotCafe);
+                        
+                    }
+        
+                    cell.classList.remove('drag-over');
+                });
+            });
+        </script>
+    </div>
     <div id="PageOptiMot" class="container mt-5" style="display:none;">
         <h1 class="text-center mb-4 display-4">Bienvenue dans Opti'Mot</h1>
         <div id="carteTable" class="text-center g-3">
@@ -404,6 +491,7 @@
         document.getElementById("JeuBananeSolitraire").addEventListener("click",sendPlayerBananeSolitaire);
         document.getElementById("JeuChronoBanane").addEventListener("click",sendPlayerChronoBanane);
         document.getElementById("JeuCompteEstBon").addEventListener("click",sendPlayerCompteEstBon);
+        document.getElementById("jeuBananeCafe").addEventListener("click",sendPlayerBananeCafe);
         document.getElementById("NombresChoisis").addEventListener("click",envoieLettres);
         document.getElementById("piocheLettre").addEventListener("click",demandeLettre);
         document.getElementById("piocheLettreChrono").addEventListener("click",demandeLettreChrono);
@@ -610,6 +698,13 @@
                 socket.emit("NouveauJoueurCompteEstBon",nomJoueur);
             }
         }
+        function sendPlayerBananeCafe(){
+            var nomJoueur = document.getElementById("nomJoueur").value;
+            if (nomJoueur){
+                socket.emit("NouveauJoueurBananeCafe",nomJoueur);
+            }
+        }
+        
         //si le nombre de joueurs n'est pas satisfaisant afficher un message d'attente de joueur
         socket.on('attenteJoueur', (data) => {
             var emplacementAttente = document.getElementById("attente");
@@ -724,6 +819,10 @@
         socket.on('redirigerCEB',()=>{
             document.getElementById("pageAccueuil").style.display="none";
             document.getElementById("pageCompteEstBon").style.display = "block";
+        });
+        socket.on('redirigerBananeCafe',()=>{
+            document.getElementById("pageAccueuil").style.display = "none";
+            document.getElementById("pageBananeCafe").style.display = "block";
         });
         socket.on('nombre',(data)=>{
             const emplacementNombreATrouve = document.getElementById('nombreATrouver');
@@ -975,7 +1074,64 @@
                     });
             }
         });
+        let lengthlettresCaf=0;
+        socket.on('envoieLettresBananeCafe',(data)=>{
+            const lettrescaf = data.lettresCafe;
+            const lettresDeJoueurCafe = document.createElement('div');
+            lettresDeJoueurCafe.setAttribute('id','lettresJoueurCafe');
+            lettresDeJoueurCafe.setAttribute('class','position-relative d-flex justify-content-start gap-2 mb-3');
+           
+            document.getElementById('pageBananeCafe').appendChild(lettresDeJoueurCafe);
+            const emplacementLettresBananaCafe= document.getElementById('lettresJoueurCafe');
+            emplacementLettresBananaCafe.setAttribute('style',"color: transparent");
+            lengthlettresCaf=lettrescaf.length;
+            for ( let i=0; i<lengthlettresCaf;i++){
+                const NouvelleLettre=document.createElement('div');
+                NouvelleLettre.setAttribute('id',`lettreJoueurCafe${i}`);
+                NouvelleLettre.setAttribute('class',"draggable-element d-flex align-items-center justify-content-center bg-light border");
+                NouvelleLettre.setAttribute('draggable','true');
+                NouvelleLettre.setAttribute('style',"width: 50px; height: 60px; cursor: pointer;");
+                NouvelleLettre.setAttribute('data-source', 'bananeCaf');
+                NouvelleLettre.textContent=lettrescaf[i];
+                emplacementLettresBananaCafe.appendChild(NouvelleLettre);
+                const lettresJoueur = document.getElementById(`lettreJoueurCafe${i}`); //fait en sorte que la lettre peut etre drag
+                lettresJoueur.addEventListener('dragstart', (event) => {
+                    event.dataTransfer.setData('text/plain', event.target.id); // Enregistrer l'ID de l'élément glissé
+                    console.log('Dragstart:', event.target.id);
+                    });
+            }
+        });
+        function BANANASPLIT(){
+            socket.emit('BANANAAAAAASPLIIIIIIIIIT');
+        }
+        socket.on('BANANAAAAAASPLIIIIIIIIITTTTTTTT',()=>{
+            document.getElementById('lettresJoueurCafe').style.color="black";
+            document.getElementById('btnSplit').remove();
+            const emplacement_boutton = document.getElementById("boutonSplit");
+            const boutonCrie = document.createElement('button');
+            boutonCrie.setAttribute('id','boutonBanane');
+            boutonCrie.textContent='BANANE';
+            boutonCrie.addEventListener('click',banane);
+            emplacement_boutton.appendChild(boutonCrie);
 
+        });
+        function banane(){
+            const emplacementLettresBananeCafe = document.getElementById('lettresJoueurCafe');
+            if (emplacementLettresBananeCafe.querySelectorAll('div').length==0){
+                socket.emit('GridDeJeuCafe',{ 
+                    grilleCafe : listeMotCafe
+                });
+            }
+        }
+        socket.on('joueurGangantCafe',(data)=>{
+            alert(data.message);
+        });
+        socket.on('GridInvalidCafe',(data)=>{
+            alert(data.message);
+        });
+        socket.on('joueurperdantCafe',(data)=>{
+            alert(data.message);
+        });
         function demandeLettre(){
             const emplacementLettresBanana= document.getElementById('lettresJoueur');
             if (emplacementLettresBanana.querySelectorAll('div').length>0){
