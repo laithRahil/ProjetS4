@@ -862,25 +862,21 @@ def valider_la_solution(data):
     solution = str(data['solutionJoueur'])
     compte_est_bon.calcul_solution(solution,joueur)
     print(compte_est_bon.solutions)
-    print(compte_est_bon.solutions[joueur])
+    emit('derniere_solution',{'last': compte_est_bon.solutions[joueur][-1]},to=sid)
+    return
 
 
-@socketio.on('derniere_solution')
-def derniere_solution():
-    sid = request.sid
-    for j in compte_est_bon.joueurs:
-        if j.nom == sid:
-            joueur = j
-            break
-    
-    if joueur.solution_joueurs():
-        emit('derniereSolution',joueur.solutions[-1], to = sid)
-    else:
-        return
 
+joueurs_qui_ont_finis = 0
 @socketio.on('calculer_points')
 def calculer_les_points():
-    compte_est_bon.calcule_point()
+    global joueurs_qui_ont_finis
+    global MAX_PLAYERS
+    joueurs_qui_ont_finis +=1
+    if joueurs_qui_ont_finis == MAX_PLAYERS :
+        compte_est_bon.calcule_point()
+        socketio.emit("ScoresPret")
+        print('calcul points...')
 
 @socketio.on('nouvelle_manche')
 def commencer_nouvelle_manche():
@@ -894,6 +890,7 @@ def reinitialiser_jeu():
 @socketio.on('demande_score')
 def demande_score():
     sid = request.sid
+    print(compte_est_bon.est_trouvable())
     scores = compte_est_bon.scores()
     emit('score_finaux', {'scores' : scores}, broadcast = True)
     emit('mon_score', {'score': scores[sid]}, to=sid)
