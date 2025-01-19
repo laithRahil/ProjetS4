@@ -22,6 +22,7 @@ from JoueurCEB import JoueurCEB
 
 
 
+
 # Détermine le chemin absolu du répertoire où se trouve le script
 dictionnaire_dir = os.path.dirname(os.path.abspath(__file__))
 
@@ -1035,6 +1036,9 @@ def handle_choix_fin(data):
         handle_start_game_BC(nomjoueur)
     elif choix == "accueil":
         emit('redirigeracceuil', {'url': '/'}, to=sid)
+
+
+
 
 
 if __name__ == '__main__':  
