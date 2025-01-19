@@ -410,7 +410,7 @@ def ReqHint(data):
         print(definition)
         listedef = definition.split()
         print(listedef)
-        if listedef[1]=='v.' or listedef[1]=='part.' or listedef[1]=='adj.':
+        if listedef[1]=='v.' or listedef[1]=='part.' or listedef[1]=='adj.' :
             if listedef[-3]=='du'  and listedef[-2]=='verbe':
                 emit('natureMotVerbe',{'defVerbe':' '.join(listedef[1:-3])},to=sid)
                 
@@ -424,7 +424,9 @@ def ReqHint(data):
                 
                 return
                 
-                
+        if listedef[1]=='n.':
+            if listedef[2]=='Pluriel':
+                emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:3])},to=sid)   
         else :
             emit('natureMotPasVerbe',{'defMot':' '.join(listedef[1:])},to=sid)
             
@@ -454,10 +456,11 @@ def fin_de_jeu():
            
         if all(value is None for value in liste_mot_plus_long_joueurs.values()):# si aucun joueurs ne soumettent de mots
             socketio.emit('ReinitialiseIndice')
+            socketio.emit('messagePerdant', {'message':'vous avez perdue sans jouer '})
             RejouerPLM()
             return
         
-        for sid in list(liste_mot_plus_long_joueurs.keys()): #transformer en liste sinon dictionnazy changed size during interation ERROR
+        for sid in list(liste_mot_plus_long_joueurs.keys()): #transformer en liste sinon dictionnary changed size during interation ERROR
             if liste_mot_plus_long_joueurs[sid] is None : #si le joueur ne soumet pas de mot
                 socketio.emit('messagePerdant', {'message':'vous avez perdue sans jouer '}, to=sid)
                 liste_mot_plus_long_joueurs.pop(sid)
