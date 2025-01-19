@@ -793,6 +793,8 @@ def handel_fin_jeu(data):
     else:
        emit('GridInvalid',{'message': 'vous avez perdu'},to=sid)
 
+
+
 @socketio.on('GridDeJeuChrono')
 def handle_fin_jeu(data):
     sid = request.sid
@@ -827,8 +829,7 @@ def reinitialiserChrono(sid):
     global ListPlayer_CHRONOB
     players_connected_CB -=1
     del ListPlayer_CHRONOB[sid]
-    
-    
+
     
 @socketio.on('choixFinPartie')
 def handle_choix_fin(data):
@@ -904,6 +905,8 @@ def calculer_les_points():
         socketio.emit("ScoresPret")
         socketio.emit("finPartieCEB")
         print('calcul points...')
+
+
 
 @socketio.on('choixFinPartieCEB')
 def handle_choix_fin(data):
@@ -990,13 +993,8 @@ def echagerCarteCafe(data):
     global REGIMECafe
     sid = request.sid
     lettre_a_echanger = str(data['echangeLettre'])
-    lettres_joueur = list(data['lettresJoueur'])
+    lettres_joueur = []
 
-    if lettre_a_echanger in lettres_joueur:
-        lettres_joueur.remove(lettre_a_echanger)
-    else:
-        emit('error', {'message': 'Lettre à échanger introuvable.'}, to=sid)
-        return
     
     if len(REGIMECafe) < 3:
         emit('error', {'message': 'La pioche ne contient plus assez de tuiles pour un échange.'}, to=sid)

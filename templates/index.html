@@ -367,6 +367,31 @@
                 });
             });
         </script>
+        <div id="zoneDropBananeCafe" class="bg-light border text-center fw-bold d-flex align-items-center justify-content-center"style="width: 120px; height: 120px; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); cursor: pointer;">
+            Déposez 1 tuile, recevez 3
+        </div>
+        <script>
+            const dropZone = document.getElementById('zoneDropBananeCafe');
+            dropZone.addEventListener('dragover', (event) => {
+                event.preventDefault(); 
+                dropZone.classList.add('drag-over'); 
+            });
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('drag-over');
+            });
+            dropZone.addEventListener('drop', (event) => {
+                event.preventDefault();
+                dropZone.classList.remove('drag-over');
+                const draggableId = event.dataTransfer.getData('text/plain');
+                const draggableElement = document.getElementById(draggableId);
+        
+                if (draggableElement) {
+                    dropZone.appendChild(draggableElement); 
+                    EnvoieTuile(draggableElement.textContent);
+                    draggableElement.remove();
+                }
+            });
+        </script>
     </div>
     <div id="PageOptiMot" class="container mt-5" style="display:none;">
         <h1 class="text-center mb-4 display-4">Bienvenue dans Opti'Mot</h1>
@@ -1123,6 +1148,13 @@
                 });
             }
         }
+        function EnvoieTuile(tuileEchange){
+            socket.emit("demande_3_tuiles_contre_cette_tuile",{tuile : tuileEchange});
+
+        }
+        socket.on('receptiontuiles',(data)=>{
+            
+        });
         socket.on('joueurGangantCafe',(data)=>{
             alert(data.message);
         });
