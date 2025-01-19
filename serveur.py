@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 import requests
 from CompteEstBon import CompteEstBon
 from JoueurCEB import JoueurCEB 
-from BananaSolver.BananaSolver import GrilleDeMots, resoudre_grille
+#from BananaSolver.BananaSolver import GrilleDeMots, resoudre_grille
 
 
 
@@ -1023,7 +1023,9 @@ def handle_disconnect():
         players_connected_BC -= 1
         del ListPlayer_BC[sid]
 
-
+@socketio.on('BANANAAAAAASPLIIIIIIIIIT')
+def handle_Affiche():
+    emit('BANANAAAAAASPLIIIIIIIIITTTTTTTT',broadcast=True)
 
 @socketio.on('choixFinPartieCafe')
 def handle_choix_fin(data):

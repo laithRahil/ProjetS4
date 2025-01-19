@@ -274,6 +274,9 @@
         </div> 
     </div>
     <div id="pageBananeCafe" class="container mt-5" style="display:none;">
+        <div id ="boutonSplit">
+            <button id ="btnSplit"  class="btn btn-danger mb-2" onclick="BANANASPLIT()">BANANA SPLIT ! </button>
+        </div>
         <div class="container my-5">
             <div class="table-responsive">
                 <table class="table table-bordered table-striped text-center">
@@ -348,12 +351,7 @@
                         listeMotCafe[x][y-1]=draggableElement.textContent;
                         console.log('Dropped:', draggableElement.id, 'in cell:', cell);
                         console.log('liste',listeMotCafe);
-                        const emplacementLettresBananaChrono = document.getElementById('lettresJoueurChrono');
-                        if (emplacementLettresBananaChrono.querySelectorAll('div').length==0){
-                            socket.emit('GridDeJeuCafe',{ 
-                                grilleCafe : listeMotCafe
-                            });
-                        }
+                        
                     }
         
                     cell.classList.remove('drag-over');
@@ -982,16 +980,17 @@
             const lettresDeJoueurCafe = document.createElement('div');
             lettresDeJoueurCafe.setAttribute('id','lettresJoueurCafe');
             lettresDeJoueurCafe.setAttribute('class','position-relative d-flex justify-content-start gap-2 mb-3');
+           
             document.getElementById('pageBananeCafe').appendChild(lettresDeJoueurCafe);
             const emplacementLettresBananaCafe= document.getElementById('lettresJoueurCafe');
+            emplacementLettresBananaCafe.setAttribute('style',"color: transparent");
             lengthlettresCaf=lettrescaf.length;
             for ( let i=0; i<lengthlettresCaf;i++){
                 const NouvelleLettre=document.createElement('div');
                 NouvelleLettre.setAttribute('id',`lettreJoueurCafe${i}`);
                 NouvelleLettre.setAttribute('class',"draggable-element d-flex align-items-center justify-content-center bg-light border");
                 NouvelleLettre.setAttribute('draggable','true');
-                NouvelleLettre.setAttribute('style',"width: 300px; height: 300px; cursor: pointer;");
-                NouvelleLettre.setAttribute('style', "color: transparent;");
+                NouvelleLettre.setAttribute('style',"width: 50px; height: 60px; cursor: pointer;");
                 NouvelleLettre.setAttribute('data-source', 'bananeCaf');
                 NouvelleLettre.textContent=lettrescaf[i];
                 emplacementLettresBananaCafe.appendChild(NouvelleLettre);
@@ -1001,6 +1000,37 @@
                     console.log('Dragstart:', event.target.id);
                     });
             }
+        });
+        function BANANASPLIT(){
+            socket.emit('BANANAAAAAASPLIIIIIIIIIT');
+        }
+        socket.on('BANANAAAAAASPLIIIIIIIIITTTTTTTT',()=>{
+            document.getElementById('lettresJoueurCafe').style.color="black";
+            document.getElementById('btnSplit').remove();
+            const emplacement_boutton = document.getElementById("boutonSplit");
+            const boutonCrie = document.createElement('button');
+            boutonCrie.setAttribute('id','boutonBanane');
+            boutonCrie.textContent='BANANE';
+            boutonCrie.addEventListener('click',banane);
+            emplacement_boutton.appendChild(boutonCrie);
+
+        });
+        function banane(){
+            const emplacementLettresBananeCafe = document.getElementById('lettresJoueurCafe');
+            if (emplacementLettresBananeCafe.querySelectorAll('div').length==0){
+                socket.emit('GridDeJeuCafe',{ 
+                    grilleCafe : listeMotCafe
+                });
+            }
+        }
+        socket.on('joueurGangantCafe',(data)=>{
+            alert(data.message);
+        });
+        socket.on('GridInvalidCafe',(data)=>{
+            alert(data.message);
+        });
+        socket.on('joueurperdantCafe',(data)=>{
+            alert(data.message);
         });
         function demandeLettre(){
             const emplacementLettresBanana= document.getElementById('lettresJoueur');
