@@ -860,13 +860,9 @@ def valider_la_solution(data):
             break
     
     solution = str(data['solutionJoueur'])
-    print(solution)
-    
-    compte_est_bon.valider_solution(solution,joueur)
-    emit('solutionValide', {'resultat': 'Solution validée'},to=sid)
-    if not compte_est_bon.solution_est_valide(solution,joueur):
-        emit('solutionInvalide', {'resultat': 'Solution invalide'},to=sid)
-    
+    compte_est_bon.calcul_solution(solution,joueur)
+    print(compte_est_bon.solutions)
+    print(compte_est_bon.solutions[joueur])
 
 
 @socketio.on('derniere_solution')
