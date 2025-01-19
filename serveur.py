@@ -1010,11 +1010,11 @@ def handle_choix_fin(data):
     elif choix == "accueil":
         emit('redirigeracceuil', {'url': '/'}, to=sid)
         
-solution = resoudre_grille("MORELETTERS",dicoListe)
-if solution is not None :
-    print(solution)
-else :
-    print('aucune solution trouvé')
+#solution = resoudre_grille("STAVNEQSMGUSAHCIFLIUNVMEE",dicoListe)
+#if solution is not None :
+#    print(solution)
+#else :
+#    print('aucune solution trouvé')
 
 if __name__ == '__main__':  
-    socketio.run(app, debug=True)
+    socketio.run(app, debug=True, use_reloader=False)
