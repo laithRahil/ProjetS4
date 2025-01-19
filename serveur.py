@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 import requests
 from CompteEstBon import CompteEstBon
 from JoueurCEB import JoueurCEB 
-from BananaSolver import GrilleDeMots, resoudre_grille
+from BananaSolver.BananaSolver import GrilleDeMots, resoudre_grille
 
 
 
