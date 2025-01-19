@@ -269,7 +269,7 @@ def main(args):
     liste_mots = list(map(str.strip, args.liste_mots))
     logging.info('utilisation des lettres : %s', args.lettres)
 
-    grille = resoudre_grille(args.lettres, liste_mots)
+    grille = resoudre_grille(args.lettres,liste_mots)
     if grille is not None:
         mots = ', '.join(grille.tous_mots())
         print(f'grille trouvée : ({mots})', grille, '-' * 80, sep='\n')

@@ -19,7 +19,8 @@ from bs4 import BeautifulSoup
 import requests
 from CompteEstBon import CompteEstBon
 from JoueurCEB import JoueurCEB 
-from BananaSolver import GrilleDeMots, resoudre_grille
+from BananaSolver.BananaSolver import GrilleDeMots, resoudre_grille
+
 
 
 # Détermine le chemin absolu du répertoire où se trouve le script
@@ -1040,6 +1041,9 @@ def handle_choix_fin(data):
 #    print(solution)
 #else :
 #    print('aucune solution trouvé')
+
+
+
 
 if __name__ == '__main__':  
     socketio.run(app, debug=True, use_reloader=False)
