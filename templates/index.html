@@ -58,7 +58,7 @@
     </div>
     <div id="pageBananaSolitaire" class="container mt-5" style="display:none;">
         <div id="NombreLettres">
-            <input type="range" id="choixLettresNombres"  min="16" max="25" value="21" step="1" onchange="AfficheRange2(this.value)"
+            <input type="range" id="choixLettresNombres"  min="10" max="25" value="21" step="1" onchange="AfficheRange2(this.value)"
             onkeyup="AfficheRange2(this.value)"/>
             <label id='nbrltr'>nombre de lettres à prendre </label>
             <div id="nombreLettresValeurSolitaire"> nombre de lettres : 21</div></br>
@@ -253,7 +253,7 @@
         </script>
     </div>
     <div id ="pageCompteEstBon" class="container mt-5" style="display:none;">
-        <h1><center> bienvenu à compte est bon</center> </h1>
+        <h1><center> Bienvenu à Compte est Bon</center> </h1>
         <div class="d-flex justify-content-center align-items-center" >
             <div id="nombreATrouver" class="d-flex align-items-center justify-content-center p-3 bg-danger border border-3 border-dark" style="width:50%; height:100px;">
             </div>
@@ -272,9 +272,101 @@
         <div id ="emplacementOperation" class="mt-3 p-3 bg-light border">
 
         </div> 
+        
+        
+    </div>
+    <div id="finPartieCEB" class="container mt-5 text-center" style="display:none;">
+        <h2>Partie terminée</h2>
+        <p>Voulez-vous rejouer ou revenir à l'accueil ?</p>
+        <button onclick="rejouerCEB()" class="btn btn-primary">Rejouer</button>
+        <button onclick="retourAccueilCEB()" class="btn btn-secondary">Accueil</button>
+        <div id="attenteRejouerCEB" class="mt-3"></div>
     </div>
     <div id="pageBananeCafe" class="container mt-5" style="display:none;">
+        <div id ="boutonSplit">
+            <button id ="btnSplit"  class="btn btn-danger mb-2" onclick="BANANASPLIT()">BANANA SPLIT ! </button>
+        </div>
+        <div class="container my-5">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <script>
+                                for (let i = 0; i <= 20; i++) {
+                                    document.write(`<th>${i}</th>`);
+                                }
+                            </script>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <script>
+                            for (let i = 0; i <= 20; i++) {
+                                document.write('<tr>');
+                                document.write(`<th>${i}</th>`); // Colonne de l'index des lignes
+                                for (let j = 1; j <= 21; j++) {
+                                    document.write(`<td id="td${i}-${j}"></td>`); // donne à chaque ligne un id unique qu'on utilisera pour tester le mot formé
 
+                                }
+                                document.write('</tr>');
+                            }
+                        </script>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <script>
+            let listeMotCafe=[];
+            for (let i = 1; i < 22; i++) {
+                listeMotCafe.push(new Array(21).fill('.'));
+            }
+            console.log(listeMotCafe);
+            // Activer le Drag and Drop
+            const cellsCafe = document.querySelectorAll('td');
+    
+            cellsCafe.forEach((cell) => {
+                // Permettre le drop
+                cell.addEventListener('dragover', (event) => {
+                    event.preventDefault(); // Empêche le comportement par défaut pour autoriser le drop
+                    cell.classList.add('drag-over'); // Ajouter un style pour indiquer la cible
+                });
+        
+                // Supprimer le style lorsqu'on quitte la cellule
+                cell.addEventListener('dragleave', () => {
+                    cell.classList.remove('drag-over');
+                });
+        
+                // Gérer le drop
+                cell.addEventListener('drop', (event) => {
+                    event.preventDefault();
+                    const draggableId = event.dataTransfer.getData('text/plain'); // Récupérer l'ID de l'élément
+                    const draggableElement = document.getElementById(draggableId);
+        
+                    if (draggableElement && draggableElement.getAttribute('data-source') === 'bananeCaf') {
+                        let oldParent = draggableElement.parentElement;
+                        if (oldParent && oldParent.tagName === 'TD') {
+                            const oldCoord = oldParent.id;
+                            const oldDash = oldCoord.indexOf('-');
+                            const oldX = parseInt(oldCoord.substring(2, oldDash), 10);
+                            const oldY = parseInt(oldCoord.substring(oldDash + 1), 10);
+                            listeMotCafe[oldX][oldY - 1] = '.'; // Supprimer l'ancien emplacement
+                        }
+                        cell.appendChild(draggableElement); // Déplacer l'élément dans la cellule
+                        draggableElement.setAttribute('class','bg-warning w-100 h-100')
+                        const coord = cell.id;
+                        const firstDash = coord.indexOf('-'); // Position du premier '-'
+                        const x = parseInt(coord.substring(2, firstDash), 10); 
+                        const y = parseInt(coord.substring(firstDash + 1), 10);
+                        listeMotCafe[x][y-1]=draggableElement.textContent;
+                        console.log('Dropped:', draggableElement.id, 'in cell:', cell);
+                        console.log('liste',listeMotCafe);
+                        
+                    }
+        
+                    cell.classList.remove('drag-over');
+                });
+            });
+        </script>
     </div>
     <div id="PageOptiMot" class="container mt-5" style="display:none;">
         <h1 class="text-center mb-4 display-4">Bienvenue dans Opti'Mot</h1>
@@ -482,6 +574,97 @@
             }
             emplacementLettresBananaChrono.remove();
         }
+        // Rejouer la partie
+        function rejouerCEB() {
+            socket.emit('choixFinPartieCEB', { choix: "rejouer" });
+            const chiffresRestants = document.querySelectorAll('#ListeDeChiffres div');
+            chiffresRestants.forEach((chiffre) => chiffre.remove()); // Vider les chiffres restants
+            const emplacementSolutions = document.getElementById('emplacementOperation');
+            emplacementSolutions.innerHTML = ''; // Vider les solutions affichées
+            document.getElementById("finPartieCEB").style.display = "none";
+            document.getElementById("pageCompteEstBon").style.display = "block";
+        }
+
+        // Retourner à l'accueil
+        function retourAccueilCEB() {
+            socket.emit('choixFinPartieCEB', { choix: "accueil" });
+            document.getElementById("finPartieCEB").style.display = "none"; // Cache l'interface de fin
+            document.getElementById("pageCompteEstBon").style.display = "none"; // Cache la page du jeu
+            document.getElementById("pageAccueuil").style.display = "block"; // Affiche la page d'accueil
+        }
+
+        socket.on('finPartieCEB', () => {
+            document.getElementById("pageCompteEstBon").style.display = "none"; // Cache l'écran du jeu
+            document.getElementById("finPartieCEB").style.display = "block"; // Affiche l'écran de fin de partie
+        });
+
+        socket.on('nouvelle_manche', (data) => {
+            console.log("Nouvelle manche reçue :", data);
+
+            const listeNombre = data.listeNombre;
+            const nombreATrouver = data.nombre;
+
+            // Mettre à jour l'affichage pour les chiffres
+            const emplacementChiffres = document.getElementById('ListeDeChiffres');
+            emplacementChiffres.innerHTML = ""; // Réinitialiser les chiffres affichés
+            listeNombre.forEach((num, i) => {
+                const chiffre = document.createElement('div');
+                chiffre.setAttribute('id', `chiffre${i}`);
+                chiffre.setAttribute('class', 'd-flex justify-content-center align-items-center border rounded-3 bg-light');
+                chiffre.setAttribute('style', 'height:150px; width:150px; cursor:pointer;');
+                chiffre.textContent = num;
+                chiffre.style.fontWeight = 'bold';
+                const id = chiffre.id; 
+                const prefix = 'chiffre';
+                let nbr = null;
+                if (id.startsWith(prefix)) {    //parcours les div enfants et récupere l'indice du résultat pour écouter l'event click
+                    nbr = parseInt(id.substring(prefix.length), 10); 
+                }
+                chiffre.onclick = () => handleClick(i);
+                emplacementChiffres.appendChild(chiffre);
+            });
+
+            // Mettre à jour le nombre à trouver
+            document.getElementById('nombreATrouver').textContent = `Le nombre à trouver est : ${nombreATrouver}`;
+
+            // Réactiver les boutons si nécessaire
+            document.getElementById("additionBtn").disabled = false;
+            document.getElementById("soustractionBtn").disabled = false;
+            document.getElementById("multiplicationBtn").disabled = false;
+            document.getElementById("divisionBtn").disabled = false;
+
+            // Afficher la page du jeu et cacher la fin de partie
+            document.getElementById('finPartieCEB').style.display = "none";
+            document.getElementById('pageCompteEstBon').style.display = "block";
+        });
+
+        function handleClick (i)  {
+            AfficheNombre(i);
+            const chiffresRestants = document.querySelectorAll('#ListeDeChiffres div');
+            NombresCliques+=1;
+            
+            if (NombresCliques %2 ===  1){
+                chiffresRestants.forEach(chiffreElement => {
+                    chiffreElement.style.opacity = '0.6';
+                });
+                document.getElementById("ListeDeChiffres").style.pointerEvents = "none";
+                document.getElementById("additionBtn").disabled = false;
+                document.getElementById("soustractionBtn").disabled = false; 
+                document.getElementById("multiplicationBtn").disabled = false; 
+                document.getElementById("divisionBtn").disabled = false;
+                return;
+            }
+            if (NombresCliques % 2===0){
+                chiffresRestants.forEach((chiffreElement, index) => {
+                    chiffreElement.style.opacity = '1';
+                });
+                
+                document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
+                return;
+            }
+        return;
+        }
+        
         function sendPlayer() { //envoie le joueur dans le jeu plus long mot
             var nomJoueur = document.getElementById("nomJoueur").value;
             if (nomJoueur) {
@@ -891,14 +1074,16 @@
                     });
             }
         });
-        let lengthlettresCafo=0;
+        let lengthlettresCaf=0;
         socket.on('envoieLettresBananeCafe',(data)=>{
-            const lettrescaf = data.lettresChrono;
+            const lettrescaf = data.lettresCafe;
             const lettresDeJoueurCafe = document.createElement('div');
             lettresDeJoueurCafe.setAttribute('id','lettresJoueurCafe');
             lettresDeJoueurCafe.setAttribute('class','position-relative d-flex justify-content-start gap-2 mb-3');
+           
             document.getElementById('pageBananeCafe').appendChild(lettresDeJoueurCafe);
-            const emplacementLettresBananaChrono= document.getElementById('lettresJoueurCafe');
+            const emplacementLettresBananaCafe= document.getElementById('lettresJoueurCafe');
+            emplacementLettresBananaCafe.setAttribute('style',"color: transparent");
             lengthlettresCaf=lettrescaf.length;
             for ( let i=0; i<lengthlettresCaf;i++){
                 const NouvelleLettre=document.createElement('div');
@@ -908,13 +1093,44 @@
                 NouvelleLettre.setAttribute('style',"width: 50px; height: 60px; cursor: pointer;");
                 NouvelleLettre.setAttribute('data-source', 'bananeCaf');
                 NouvelleLettre.textContent=lettrescaf[i];
-                emplacementLettresBananaChrono.appendChild(NouvelleLettre);
+                emplacementLettresBananaCafe.appendChild(NouvelleLettre);
                 const lettresJoueur = document.getElementById(`lettreJoueurCafe${i}`); //fait en sorte que la lettre peut etre drag
                 lettresJoueur.addEventListener('dragstart', (event) => {
                     event.dataTransfer.setData('text/plain', event.target.id); // Enregistrer l'ID de l'élément glissé
                     console.log('Dragstart:', event.target.id);
                     });
             }
+        });
+        function BANANASPLIT(){
+            socket.emit('BANANAAAAAASPLIIIIIIIIIT');
+        }
+        socket.on('BANANAAAAAASPLIIIIIIIIITTTTTTTT',()=>{
+            document.getElementById('lettresJoueurCafe').style.color="black";
+            document.getElementById('btnSplit').remove();
+            const emplacement_boutton = document.getElementById("boutonSplit");
+            const boutonCrie = document.createElement('button');
+            boutonCrie.setAttribute('id','boutonBanane');
+            boutonCrie.textContent='BANANE';
+            boutonCrie.addEventListener('click',banane);
+            emplacement_boutton.appendChild(boutonCrie);
+
+        });
+        function banane(){
+            const emplacementLettresBananeCafe = document.getElementById('lettresJoueurCafe');
+            if (emplacementLettresBananeCafe.querySelectorAll('div').length==0){
+                socket.emit('GridDeJeuCafe',{ 
+                    grilleCafe : listeMotCafe
+                });
+            }
+        }
+        socket.on('joueurGangantCafe',(data)=>{
+            alert(data.message);
+        });
+        socket.on('GridInvalidCafe',(data)=>{
+            alert(data.message);
+        });
+        socket.on('joueurperdantCafe',(data)=>{
+            alert(data.message);
         });
         function demandeLettre(){
             const emplacementLettresBanana= document.getElementById('lettresJoueur');
