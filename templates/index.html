@@ -633,8 +633,16 @@
         });
         let NombresCliques =0;
         let z = 1;
+        let resultat; 
         function AfficheNombre(i) {
-            
+            if ( z === 6 ) {
+                ListeDeChiffres.style.pointerEvents = "none";
+                document.getElementById("additionBtn").disabled = true;
+                document.getElementById("soustractionBtn").disabled = true;
+                document.getElementById("multiplicationBtn").disabled = true;
+                document.getElementById("divisionBtn").disabled = true;
+                socket.emit('calculer_points');
+            }
             const emplacementOperation = document.getElementById('emplacementOperation');
             let nouvelleSolution = document.getElementById(`solution${z}`);
             if (!nouvelleSolution) {
@@ -643,18 +651,43 @@
                 emplacementOperation.appendChild(nouvelleSolution);
             }
             const chiffre = document.getElementById(`chiffre${i}`);
-            if (chiffre) {
+            if (chiffre ) {
                 const texte = chiffre.textContent+' ';
                 nouvelleSolution.innerHTML += texte;
                 if (nouvelleSolution.textContent.length === 6
-                    ||nouvelleSolution.textContent.length === 7
-                    ||nouvelleSolution.textContent.length === 8
-                    ||nouvelleSolution.textContent.length === 9
-                    ||nouvelleSolution.textContent.length === 10){
+                ||nouvelleSolution.textContent.length === 7
+                ||nouvelleSolution.textContent.length === 8
+                ||nouvelleSolution.textContent.length === 9
+                ||nouvelleSolution.textContent.length === 10
+                ||nouvelleSolution.textContent.length === 11){
+                    resultat='';
+                    socket.emit('valider_solution',{'solutionJoueur': nouvelleSolution.textContent });
+                    socket.off('derniere_solution'); // pour éviter qu'il soit écouter plusieurs fois et donc ajouter plusieurs fois le résultat
+                    socket.on('derniere_solution',(data)=>{ 
+                        resultat = data.last;
+                        nouvelleSolution.innerHTML += `= ${resultat}`;
+                        const ListeDeChiffres = document.getElementById('ListeDeChiffres');
+                        const chiffre = document.createElement('div');
+                        chiffre.setAttribute('id',`chiffre${z+5}`);
+                        chiffre.setAttribute('class','d-flex justify-content-center align-items-center border rounded-3 bg-light ');
+                        chiffre.setAttribute('style','height:150px; width:150px; cursor:pointer;');
+                        chiffre.textContent=data.last;
+                        chiffre.style.fontWeight = 'bold';
+                        const id = chiffre.id; 
+                        const prefix = 'chiffre';
+                        let nbr = null;
+                        if (id.startsWith(prefix)) {    //parcours les div enfants et récupere l'indice du résultat pour écouter l'event click
+                            nbr = parseInt(id.substring(prefix.length), 10); 
+                        }
+                        chiffre.addEventListener("click",() => handleClick(nbr));
+                        ListeDeChiffres.appendChild(chiffre);
+                    });
                     z++;
                 }
                 chiffre.remove();
+                return;
             }
+            return;
         }
         socket.on('listeNombre',(data)=>{
             document.getElementById("additionBtn").disabled = true;
@@ -675,10 +708,12 @@
             
         });
         function handleClick (i)  {
+            
+        
             AfficheNombre(i);
             const chiffresRestants = document.querySelectorAll('#ListeDeChiffres div');
             NombresCliques+=1;
-            console.log(NombresCliques);
+            
             if (NombresCliques %2 ===  1){
                 chiffresRestants.forEach(chiffreElement => {
                     chiffreElement.style.opacity = '0.6';
@@ -688,17 +723,21 @@
                 document.getElementById("soustractionBtn").disabled = false; 
                 document.getElementById("multiplicationBtn").disabled = false; 
                 document.getElementById("divisionBtn").disabled = false;
+                return;
             }
             if (NombresCliques % 2===0){
-                console.log("Deux nombres sélectionnés :", NombresCliques);
-               
                 chiffresRestants.forEach((chiffreElement, index) => {
                     chiffreElement.style.opacity = '1';
                 });
+                
                 document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
+                return;
             }
-
+        return;
         }
+        socket.on("ScoresPret",()=>{
+            socket.emit('demande_score');
+        });
         function addition(){
             let nouvelleSolution = document.getElementById(`solution${z}`);
             const plus = document.createTextNode('+ ');
@@ -733,7 +772,7 @@
         }
         function multiplication() {
             let nouvelleSolution = document.getElementById(`solution${z}`);
-            const fois = document.createTextNode('× ');
+            const fois = document.createTextNode('* ');
             nouvelleSolution.appendChild(fois);
             const chiffres = document.getElementById('ListeDeChiffres').querySelectorAll('div');
             chiffres.forEach((chiffreElement, index) => {
@@ -749,7 +788,7 @@
         }
         function division() {
             let nouvelleSolution = document.getElementById(`solution${z}`);
-            const divise = document.createTextNode('÷ ');
+            const divise = document.createTextNode('/ ');
             nouvelleSolution.appendChild(divise);
             const chiffres = document.getElementById('ListeDeChiffres').querySelectorAll('div');
             chiffres.forEach((chiffreElement, index) => {
@@ -762,6 +801,22 @@
             document.getElementById("divisionBtn").disabled = true;
         }
         
+        socket.on('score_finaux',(data)=>{
+            const scores = data.scores;
+            console.log(scores);
+        });
+        socket.on('mon_score',(data)=>{
+            const score = data.score;
+            if (score === 7 ){
+                alert(`votre approximation etait l'une des plus proche vous avez ${score} points`);
+            }
+            if (score === 0){
+                alert(`votre approximation etait moins bonne vous avez ${score} points`);
+            }
+            if (score === 10){
+                alert(`felicitations ! vous avez trouver l'optimal, vous avez ${score} points`);
+            }
+        });
         function envoieLettres(){
             const valeurChoisie = document.getElementById('choixLettresNombres').value;
             socket.emit('demandeLettresBananaSolitaire',{nombreLettres: valeurChoisie});
@@ -829,7 +884,7 @@
         }
         function demandeLettreChrono(){
             const emplacementLettresBananaChrono= document.getElementById('lettresJoueurChrono');
-            if (emplacementLettresBananaChrono.querySelectorAll('div').length>0){
+            if (emplacementLettresBananaChrono.querySelectorAll('div').length>=0){
                 socket.emit('demandeLettresPiocheChrono','le joueur veut une lettre de la pioche');
             }
         }

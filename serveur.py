@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 import requests
 from CompteEstBon import CompteEstBon
 from JoueurCEB import JoueurCEB 
-
+from BananaSolver import resoudre_grille
 
 
 
@@ -595,23 +595,6 @@ def handel_mot_ligne(data):
 ############################################################################################
 
 
-@socketio.on('GridDeJeu')
-def handel_fin_jeu(data):
-    with open('dictionnaire.txt', 'r') as f:
-        wordlist = [line.strip() for line in f]  # Lecture et nettoyage des mots
-    
-    words_in_grid = WordGrid.extract_words_from_grid(data)  # Extraction des mots
-    grid = WordGrid(words_in_grid) 
-
-    all_valid = grid.all_words_valid(wordlist)
-    print("\nTous les mots sont valides :", all_valid)
-
-    if all_valid:
-        emit('joueurGangant', {'message' :'le joueur a gagne'})
-    else:
-        emit('GridInvalid', {'message' : 'ya au moins un mot invalid dnas la grid '})
-
-
     
 
 @socketio.on('NouveauJoueurChronoBanane')
@@ -844,7 +827,7 @@ def handle_choix_fin(data):
     elif choix == "accueil":
         emit('redirigeracceuil', {'url': '/'}, to=sid)
 
-compte_est_bon = CompteEstBon(ListPlayer_CEB)
+compte_est_bon = None
 @socketio.on('NouveauJoueurCompteEstBon')
 def handle_start_game_CEB(data):
     global compte_est_bon
@@ -859,13 +842,14 @@ def handle_start_game_CEB(data):
     if len(ListPlayer_CEB) < MAX_PLAYERS :
         emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
     if len(ListPlayer_CEB) == MAX_PLAYERS :
+        compte_est_bon = CompteEstBon(ListPlayer_CEB)
         emit('redirigerCEB',{'url': '/index'}, broadcast=True)
         emit('nombre', compte_est_bon.nombre, broadcast=True)
         emit('listeNombre', compte_est_bon.listeNombre, broadcast=True)
 
 
-
-
+if compte_est_bon:
+    print(compte_est_bon.joueurs)
 
 
 @socketio.on('valider_solution')
@@ -877,34 +861,23 @@ def valider_la_solution(data):
             break
     
     solution = str(data['solutionJoueur'])
-    
-    if compte_est_bon.solution_est_valide(solution,joueur):
-        if solution in joueur.solution_joueurs(): 
-            emit('solutionInvalide', {'message': 'Solution déjà soumise'})
-            return
-        
-        compte_est_bon.valider_solution(solution,joueur)
-        emit('solutionValide', {'message': 'Solution validée'})
-    else:
-        emit('solutionInvalide', {'message': 'Solution invalide'})
+    compte_est_bon.calcul_solution(solution,joueur)
+    print(compte_est_bon.solutions)
+    emit('derniere_solution',{'last': compte_est_bon.solutions[joueur][-1]},to=sid)
+    return
 
 
-@socketio.on('derniere_solution')
-def derniere_solution():
-    sid = request.sid
-    for j in compte_est_bon.joueurs:
-        if j.nom == sid:
-            joueur = j
-            break
-    
-    if joueur.solution_joueurs():
-        emit('derniereSolution',joueur.solutions[-1], to = sid)
-    else:
-        return
 
+joueurs_qui_ont_finis = 0
 @socketio.on('calculer_points')
 def calculer_les_points():
-    compte_est_bon.calcule_point()
+    global joueurs_qui_ont_finis
+    global MAX_PLAYERS
+    joueurs_qui_ont_finis +=1
+    if joueurs_qui_ont_finis == MAX_PLAYERS :
+        compte_est_bon.calcule_point()
+        socketio.emit("ScoresPret")
+        print('calcul points...')
 
 @socketio.on('nouvelle_manche')
 def commencer_nouvelle_manche():
@@ -918,6 +891,7 @@ def reinitialiser_jeu():
 @socketio.on('demande_score')
 def demande_score():
     sid = request.sid
+    print(compte_est_bon.est_trouvable())
     scores = compte_est_bon.scores()
     emit('score_finaux', {'scores' : scores}, broadcast = True)
     emit('mon_score', {'score': scores[sid]}, to=sid)
@@ -1036,10 +1010,17 @@ def handle_choix_fin(data):
         handle_start_game_BC(nomjoueur)
     elif choix == "accueil":
         emit('redirigeracceuil', {'url': '/'}, to=sid)
+        
 
 
 
 
 
 if __name__ == '__main__':  
-    socketio.run(app, debug=True)
+    solution = resoudre_grille("STAVNEQSMGUAR")
+    if solution is not None :
+        print(solution)
+        already_executed = True
+    else :
+       print('aucune solution trouvé')
+    socketio.run(app, debug=True,use_reloader=False)  #RELOAD empeche le serveur de recharger les données et donc de redémarrer
