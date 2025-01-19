@@ -1,0 +1,13 @@
+Pour tester BananaSolver : Dans votre terminal, tapez : python3 BananaSolver.py dictionnaire.txt <lettres>
+
+ATTENTION : Si vous ne donnez pas de lettres, des lettres seront générées aléatoirement. Si une réponse qui utilise toutes les lettres générées est trouvée,
+une grille sera affichée dans le terminal. Sinon, un message ("Aucune grille valide trouvée.") sera affiché, mais cela peut prendre du temps car l'algorithme teste toutes les possibilités de grilles avec tous les mots générés par les lettres. Donc, si le nombre de mots générés est grand et qu'il n'existe pas de solution, l'algorithme prendra du temps pour terminer.
+
+Si vous souhaitez donner des lettres, vous tapez :
+
+
+python3 BananaSolver.py dictionnaire.txt <lettres>
+ATTENTION : Toutes les lettres doivent être en majuscules.
+Exemple :
+    python3 BananaSolver.py dictionnaire.txt AITURJSNCMAKSAPSMNICSS
+
