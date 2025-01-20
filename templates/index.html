@@ -367,6 +367,31 @@
                 });
             });
         </script>
+        <div id="zoneDropBananeCafe" class="bg-light border text-center fw-bold d-flex align-items-center justify-content-center"style="width: 120px; height: 120px; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); cursor: pointer;">
+            Déposez 1 tuile, recevez 3
+        </div>
+        <script>
+            const dropZone = document.getElementById('zoneDropBananeCafe');
+            dropZone.addEventListener('dragover', (event) => {
+                event.preventDefault(); 
+                dropZone.classList.add('drag-over'); 
+            });
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('drag-over');
+            });
+            dropZone.addEventListener('drop', (event) => {
+                event.preventDefault();
+                dropZone.classList.remove('drag-over');
+                const draggableId = event.dataTransfer.getData('text/plain');
+                const draggableElement = document.getElementById(draggableId);
+        
+                if (draggableElement) {
+                    dropZone.appendChild(draggableElement); 
+                    EnvoieTuile(draggableElement.textContent);
+                    draggableElement.remove();
+                }
+            });
+        </script>
     </div>
     <div id="PageOptiMot" class="container mt-5" style="display:none;">
         <h1 class="text-center mb-4 display-4">Bienvenue dans Opti'Mot</h1>
@@ -1127,6 +1152,11 @@
                 });
             }
         }
+        function EnvoieTuile(tuileEchange){
+            socket.emit("demande_3_tuiles_contre_cette_tuile",{tuile : tuileEchange});
+
+        }
+        
         socket.on('joueurGangantCafe',(data)=>{
             alert(data.message);
         });
@@ -1185,6 +1215,27 @@
                 event.dataTransfer.setData('text/plain', event.target.id); // Enregistrer l'ID de l'élément glissé
                 console.log('Dragstart:', event.target.id);
                 });
+        });
+        socket.on('envoieLettresEchangeCafe',(data)=>{
+            const lettresJoueurCafe = document.getElementById('lettresJoueurCafe');
+           
+            for (let i=0; i < data.EchangeCafe.length;i++){
+                let z = lengthlettresCaf;
+                const NouvelleLettre=document.createElement('div');
+                NouvelleLettre.setAttribute('id',`lettreJoueurChrono${z}`);
+                lengthlettresCaf++;
+                NouvelleLettre.setAttribute('class',"draggable-element d-flex align-items-center justify-content-center bg-light border");
+                NouvelleLettre.setAttribute('draggable','true');
+                NouvelleLettre.setAttribute('style',"width: 50px; height: 60px; cursor: pointer;");
+                NouvelleLettre.setAttribute('data-source', 'bananeCaf');
+                NouvelleLettre.textContent=data.EchangeCafe[i];
+                lettresJoueurCafe.appendChild(NouvelleLettre);
+                lettreJoueur=document.getElementById(`lettreJoueurChrono${z}`);
+                lettreJoueur.addEventListener('dragstart', (event) => {
+                    event.dataTransfer.setData('text/plain', event.target.id); 
+                    console.log('Dragstart:', event.target.id);
+                    });
+            }
         });
         socket.on('finPartieSolitaire',(data)=>{
             alert(data.message);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-'''Solveur de Bananagrams.'''
+
 
 import argparse
 import logging
@@ -137,13 +137,9 @@ def mots_les_plus_long_possibles(posseder_lettres, liste_mots):
 
 
 def resoudre_grille(lettres, liste_mots):
-    '''Génère des grilles en utilisant toutes les lettres données.
-
-    Cette fonction renvoie toutes les grilles possibles en utilisant toutes les lettres données, en ne générant que des mots de la liste de mots fournie.
-    '''
+    '''Génère des grilles en utilisant toutes les lettres données.'''
 
     lettres = Counter(lettres)
-    # Éliminer les mots impossibles dès le début, pour ne pas les vérifier à chaque itération.
     liste_mots = mots_les_plus_long_possibles(lettres, liste_mots)
     logging.info('la liste de mots contient %s mots', len(liste_mots))
 
@@ -152,10 +148,10 @@ def resoudre_grille(lettres, liste_mots):
 
         C'est une fonction récursive qui prend une grille partiellement complétée et un compteur de lettres restantes à utiliser, et essaie de compléter la grille.
 
-        Cela fait quelque chose comme une recherche en profondeur sur les dispositions possibles des mots.
+        
         '''
         if not lettres_restantes:
-            # Nous avons fini ! Aucune lettre restante, retourne cette grille si elle est valide.
+            # Nous avons fini ,aucune lettre restante, retourne cette grille si elle est valide.
             logging.debug('plus de lettres restantes, grille terminée !')
             # Vérifier que la grille contient uniquement des mots valides.
             if grille.tous_mots_valides(liste_mots):
@@ -171,7 +167,7 @@ def resoudre_grille(lettres, liste_mots):
             for mot in mots_les_plus_long_possibles(lettres_restantes, liste_mots):
                 cette_grille = grille.copier()
                 cette_grille.inserer_mot(mot, 0, 0, DROITE)
-                logging.debug('commence avec le mot restant le plus long %s', mot)
+                logging.debug('commence avec le mot  le plus long %s', mot)
                 resultat= etape_resoudre_grille(cette_grille, lettres_restantes - Counter(mot))
                 if resultat is not None :
                     return resultat
@@ -180,8 +176,7 @@ def resoudre_grille(lettres, liste_mots):
         # Parcourir les lettres que nous pouvons utiliser pour former plus de mots, et essayer d'étendre
         # la grille en utilisant les lettres restantes.
         for lettre, x, y, direction_accessible in grille.lettres_accessibles():
-            logging.debug('peut atteindre %s (%s), essayant de trouver des mots utiles',
-                          lettre, direction_accessible)
+            logging.debug('peut atteindre %s (%s), essayant de trouver des mots utiles',lettre, direction_accessible)
             lettres_utilisables = lettres_restantes + Counter(lettre)
             for mot in mots_les_plus_long_possibles(lettres_utilisables, liste_mots):
                 logging.debug('peut former "%s"', mot)
@@ -189,8 +184,7 @@ def resoudre_grille(lettres, liste_mots):
                     # Besoin de le connecter à la grille existante quelque part -- si
                     # nous n'utilisons pas la lettre de connexion, nous ne pouvons pas le connecter
                     # à la grille existante.
-                    logging.debug("ignore %s car il ne contient pas %s",
-                                  mot, lettre)
+                    logging.debug("ignore %s car il ne contient pas %s",mot, lettre)
                     continue
 
                 cette_grille = grille.copier()
@@ -217,8 +211,7 @@ def resoudre_grille(lettres, liste_mots):
                         new_x, new_y, len(mot), direction_accessible)
                     recouvrement = [car for i, car in enumerate(lettres_existantes)
                                     if car and car == mot[i]]
-                    logging.debug('%s existe dans la grille, suppression',
-                                  ' '.join(recouvrement))
+                    logging.debug('%s existe dans la grille, suppression',' '.join(recouvrement))
                     lettres_utilisees = Counter(mot) - Counter(recouvrement)
                     logging.debug('lettres réellement utilisées : %s', lettres_utilisees)
                     if not lettres_utilisees:
@@ -252,7 +245,6 @@ def resoudre_grille(lettres, liste_mots):
 
 
 def analyser_arguments():
-    '''Analyse les arguments de la ligne de commande.'''
     analyseur = argparse.ArgumentParser(description=__doc__)
     analyseur.add_argument('liste_mots',
                         type=argparse.FileType('r'),
@@ -264,7 +256,7 @@ def analyser_arguments():
 
 
 def main(args):
-    '''Point d'entrée principal.'''
+    
     logging.basicConfig(level=logging.INFO)
     liste_mots = list(map(str.strip, args.liste_mots))
     logging.info('utilisation des lettres : %s', args.lettres)
