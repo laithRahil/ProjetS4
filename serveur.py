@@ -57,8 +57,9 @@ ListPlayer_BANANE = []
 ListPlayer_CEB = [] 
 ListPlayer_CHRONOB ={}
 ListPlayer_CHRONOB_REJOUER={}
+ListPlayer_BC_REJOUER={}
 ListPlayer_BC = {}
-ListPlayer_BC_REJOUER = {}
+
 players_sid = {}
 players_mots={}
 
@@ -969,8 +970,7 @@ def handle_start_game_BC(data):
     
     if players_connected_BC < MAX_PLAYERS and players_connected_BC > 0:
         emit('attenteJoueur', {'message': 'En attente de joueurs...'}, to=sid)
-        emit('attenteJoueurRejouer',{'message': 'En attente de joueurs...'}, to=sid)
-        return
+        emit('attenteJoueurRejouerCaf',{'message': 'En attente de joueurs...'}, to=sid)
     
     if players_connected_BC == MAX_PLAYERS :
         #envoie des joueurs dans la partie et envoie pour chaque joueur ses lettres
@@ -1017,17 +1017,18 @@ def reinitialiserCafe(sid):
 def handle_fin_jeu_cafe(data):
     sid = request.sid
     global ListPlayer_BC
-    global REGIMECafe
     global ListPlayer_BC_REJOUER
+    global REGIMECafe
     ListPlayer_BC_REJOUER = ListPlayer_BC.copy()
     if handle_gille(data['grilleCafe']) == True :
-        # reinitialiserCafe(sid)
+        reinitialiserCafe(sid)
         emit('joueurGangantCafe',{'message': 'BRAVO vous avez gagner !'},to=sid)
         joueurs_perdants = [player_sid for player_sid in ListPlayer_BC.keys() if player_sid != sid]
         # Envoyer un message "perdu" à chaque joueur perdant
         for perdant_sid in joueurs_perdants:
             emit('joueurperdantCafe', {'message': 'Vous avez perdu, Un joueur a soumit une grille valide avant vous :( '}, to=perdant_sid)
-            # reinitialiserCafe(perdant_sid)
+            reinitialiserCafe(perdant_sid)
+        REGIMECafe = genererRegime()
 
     else: #si le joueur soumet une grille invalide
         emit('GridInvalidCafe',{'message': 'Votre grille est invalide. '},to=sid)

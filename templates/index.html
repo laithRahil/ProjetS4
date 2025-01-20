@@ -40,6 +40,13 @@
         <button onclick="retourAccueilChrono()" class="btn btn-secondary">Accueil</button>
         <div id="attenteRejouer" class="mt-3"></div>
     </div>
+    <div id="finPartieCafe" class="container mt-5 text-center" style="display:none;">
+        <h2>Partie terminée</h2>
+        <p>Voulez-vous rejouer ou revenir à l'accueil ?</p>
+        <button onclick="rejouerCafe()" class="btn btn-primary">Rejouer</button>
+        <button onclick="retourAccueilCafe()" class="btn btn-secondary">Accueil</button>
+        <div id="attenteRejouerCaf" class="mt-3"></div>
+    </div>
     <div id="pageJeu" class="container mt-5" style="display:none;">
         <div id="afficherLettres" class="alert alert-info text-center"></div>
         <div id="listeLettres" class="mb-3"></div>
@@ -724,6 +731,7 @@
             }
         }
         function sendPlayerBananeCafe(){
+            document.getElementById('btnSplit').style.display="block";
             var nomJoueur = document.getElementById("nomJoueur").value;
             if (nomJoueur){
                 socket.emit("NouveauJoueurBananeCafe",nomJoueur);
@@ -847,8 +855,53 @@
         });
         socket.on('redirigerBananeCafe',()=>{
             document.getElementById("pageAccueuil").style.display = "none";
+            document.getElementById("finPartieCafe").style.display = "none";
             document.getElementById("pageBananeCafe").style.display = "block";
         });
+        function rejouerCafe(){
+            socket.emit('choixFinPartieCafe', { choix: "rejouer" });
+            const cellsCafe = document.querySelectorAll('#pageBananeCafe td');
+            document.getElementById('btnSplit').style.display="block";
+            document.getElementById('boutonBanane').remove();
+            cellsCafe.forEach((cell) => {
+                cell.innerHTML = ''; // Vider chaque cellule
+            });
+            listeMotCafe=[];
+            for (let i = 1; i < 22; i++) {
+                listeMotCafe.push(new Array(21).fill('.')); // Réinitialiser avec des points
+            }
+            const emplacementLettresBananaCafe= document.getElementById('lettresJoueurCafe');
+            while(emplacementLettresBananaCafe.firstChild){
+                emplacementLettresBananaCafe.removeChild(emplacementLettresBananaCafe.firstChild);
+            }
+            emplacementLettresBananaCafe.remove();
+        }
+        socket.on('attenteJoueurRejouerCaf',(data)=>{
+            var emplacementAttente = document.getElementById("attenteRejouerCaf");
+            var att = document.createElement("p");
+            att.textContent = data.message;
+            emplacementAttente.appendChild(att);
+        });
+        function retourAccueilCafe(){
+            socket.emit('choixFinPartieCafe', { choix: "accueil" });
+            document.getElementById("finPartieCafe").style.display = "none"; // Cache l'interface
+            const cellsCafe = document.querySelectorAll('#pageBananeCafe td');
+            cellsCafe.forEach((cell) => {
+                cell.innerHTML = ''; // Vider chaque cellule
+            });
+            
+            listeMotCafe=[];
+            for (let i = 1; i < 22; i++) {
+                listeMotCafe.push(new Array(21).fill('.')); // Réinitialiser avec des points
+            }
+            const emplacementLettresBananaCafe= document.getElementById('lettresJoueurCafe');
+            while(emplacementLettresBananaCafe.firstChild){
+                emplacementLettresBananaCafe.removeChild(emplacementLettresBananaCafe.firstChild);
+            }
+            emplacementLettresBananaCafe.remove();
+        
+        }
+
         socket.on('nombre',(data)=>{
             const emplacementNombreATrouve = document.getElementById('nombreATrouver');
             emplacementNombreATrouve.textContent='Le nombre à trouver est : '+data;
@@ -1131,7 +1184,7 @@
         }
         socket.on('BANANAAAAAASPLIIIIIIIIITTTTTTTT',()=>{
             document.getElementById('lettresJoueurCafe').style.color="black";
-            document.getElementById('btnSplit').remove();
+            document.getElementById('btnSplit').style.display="none";
             const emplacement_boutton = document.getElementById("boutonSplit");
             const boutonCrie = document.createElement('button');
             boutonCrie.setAttribute('id','boutonBanane');
@@ -1155,12 +1208,16 @@
         
         socket.on('joueurGangantCafe',(data)=>{
             alert(data.message);
+            document.getElementById("finPartieCafe").style.display = "block";
+            document.getElementById("pageBananeCafe").style.display = "none";
         });
         socket.on('GridInvalidCafe',(data)=>{
             alert(data.message);
         });
         socket.on('joueurperdantCafe',(data)=>{
             alert(data.message);
+            document.getElementById("finPartieCafe").style.display = "block";
+            document.getElementById("pageBananeCafe").style.display = "none";
         });
         function demandeLettre(){
             const emplacementLettresBanana= document.getElementById('lettresJoueur');
