@@ -598,47 +598,8 @@
             document.getElementById("finPartieCEB").style.display = "block"; // Affiche l'écran de fin de partie
         });
 
-        socket.on('nouvelle_manche', (data) => {
-            console.log("Nouvelle manche reçue :", data);
-
-            const listeNombre = data.listeNombre;
-            const nombreATrouver = data.nombre;
-
-            // Mettre à jour l'affichage pour les chiffres
-            const emplacementChiffres = document.getElementById('ListeDeChiffres');
-            emplacementChiffres.innerHTML = ""; // Réinitialiser les chiffres affichés
-            listeNombre.forEach((num, i) => {
-                const chiffre = document.createElement('div');
-                chiffre.setAttribute('id', `chiffre${i}`);
-                chiffre.setAttribute('class', 'd-flex justify-content-center align-items-center border rounded-3 bg-light');
-                chiffre.setAttribute('style', 'height:150px; width:150px; cursor:pointer;');
-                chiffre.textContent = num;
-                chiffre.style.fontWeight = 'bold';
-                const id = chiffre.id; 
-                const prefix = 'chiffre';
-                let nbr = null;
-                if (id.startsWith(prefix)) {    //parcours les div enfants et récupere l'indice du résultat pour écouter l'event click
-                    nbr = parseInt(id.substring(prefix.length), 10); 
-                }
-                chiffre.onclick = () => handleClick(i);
-                emplacementChiffres.appendChild(chiffre);
-            });
-
-            // Mettre à jour le nombre à trouver
-            document.getElementById('nombreATrouver').textContent = `Le nombre à trouver est : ${nombreATrouver}`;
-
-            // Réactiver les boutons si nécessaire
-            document.getElementById("additionBtn").disabled = false;
-            document.getElementById("soustractionBtn").disabled = false;
-            document.getElementById("multiplicationBtn").disabled = false;
-            document.getElementById("divisionBtn").disabled = false;
-
-            // Afficher la page du jeu et cacher la fin de partie
-            document.getElementById('finPartieCEB').style.display = "none";
-            document.getElementById('pageCompteEstBon').style.display = "block";
-        });
-
         function handleClick (i)  {
+            console.log(`handleClick appelé avec l'indice ${i}`);
             AfficheNombre(i);
             const chiffresRestants = document.querySelectorAll('#ListeDeChiffres div');
             NombresCliques+=1;
@@ -705,6 +666,48 @@
             }
         }
         
+        socket.on('nouvelle_manche', (data) => {
+            console.log("Nouvelle manche reçue :", data);
+
+            const listeNombre = data.listeNombre;
+            const nombreATrouver = data.nombre;
+            NombresCliques = 0;
+            z = 1
+            console.log("sdadasdsadasdd : " + NombresCliques)
+            console.log("sdadasdsadasdd : " + z)
+
+            // Mettre à jour l'affichage pour les chiffres
+            const emplacementChiffres = document.getElementById('ListeDeChiffres');
+            emplacementChiffres.innerHTML = ""; // Réinitialiser les chiffres affichés
+            listeNombre.forEach((num, i) => {
+                const chiffre = document.createElement('div');
+                chiffre.setAttribute('id', `chiffre${i}`);
+                chiffre.setAttribute('class', 'd-flex justify-content-center align-items-center border rounded-3 bg-light');
+                chiffre.setAttribute('style', 'height:150px; width:150px; cursor:pointer;');
+                chiffre.textContent = num;
+                chiffre.style.fontWeight = 'bold';
+                chiffre.style.pointerEvents = "auto";
+                console.log(chiffre)
+                chiffre.addEventListener("click", () => {
+                    handleClick(i);
+                });
+                emplacementChiffres.appendChild(chiffre);
+            });
+
+            // Mettre à jour le nombre à trouver
+            document.getElementById('nombreATrouver').textContent = `Le nombre à trouver est : ${nombreATrouver}`;
+
+            // Réactiver les boutons si nécessaire
+            document.getElementById("additionBtn").disabled = false;
+            document.getElementById("soustractionBtn").disabled = false;
+            document.getElementById("multiplicationBtn").disabled = false;
+            document.getElementById("divisionBtn").disabled = false;
+
+            // Afficher la page du jeu et cacher la fin de partie
+            document.getElementById('finPartieCEB').style.display = "none";
+            document.getElementById('pageCompteEstBon').style.display = "block";
+        });
+
         //si le nombre de joueurs n'est pas satisfaisant afficher un message d'attente de joueur
         socket.on('attenteJoueur', (data) => {
             var emplacementAttente = document.getElementById("attente");
@@ -834,6 +837,7 @@
         let z = 1;
         let resultat; 
         function AfficheNombre(i) {
+            
             if ( z === 6 ) {
                 ListeDeChiffres.style.pointerEvents = "none";
                 document.getElementById("additionBtn").disabled = true;
