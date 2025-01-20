@@ -282,6 +282,7 @@
         
         
     </div>
+    </div>
     <div id="finPartieCEB" class="container mt-5 text-center" style="display:none;">
         <h2>Partie terminée</h2>
         <p>Voulez-vous rejouer ou revenir à l'accueil ?</p>
@@ -609,12 +610,16 @@
         // Rejouer la partie
         function rejouerCEB() {
             socket.emit('choixFinPartieCEB', { choix: "rejouer" });
-            const chiffresRestants = document.querySelectorAll('#ListeDeChiffres div');
-            chiffresRestants.forEach((chiffre) => chiffre.remove()); // Vider les chiffres restants
+            NombresCliques = 0;
+            z = 1;
+            const emplacementChiffres = document.getElementById('ListeDeChiffres');
+            emplacementChiffres.innerHTML = "";
             const emplacementSolutions = document.getElementById('emplacementOperation');
             emplacementSolutions.innerHTML = ''; // Vider les solutions affichées
-            document.getElementById("finPartieCEB").style.display = "none";
-            document.getElementById("pageCompteEstBon").style.display = "block";
+            document.getElementById("additionBtn").disabled = true;
+            document.getElementById("soustractionBtn").disabled = true;
+            document.getElementById("multiplicationBtn").disabled = true;
+            document.getElementById("divisionBtn").disabled = true;
         }
 
         // Retourner à l'accueil
@@ -686,6 +691,7 @@
             }
         }
         function sendPlayerCompteEstBon(){
+            
             var nomJoueur = document.getElementById("nomJoueur").value;
             if (nomJoueur){
                 socket.emit("NouveauJoueurCompteEstBon",nomJoueur);
@@ -699,47 +705,6 @@
             }
         }
         
-        socket.on('nouvelle_manche', (data) => {
-            console.log("Nouvelle manche reçue :", data);
-
-            const listeNombre = data.listeNombre;
-            const nombreATrouver = data.nombre;
-            NombresCliques = 0;
-            z = 1
-            console.log("sdadasdsadasdd : " + NombresCliques)
-            console.log("sdadasdsadasdd : " + z)
-
-            // Mettre à jour l'affichage pour les chiffres
-            const emplacementChiffres = document.getElementById('ListeDeChiffres');
-            emplacementChiffres.innerHTML = ""; // Réinitialiser les chiffres affichés
-            listeNombre.forEach((num, i) => {
-                const chiffre = document.createElement('div');
-                chiffre.setAttribute('id', `chiffre${i}`);
-                chiffre.setAttribute('class', 'd-flex justify-content-center align-items-center border rounded-3 bg-light');
-                chiffre.setAttribute('style', 'height:150px; width:150px; cursor:pointer;');
-                chiffre.textContent = num;
-                chiffre.style.fontWeight = 'bold';
-                chiffre.style.pointerEvents = "auto";
-                console.log(chiffre)
-                chiffre.addEventListener("click", () => {
-                    handleClick(i);
-                });
-                emplacementChiffres.appendChild(chiffre);
-            });
-
-            // Mettre à jour le nombre à trouver
-            document.getElementById('nombreATrouver').textContent = `Le nombre à trouver est : ${nombreATrouver}`;
-
-            // Réactiver les boutons si nécessaire
-            document.getElementById("additionBtn").disabled = false;
-            document.getElementById("soustractionBtn").disabled = false;
-            document.getElementById("multiplicationBtn").disabled = false;
-            document.getElementById("divisionBtn").disabled = false;
-
-            // Afficher la page du jeu et cacher la fin de partie
-            document.getElementById('finPartieCEB').style.display = "none";
-            document.getElementById('pageCompteEstBon').style.display = "block";
-        });
 
         //si le nombre de joueurs n'est pas satisfaisant afficher un message d'attente de joueur
         socket.on('attenteJoueur', (data) => {
@@ -748,11 +713,11 @@
             att.textContent = data.message;
             emplacementAttente.appendChild(att);
         });
-        socket.on('attenteJoueurRejouer', (data) => {
-            var emplacementAttente = document.getElementById("attenteRejouer");
+        socket.on('attenterejouerCEB', (data) => {
+            const emplacementAttenteCEB = document.getElementById("attenteRejouerCEB");
             var att = document.createElement("p");
             att.textContent = data.message;
-            emplacementAttente.appendChild(att);
+            emplacementAttenteCEB.appendChild(att);
         });
         
         
@@ -906,6 +871,8 @@
         }
 
         socket.on('nombre',(data)=>{
+            document.getElementById('finPartieCEB').style.display="none";
+            document.getElementById("ListeDeChiffres").style.pointerEvents = "auto";
             const emplacementNombreATrouve = document.getElementById('nombreATrouver');
             emplacementNombreATrouve.textContent='Le nombre à trouver est : '+data;
             emplacementNombreATrouve.style.fontWeight = 'bold';

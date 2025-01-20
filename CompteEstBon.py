@@ -157,7 +157,6 @@ class CompteEstBon:
         self.solutions = {joueur: [] for joueur in self.joueurs}
     
     def reinitialiser_jeu(self):
-        self.nouvelle_manche()
         for joueur in self.joueurs:
             joueur.reset()
     
