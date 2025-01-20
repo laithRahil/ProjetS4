@@ -988,12 +988,12 @@ def handle_start_game_BC(data):
             print(f"Lettres pour cafe {nom_joueur} ({sid}): {lettresJoueur}")
             emit('envoieLettresBananeCafe', {'lettresCafe': lettresJoueur}, to=sid)
 
-@socketio.on('demandeLettresEchangeCafe')
+@socketio.on('demande_3_tuiles_contre_cette_tuile')
 def echagerCarteCafe(data):
     global REGIMECafe
     sid = request.sid
-    lettre_a_echanger = str(data['echangeLettre'])
-    lettres_joueur = []
+    lettre_a_echanger = data['tuile']
+    lettres_renvoyees = []
 
     
     if len(REGIMECafe) < 3:
@@ -1001,9 +1001,10 @@ def echagerCarteCafe(data):
         return
     
     for _ in range(3):
-        lettres_joueur.append(REGIMECafe.pop(0))
+        lettres_renvoyees.append(REGIMECafe.pop(0))
     
-    emit('envoieLettresEchangeCafe',{'EchangeCafe':lettres_joueur},to=sid)
+    emit('envoieLettresEchangeCafe',{'EchangeCafe':lettres_renvoyees},to=sid)
+    REGIMECafe.append(lettre_a_echanger)
 
 def reinitialiserCafe(sid):
     global players_connected_BC

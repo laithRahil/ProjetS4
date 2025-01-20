@@ -1152,9 +1152,7 @@
             socket.emit("demande_3_tuiles_contre_cette_tuile",{tuile : tuileEchange});
 
         }
-        socket.on('receptiontuiles',(data)=>{
-            
-        });
+        
         socket.on('joueurGangantCafe',(data)=>{
             alert(data.message);
         });
@@ -1213,6 +1211,27 @@
                 event.dataTransfer.setData('text/plain', event.target.id); // Enregistrer l'ID de l'élément glissé
                 console.log('Dragstart:', event.target.id);
                 });
+        });
+        socket.on('envoieLettresEchangeCafe',(data)=>{
+            const lettresJoueurCafe = document.getElementById('lettresJoueurCafe');
+           
+            for (let i=0; i < data.EchangeCafe.length;i++){
+                let z = lengthlettresCaf;
+                const NouvelleLettre=document.createElement('div');
+                NouvelleLettre.setAttribute('id',`lettreJoueurChrono${z}`);
+                lengthlettresCaf++;
+                NouvelleLettre.setAttribute('class',"draggable-element d-flex align-items-center justify-content-center bg-light border");
+                NouvelleLettre.setAttribute('draggable','true');
+                NouvelleLettre.setAttribute('style',"width: 50px; height: 60px; cursor: pointer;");
+                NouvelleLettre.setAttribute('data-source', 'bananeCaf');
+                NouvelleLettre.textContent=data.EchangeCafe[i];
+                lettresJoueurCafe.appendChild(NouvelleLettre);
+                lettreJoueur=document.getElementById(`lettreJoueurChrono${z}`);
+                lettreJoueur.addEventListener('dragstart', (event) => {
+                    event.dataTransfer.setData('text/plain', event.target.id); 
+                    console.log('Dragstart:', event.target.id);
+                    });
+            }
         });
         socket.on('finPartieSolitaire',(data)=>{
             alert(data.message);
