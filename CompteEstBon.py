@@ -154,7 +154,7 @@ class CompteEstBon:
         nombres_disponibles = [i for i in range(1, 11)] * 2 + [25, 50, 75, 100]
         self.listeNombre = random.sample(nombres_disponibles, 6)
         self.nombre = random.randint(101, 999)
-        self.solutions = {}
+        self.solutions = {joueur: [] for joueur in self.joueurs}
     
     def reinitialiser_jeu(self):
         self.nouvelle_manche()
