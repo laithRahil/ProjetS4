@@ -717,12 +717,21 @@ def handle_gille(grille):
                 if i == 0 : #premiere ligne on teste si celle d'apres n'a pas de lettres, dont le mot est pas connexe
                     if all(element =='.' for element in grille[i+1]):
                         return False
+                    if grille[i][j+1] == '.':
+                        if any(grille[i][k] != '.' and (i == 0 or grille[i-1][k] == '.') and (i == 20 or grille[i+1][k] == '.') for k in range(j+1, 21)):
+                            return False
                 if i > 0 and i<20: #les autres ligne on teste si celle d'apres n'a pas de lettres, dont le mot est pas connexe
                     if all(element =='.' for element in grille[i-1]) and all(element =='.' for element in grille[i+1]):
                         return False
+                    if grille[i][j+1] == '.':
+                        if any(grille[i][k] != '.' and (i == 0 or grille[i-1][k] == '.') and (i == 20 or grille[i+1][k] == '.') for k in range(j+1, 21)):
+                            return False
                 if i == 20 : #la derniere ligne
                     if all(element =='.' for element in grille[i-1]):
                         return False
+                    if grille[i][j+1] == '.':
+                        if any(grille[i][k] != '.' and (i == 0 or grille[i-1][k] == '.') and (i == 20 or grille[i+1][k] == '.') for k in range(j+1, 21)):
+                            return False
             if grille[i][j] != '.' :
                 if mot == '' or grille[i][j - 1] != '.':
                         mot+=grille[i][j]
@@ -741,13 +750,13 @@ def handle_gille(grille):
         mot=''
         for j in range(21):
             if grille[j][i] != '.' :
-                if i == 0 : # premiere colonne, voir si celle d'apres n'a pas de lettre
-                    if all(element =='.' for element in colonne1[0]):
+                if j == 0 : # premiere colonne, voir si celle d'apres n'a pas de lettre
+                    if all(element == '.' for element in colonne1[i]) and (i < 20 and all(element == '.' for element in colonne1[i+1])):
                         return False
-                if i > 0 and i <20 :
-                    if all(element =='.' for element in colonne1[i-1]) and all(element =='.' for element in colonne1[i+1]):
+                if j > 0 and i <20 :
+                    if all(element =='.' for element in colonne1[i-1]) and all(element =='.' for element in colonne1[i+1])if i < 20 else False:
                         return False
-                if i == 20 :
+                if j == 20 :
                     if all(element =='.' for element in colonne1[i-1]):
                         return False
                 if mot == '' or grille[j-1][i] != '.':
